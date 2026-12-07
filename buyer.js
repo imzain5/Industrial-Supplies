@@ -1,4 +1,6 @@
 (() => {
+  // Shared across all pages, including the product catalogue.
+  document.body.insertAdjacentHTML("beforeend", `<dialog id="search-panel" aria-labelledby="search-title"><div class="panel-heading"><h2 id="search-title">Find a product.</h2><button type="button" class="dismiss" aria-label="Close search">×</button></div><label for="global-query">Search by product, type, standard or grade</label><input id="global-query" type="search" autocomplete="off" placeholder="Try blind flange, A335 or S32760"><p id="search-status" role="status"></p><div id="search-hits"></div></dialog><dialog id="rfq-panel" aria-labelledby="requestTitle"><div class="panel-heading"><h2 id="requestTitle">Your enquiry.</h2><button type="button" class="dismiss" aria-label="Close enquiry">×</button></div><p id="rfq-status" role="status"></p><div id="rfq-lines"></div><button type="button" class="find-another">Find another product</button><form id="rfq-form"><label>Additional materials or instructions<textarea name="materials" rows="3" placeholder="Paste your material list or add a project note"></textarea></label><div class="delivery-fields"><label>Required delivery<input type="date" name="date"></label><label>Delivery location<input name="location" placeholder="City or site"></label></div><div class="delivery-fields"><label>Full name<input name="name" autocomplete="name"></label><label>Email<input name="email" type="email" autocomplete="email"></label></div><div class="send-actions"><button class="button">Open email draft</button><button type="button" id="download-rfq">Download material list</button></div><a class="sales-address" href="mailto:sales@industrialsupplies.ae">sales@industrialsupplies.ae</a></form></dialog>`);
   const $ = selector => document.querySelector(selector);
   const search = $('#search-panel'), rfq = $('#rfq-panel'), query = $('#global-query');
   const projectKey = 'industrial-supplies-enquiry-v1';
@@ -25,7 +27,7 @@
     return img;
   }
   function words(s) {
-    return s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(Boolean).map(w => w.length > 3 ? w.replace(/s$/, '') : w);
+    return normalizeQuery(s).replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(Boolean).map(w => w.length > 3 ? w.replace(/s$/, '') : w);
   }
   function results() {
     const terms = words(query.value);
@@ -75,6 +77,88 @@
     if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k') {e.preventDefault();if(!search.open)showSearch();}
   });
   document.querySelectorAll('dialog .dismiss').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
+  function enquiryText(f, message) {
+    return [f.elements.name.value, f.elements.email.value, message].filter(Boolean).join('\n\n');
+  }
+  const contact = $('#contact-form');
+  if (contact) {
+    const details = () => {
+      const fields = contact.elements;
+      return ['Company: '+fields.company.value,'Phone: '+fields.phone.value,fields.message.value].join('\n\n');
+    };
+    contact.onsubmit = e => {
+      e.preventDefault();
+      const topic=contact.elements.topic.value;
+      const to=topic==='Careers'?'careers':'sales';
+      const body=enquiryText(contact,details());
+      if(encodeURIComponent(body).length>6000) {
+        contact.querySelector('.delivery-status').textContent='Message too long for an email link. Copy your message to '+to+'@industrialsupplies.ae.';
+        return;
+      }
+      location.href='mailto:'+to+'@industrialsupplies.ae?subject='+encodeURIComponent(topic)+'&body='+encodeURIComponent(body);
+    };
+    configureDelivery(contact,details);
+  }
+  function configureDelivery(f, details) {
+    const button=f.querySelector('button.button');
+    const area=f.querySelector('.send-actions') || button;
+    const status=node('p','Opens your email app. Attach any files there before sending.','delivery-status');
+    status.setAttribute('role','status');
+    area.before(status);
+    const enable=()=>{
+      if(f.dataset.enabled)return;
+      f.dataset.enabled='true';
+      const draft=f.onsubmit;
+      const fallback=node('button','Open email draft','draft-link');
+      fallback.type='button';
+      fallback.onclick=()=>{if(f.reportValidity()){status.textContent='Attach your files manually in the email app.';draft(new Event('submit'));}};
+      area.after(fallback);
+      f.elements.email.required=true;
+      f.elements.name.required=true;
+      button.textContent='Send enquiry';
+      const label=node('label','Attachments · PDF, XLSX, JPG or PNG (3 MB total)');
+      const input=document.createElement('input');
+      input.type='file'; input.multiple=true; input.accept='.pdf,.xlsx,.jpg,.jpeg,.png';
+      label.append(input);
+      const trap=document.createElement('input');
+      trap.name='website';trap.hidden=true;trap.autocomplete='off';trap.tabIndex=-1;
+      status.before(label,trap);
+      status.textContent='You can attach up to three files.';
+      f.onsubmit=async e=>{
+        e.preventDefault();
+        const message=details();
+        if(!message)return;
+        const files=[...input.files];
+        if(files.length>3 || files.reduce((sum,file)=>sum+file.size,0)>3000000) {
+          status.textContent='Select up to three files, 3 MB combined.';return;
+        }
+        button.disabled=true;
+        status.textContent='Sending…';
+        try {
+          const attachments=await Promise.all(files.map(async file=>{
+            const bytes=new Uint8Array(await file.arrayBuffer());
+            let raw='';
+            for(let i=0;i<bytes.length;i+=8192) raw+=String.fromCharCode(...bytes.subarray(i,i+8192));
+            return {filename:file.name,content:btoa(raw)};
+          }));
+          const fields=f.elements;
+          const response=await fetch('/api/enquiry',{method:'POST',headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({name:fields.name.value,email:fields.email.value,website:trap.value,
+              topic:fields.topic?.value || 'Material quotation',message,files:attachments})});
+          const result=await response.json();
+          if(!response.ok){status.textContent=result.message || 'Check your enquiry or use email.';return;}
+          status.textContent='Enquiry submitted. Thank you.';
+          button.textContent='Submitted';
+          (f.closest('dialog') || f).addEventListener('input',()=>{button.disabled=false;button.textContent='Send enquiry';status.textContent='';},{once:true});
+          return;
+        }catch{status.textContent='Submission could not be confirmed. Your draft is still available.';}
+        finally{if(button.textContent!=='Submitted')button.disabled=false;}
+      };
+    };
+    const check=()=>!f.dataset.enabled && fetch('/api/enquiry').then(r=>r.ok?r.json():null).then(data=>{if(data?.ready)enable();}).catch(()=>{});
+    if(f.id==='contact-form')check();
+    else document.querySelectorAll('.open-list,.review-list,.rfq').forEach(b=>b.addEventListener('click',check,{once:true}));
+  }
   const form=$('#rfq-form');
   function renderList() {
     const list=$('#rfq-lines');list.replaceChildren();
@@ -96,7 +180,7 @@
   function showList() {if(search.open)search.close();restore();renderList();rfq.showModal();}
   document.querySelectorAll('.open-list,.review-list,.rfq').forEach(b=>b.onclick=showList);
   $('.find-another').onclick=showSearch;
-  form.addEventListener('input',e=>{if(e.target.name){project[e.target.name]=e.target.value;save();}});
+  form.addEventListener('input',e=>{if(['materials','date','location'].includes(e.target.name)){project[e.target.name]=e.target.value;save();}});
   function makeBody() {
     return ['Material quotation request',...project.lines.map((l,i)=> (i+1)+'. '+l.name+(l.type?' / '+l.type:'')+' — '+l.qty+' '+l.unit+(l.note?'\n   '+l.note:'')),project.materials || '', 'Required delivery: '+(project.date || 'To confirm'),'Delivery location: '+(project.location || 'To confirm')].filter(Boolean).join('\n\n');
   }
@@ -112,17 +196,29 @@
   $('#download-rfq').onclick=download;
   form.onsubmit=e=>{
     e.preventDefault();if(!hasMaterials())return;
-    const body=encodeURIComponent(makeBody());
+    const body=encodeURIComponent(enquiryText(form,makeBody()));
     if(body.length>6000){download();$('#rfq-status').textContent='Your material list was downloaded. Attach it to the email draft.';}
     location.href='mailto:sales@industrialsupplies.ae?subject=Project%20material%20enquiry&body='+(body.length>6000?encodeURIComponent('Please quote the attached material list.'):body);
   };
+  configureDelivery(form, () => hasMaterials() ? makeBody() : '');
   const config=$('.config');
   if(config){
     const key=$('.multi').dataset.key,p=productIndex.find(item=>item.key===key),params=new URLSearchParams(location.search);
     const type=$('#type');
     if(type && p.types.includes(params.get('type')))type.value=params.get('type');
+    if(key==='pipes' && type) type.addEventListener('change',()=>{
+      const note=config.elements.note;
+      if (/^(Pipe|Tube) · /.test(note.value) && !note.value.startsWith(type.value+' · ')) {
+        note.value='';
+        document.querySelectorAll('.selected-row').forEach(el=>el.classList.remove('selected-row'));
+        $('.added-message').textContent='Type changed. Please check the specification.';
+      }
+    });
     function configureRow(row) {
-      const cells=[...row.querySelectorAll('td')];config.elements.note.value=cells.slice(0,2).map(td=>td.textContent).join(' · ');
+      const cells=[...row.querySelectorAll('td')];
+      const family=cells[0].textContent.split(' · ')[0];
+      if(type && p.types.includes(family)) type.value=family;
+      config.elements.note.value=cells.slice(0,2).map(td=>td.textContent).join(' · ');
       document.querySelectorAll('.specs tr.selected-row').forEach(r=>r.classList.remove('selected-row'));row.classList.add('selected-row');
     }
     const rows=[...document.querySelectorAll('.specs tbody tr')];

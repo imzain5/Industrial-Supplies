@@ -68,7 +68,9 @@ if (gallery) {
 const filters = [...document.querySelectorAll('[data-filter]')];
 const catalogSearch = document.querySelector('#catalog-search');
 function normalizeQuery(value) {
-  return value.toLowerCase().replace(/[‐‑–—-]/g, ' ').replace(/\s+/g, ' ').trim();
+  return value.toLowerCase().replace(/\bpiping\b/g,'pipe').replace(/[‐‑–—-]/g,' ')
+    .replace(/\b([abfpst])\s+(?=\d)/g,'$1').replace(/\bgrade\b/g,'gr')
+    .replace(/\b(asm[e]|astm|api)(?=[a-z0-9])/g,'$1 ').replace(/\s+/g,' ').trim();
 }
 if (catalogSearch) {
   const cards = [...document.querySelectorAll('.fullcatalogue .pcard')];

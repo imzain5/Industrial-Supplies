@@ -43,7 +43,7 @@
   // Featured project rail: arrows + progress bar.
   $$('.rail').forEach(rail => {
     const track = $('.track-x', rail), bar = $('.railbar i', rail);
-    const step = () => track.querySelector('.pcase').getBoundingClientRect().width + 16;
+    const step = () => track.querySelector('.pcase').getBoundingClientRect().width + (parseFloat(getComputedStyle(track).columnGap) || 0);
     $$('[data-dir]', rail).forEach(b => b.addEventListener('click', () => track.scrollBy({left: step() * +b.dataset.dir, behavior: reduced ? 'auto' : 'smooth'})));
     const sync = () => { const max = track.scrollWidth - track.clientWidth; bar.style.width = (20 + 80 * (max ? track.scrollLeft / max : 1)) + '%'; };
     track.addEventListener('scroll', sync, {passive: true}); sync();
@@ -99,32 +99,6 @@
     };
     search.addEventListener('input', run); run();
   }
-
-  // Careers: department filter.
-  const jobChips = $('#job-chips');
-  if (jobChips) {
-    const jobs = $$('.job');
-    const depts = ['All', ...new Set(jobs.map(j => j.dataset.dept))];
-    depts.forEach(d => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.textContent = d; b.setAttribute('aria-pressed', String(d === 'All'));
-      b.addEventListener('click', () => {
-        $$('button', jobChips).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-        jobs.forEach(j => j.hidden = !(d === 'All' || j.dataset.dept === d));
-      });
-      jobChips.append(b);
-    });
-  }
-
-  // Contact form: compose an email draft (no server needed).
-  const form = $('#contact-form');
-  if (form) form.addEventListener('submit', e => {
-    e.preventDefault();
-    const f = new FormData(form);
-    const to = f.get('topic') === 'Careers' ? 'careers@industrialsupplies.ae' : 'sales@industrialsupplies.ae';
-    const body = `Name: ${f.get('name')}\nCompany: ${f.get('company')}\nPhone: ${f.get('phone')}\n\n${f.get('message')}`;
-    location.href = `mailto:${to}?subject=${encodeURIComponent(f.get('topic') + ' enquiry from ' + f.get('name'))}&body=${encodeURIComponent(body)}`;
-  });
 
   $$('[data-year]').forEach(el => el.textContent = new Date().getFullYear());
 
