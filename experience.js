@@ -110,8 +110,8 @@
     panel(p.name);
     const layout=el('div','quick-layout'),left=el('div','q-stage'),right=el('div','q-info'),img=photo(p);
     const controls=el('div','q-views');
-    const viewCount=p.key==='valves'?4:3;
-    if(viewCount===4)left.classList.add('four-views');
+    const viewCount=({pipes:5,valves:4,flanges:4})[p.key]||3;
+    if(viewCount>3)left.classList.add('extended-views');
     for(let i=1;i<=viewCount;i++){
       const v=btn('0'+i,()=>{img.src=photo(p,i).src;all('button',controls).forEach(b=>b.setAttribute('aria-pressed',String(b===v)));});
       v.setAttribute('aria-label','View '+i);v.setAttribute('aria-pressed',String(i===1));controls.append(v);
@@ -216,7 +216,7 @@
       const r=area.getBoundingClientRect();img.style.transformOrigin=((e.clientX-r.left)*100/r.width)+'% '+((e.clientY-r.top)*100/r.height)+'%';
     });
     area.addEventListener('pointerleave',()=>img.style.transformOrigin='center');
-    const points={pipes:[45,64,'Pipe end','Include nominal size and wall thickness or schedule.'],flanges:[66,64,'Bolt pattern','Include the flange standard, nominal size and pressure class.'],valves:[17,13,'Handwheel','Specify the required operator and valve type.'],'butt-weld':[32,65,'Weld end','Specify the matching pipe schedule and diameter.'],forged:[34,62,'Connection','Specify threaded or socket-weld connections.'],steel:[63,59,'Plate edge','Include thickness, width and cut length.']};
+    const points={pipes:[46,77,'Pipe end','Include nominal size and wall thickness or schedule.'],flanges:[12,17,'Bolt pattern','Include the flange standard, nominal size and pressure class.'],valves:[17,13,'Handwheel','Specify the required operator and valve type.'],'butt-weld':[32,65,'Weld end','Specify the matching pipe schedule and diameter.'],forged:[34,62,'Connection','Specify threaded or socket-weld connections.'],steel:[63,59,'Plate edge','Include thickness, width and cut length.']};
     if(points[current.key]){
       const [x,y,title,text]=points[current.key],dot=btn('+',()=>{panel(title);modal.append(el('p','ex-note',text),btn('Enter specification',()=>{modal.close();note.focus();},'button'));},'point');
       dot.setAttribute('aria-label',title+' details');dot.style.left=x+'%';dot.style.top=y+'%';area.append(dot);
