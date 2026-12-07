@@ -117,3 +117,17 @@
  .compare-table .tool{font-size:12px;padding:7px 9px}
  .compare-table select{font-size:12px}
 }
+
+/* Keep the full wheel and flange visible above the controls. */
+.studio.multi[data-key="valves"]{aspect-ratio:auto;width:100%;background:transparent;overflow:visible;box-shadow:none;min-width:0}
+.multi[data-key="valves"] .photo{height:auto;aspect-ratio:1;border-radius:var(--r-md);background:#dedddb}
+.multi[data-key="valves"] .views{position:static;transform:none;width:fit-content;margin:10px auto 0;background:#fff}
+.multi[data-key="valves"] figcaption{top:10px;left:10px;font-size:10px}
+.multi[data-key="valves"] .gallery-counter{top:10px;right:10px}
+.q-stage.four-views .q-views{position:static;margin-top:12px;direction:ltr}
+.q-stage.four-views .tool{padding-inline:10px}
+@media(max-width:600px){
+  .multi[data-key="valves"] figcaption{position:static;background:none;display:block;padding:6px 0 0;text-align:center}
+  .multi[data-key="valves"] .views{margin-top:4px}
+}
+@media(max-width:400px){.multi[data-key="valves"] .gallery-counter{right:5px;padding:5px;font-size:10px}}

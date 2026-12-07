@@ -37,7 +37,7 @@ if (gallery) {
     current = (index + views.length) % views.length;
     views.forEach((button, i) => button.setAttribute('aria-pressed', String(i === current)));
     setZoom(false);
-    gallery.querySelector(".gallery-counter").textContent = "0" + (current + 1) + " / 03";
+    gallery.querySelector(".gallery-counter").textContent = "0" + (current + 1) + " / " + String(views.length).padStart(2,"0");
     portrait.src = views[current].querySelector('img').src;
     portrait.alt = document.querySelector('h1').textContent.replace(/\.$/,'') + ', studio view ' + (current + 1);
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
