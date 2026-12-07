@@ -40,7 +40,7 @@ header.solid .open-search{border-color:#131d3326!important}
 .metric strong span{background:inherit;-webkit-background-clip:text;background-clip:text}
 .metric p{margin:12px 0 0;font-size:14.5px;line-height:1.45;color:#a4aebe;max-width:220px}
 .metric:first-child:after{content:"";position:absolute;left:-20%;top:-60%;width:80%;height:160%;background:radial-gradient(closest-side,#ff723d33,transparent);pointer-events:none}
-.brandband{margin-top:clamp(-60px,-3.5vw,-36px)!important;padding-top:clamp(100px,9vw,150px)!important}
+.metrics+.brandband{margin-top:clamp(-60px,-3.5vw,-36px)!important;padding-top:clamp(100px,9vw,150px)!important}
 
 /* Product cards */
 .stage{border-radius:var(--r-md);isolation:isolate}
@@ -116,7 +116,7 @@ dialog#search-panel,dialog#rfq-panel{border-radius:var(--r-lg)}
   .bentogrid{grid-template-columns:1fr}.bcard,.bcard.wide,.bentogrid .bcard:nth-child(5){grid-column:auto;min-height:340px;border-radius:var(--r-md)!important}
   .ctacard{flex-direction:column;align-items:flex-start}
   .open-search{width:40px!important;height:40px!important;padding:0!important;justify-content:center}
-  .metrics{margin-top:14px}.brandband{margin-top:-40px!important}
+  .metrics{margin-top:14px}.metrics+.brandband{margin-top:-40px!important}
   .bento .secHead{align-items:start}
   .supply,.bento,.quality{margin-inline:8px}
 }
