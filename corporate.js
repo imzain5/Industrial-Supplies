@@ -100,6 +100,27 @@
     search.addEventListener('input', run); run();
   }
 
+  const filters = $('#job-chips');
+  if (filters) {
+    const jobs = $$('#roles .job');
+    const groups = ['All', 'Sales', 'Technology', 'Internships', ...jobs.map(job => job.dataset.dept)];
+    for (const group of new Set(groups)) {
+      const matches = job => group === 'All' || job.dataset.dept === group;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('aria-pressed', String(group === 'All'));
+      button.append(group);
+      const count = document.createElement('small');
+      count.textContent = jobs.filter(matches).length;
+      button.append(count);
+      button.addEventListener('click', () => {
+        for (const item of filters.children) item.setAttribute('aria-pressed', String(item === button));
+        for (const job of jobs) job.hidden = !matches(job);
+      });
+      filters.append(button);
+    }
+  }
+
   $$('[data-year]').forEach(el => el.textContent = new Date().getFullYear());
 
   // Reveal for corporate blocks (uses .reveal styles from modern.css).

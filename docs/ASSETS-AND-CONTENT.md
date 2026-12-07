@@ -77,7 +77,7 @@ The site only states facts taken from `company-profile.pdf`. Please confirm or c
 
 ## 4. Careers: must confirm before going live
 
-The six sample vacancies are archived in sample-roles.html and excluded from deployment. Publish only confirmed openings.
+The preview shows the six original examples and seven additional draft roles. Confirm vacancies, wording and the application address before publishing. Remove the preview notice only after that review.
 - [ ] The real open roles (title, department, location, responsibilities, requirements)
 - [ ] **`careers@industrialsupplies.ae`**: confirm this mailbox exists, or give the address applications should go to
 - [ ] The "What we offer" benefits (training support etc.). Keep only what the company actually offers.
