@@ -26,3 +26,6 @@ Illustrative industry photography from [Unsplash](https://unsplash.com/license).
 | project-borouge.jpg | https://unsplash.com/photos/vast-industrial-complex-with-pipes-tanks-and-buildings-9KeG7W4cI5U |
 | project-shaybah.jpg | https://unsplash.com/photos/a-desert-area-with-sand-dunes-and-a-blue-sky-1sdim08FzC4 |
 | projects-hero.jpg | https://unsplash.com/photos/industrial-refinery-complex-at-dusk-with-barges-J0NY4WnkUMY |
+| dunes.webp | https://unsplash.com/photos/golden-sand-dunes-illuminated-by-the-setting-sun-XEDCS6v1hqc |
+| arches.webp | https://unsplash.com/photos/a-large-building-with-arches-and-columns-with-sheikh-zayed-mosque-in-the-background-CvLOSqHJdO8 |
+| skyline.webp | https://unsplash.com/photos/dubai-skyline-at-low-sun-6oUsyeYXgTg |

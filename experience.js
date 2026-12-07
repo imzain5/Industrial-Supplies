@@ -21,28 +21,9 @@
     try {return JSON.parse(localStorage.getItem('is-'+key)||'[]').filter(byKey);} catch{return [];}
   }
   function save(key,value){try{localStorage.setItem('is-'+key,JSON.stringify(value));}catch{}}
-  const era=$('.era');
-  if(era){
-    const years=all('.timeline li');
-    const photos=['contact-office','project-habshan','project-sadara','project-shaybah','sector-oil-gas','project-raslaffan','sector-mining-metals','project-borouge','project-westqurna','about-hero'];
-    let active=-1;
-    const sync=()=>{
-      let i=0;
-      years.forEach((li,j)=>{if(li.getBoundingClientRect().top<innerHeight*.54)i=j;});
-      if(i===active)return;
-      active=i;
-      years.forEach((li,j)=>li.classList.toggle('current',j===i));
-      $('strong',era).textContent=$('time',years[i]).textContent;
-      $('progress',era).value=i+1;
-      const img=$('img',era);
-      img.src='media/'+photos[i]+'.jpg';
-      if(!reduce)img.animate([{opacity:.4,transform:'scale(1.04)'},{opacity:1,transform:'scale(1)'}],{duration:550});
-    };
-    addEventListener('scroll',sync,{passive:true});addEventListener('resize',sync);sync();
-  }
   // Eid Al Etihad, using UAE local time.
   const day=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dubai',day:'2-digit',month:'2-digit'}).format(new Date());
-  if(day==='02/12' && $('.heroInner .label a'))$('.heroInner .label a').append(' · Eid Al Etihad');
+  if(day==='02/12' && $('.heroInner .label a'))$('.heroInner .label a').append(' · '+tr('Eid Al Etihad'));
   const grid=$('.fullcatalogue'), gallery=$('.multi');
   if(!grid&&!gallery)return;
   const current=gallery && byKey(gallery.dataset.key);
@@ -106,18 +87,18 @@
       const box=el('div');box.append(photo(p),link(p.name,p.key+'.html','range-link'),btn('Remove',()=>{chosen=chosen.filter(k=>k!==p.key);update();comparison();}));
       return box;
     }));
-    row('Types',ps.map(p=>p.types.join(', ')||p.sub));
+    row('Types',ps.map(p=>p.types.map(tr).join(isArabic?'، ':', ')||p.sub));
     for(const term of new Set(ps.flatMap(p=>facts(p).map(x=>x[0]))))row(term,ps.map(p=>facts(p).find(x=>x[0]===term)?.[1]));
     row('Materials & grades',ps.map(p=>{
       if(!p.rows.length)return 'Confirm against your material list';
       const box=el('div'),filter=el('select'),detail=el('p');
       filter.setAttribute('aria-label','Material specification for '+p.name);
       filter.add(new Option('All grades',''));
-      p.rows.forEach((r,i)=>filter.add(new Option(r.split(/ ASTM | ASME /)[0].slice(0,42),String(i))));
+      p.rows.forEach((r,i)=>filter.add(new Option(tr(r).split(/ ASTM | ASME | · ASTM | · ASME /)[0].slice(0,42),String(i))));
       const open=link('View range',p.key+'.html','range-link');
       filter.onchange=()=>{
         const i=filter.value;
-        detail.textContent=i===''?p.rows.join('\n\n'):p.rows[+i];
+        detail.textContent=i===''?p.rows.map(tr).join('\n\n'):p.rows[+i];
         open.href=p.key+'.html'+(i===''?'':'?row='+i+'#configure');
         open.textContent=i===''?'View range':'Use this specification';
       };
@@ -150,7 +131,7 @@
     function match(){
       results.replaceChildren();const keys=options[+select.value][1]?.split(' ');
       const terms=normalizeQuery(input.value).split(' ');
-      productIndex.filter(p=>(!keys||keys.includes(p.key))&&terms.every(t=>normalizeQuery([p.name,p.sub,...p.rows,...p.types,p.intro].join(' ')).includes(t))).forEach(p=>{
+      productIndex.filter(p=>(!keys||keys.includes(p.key))&&terms.every(t=>normalizeQuery([p.name,p.sub,...p.rows,...p.types,p.intro].flatMap(v=>[v,tr(v)]).join(' ')).includes(t))).forEach(p=>{
         const b=btn(p.name,()=>quick(p),'found-item');b.prepend(photo(p));results.append(b);
       });
       status.textContent=results.childElementCount?results.childElementCount+' matching ranges':'No match. Try a broader term or select all applications.';
@@ -183,7 +164,7 @@
     field.addEventListener('input',remember);
     [...filters,$('#reset-search')].forEach(f=>f.addEventListener('click',remember));
     const list=el('datalist');list.id='grades';
-    for(const option of [...productIndex.map(p=>p.name),'ASTM A106','316L','A335','A182','S32750'])list.append(new Option(option,option));
+    for(const option of [...productIndex.map(p=>tr(p.name)),'ASTM A106','316L','A335','A182','S32750'])list.append(new Option(option,option));
     field.setAttribute('list',list.id);field.after(list);
   }
   const recent=read('recent').filter(k=>k!==current?.key).slice(0,4);
@@ -200,7 +181,7 @@
     if(params.get('spec'))note.value=params.get('spec').slice(0,300);
     function share(){
       const u=new URL(location.href);u.search='';
-      if(type)u.searchParams.set('type',type.value);
+      if(isArabic)u.searchParams.set('lang','ar');if(type)u.searchParams.set('type',type.value);
       if(note.value.length>300){inform('Shorten your specification to 300 characters to share it.');return;}
       if(note.value)u.searchParams.set('spec',note.value);
       u.hash='configure';
@@ -216,6 +197,7 @@
       page.head.prepend(Object.assign(document.createElement('meta'),{charset:'utf-8'}));page.head.append(style);
       const ul=el('ul');current.rows.forEach(row=>ul.append(el('li','',row)));
       page.body.append(el('p','','INDUSTRIAL SUPPLIES (FZE)  /  SHARJAH, UAE'),el('h1','',current.name),el('p','',current.intro),spec(current),ul,el('p','','Catalogue summary. Confirm dimensions, grades and availability against the project specification.'),el('p','','sales@industrialsupplies.ae · +971 6 557 9646'));
+      if(isArabic){page.documentElement.dir='rtl';page.documentElement.lang='ar';page.title=tr(current.name)+' – إندستريال سبلايز';localize(page.body);}
       const url=URL.createObjectURL(new Blob(['<!doctype html>',page.documentElement.outerHTML],{type:'text/html;charset=utf-8'}));
       const a=link('',url);a.download=current.key+'-catalogue.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
     }

@@ -44,8 +44,8 @@
   $$('.rail').forEach(rail => {
     const track = $('.track-x', rail), bar = $('.railbar i', rail);
     const step = () => track.querySelector('.pcase').getBoundingClientRect().width + (parseFloat(getComputedStyle(track).columnGap) || 0);
-    $$('[data-dir]', rail).forEach(b => b.addEventListener('click', () => track.scrollBy({left: step() * +b.dataset.dir, behavior: reduced ? 'auto' : 'smooth'})));
-    const sync = () => { const max = track.scrollWidth - track.clientWidth; bar.style.width = (20 + 80 * (max ? track.scrollLeft / max : 1)) + '%'; };
+    $$('[data-dir]', rail).forEach(b => b.addEventListener('click', () => track.scrollBy({left: step() * +b.dataset.dir * (isArabic?-1:1), behavior: reduced ? 'auto' : 'smooth'})));
+    const sync = () => { const max = track.scrollWidth - track.clientWidth; bar.style.width = (20 + 80 * (max ? Math.abs(track.scrollLeft) / max : 1)) + '%'; };
     track.addEventListener('scroll', sync, {passive: true}); sync();
   });
 
@@ -74,7 +74,7 @@
     data.forEach(([name, contractor, country, date]) => {
       const tr = document.createElement('tr');
       [name, contractor || '—', country, date].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.append(td); });
-      tr.dataset.country = country;
+      tr.dataset.country = country;tr.dataset.reference=[name,contractor,country,date].join(' ').toLowerCase();
       table.append(tr);
     });
     const chips = $('#country-chips'), search = $('#register-search'), count = $('#register-count');
@@ -92,7 +92,7 @@
       const q = search.value.toLowerCase().trim();
       let n = 0;
       $$('tr', table).forEach(tr => {
-        const show = (active === 'All' || tr.dataset.country === active) && (!q || tr.textContent.toLowerCase().includes(q));
+        const show = (active === 'All' || tr.dataset.country === active) && (!q || tr.textContent.toLowerCase().includes(q) || tr.dataset.reference.includes(q));
         tr.hidden = !show; if (show) n++;
       });
       count.textContent = n + ' of ' + data.length + ' projects';
