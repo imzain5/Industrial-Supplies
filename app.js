@@ -68,11 +68,16 @@ if (gallery) {
 const filters = [...document.querySelectorAll('[data-filter]')];
 const catalogSearch = document.querySelector('#catalog-search');
 function normalizeQuery(value) {
-  return value.toLowerCase().replace(/[‐‑–—-]/g, ' ').replace(/\s+/g, ' ').trim();
+  return value.toLowerCase().replace(/[\u064b-\u065f\u0670]/g,'').replace(/[إأآ]/g,'ا').replace(/\bpiping\b/g,'pipe').replace(/[‐‑–—-]/g,' ')
+    .replace(/\b([abfpst])\s+(?=\d)/g,'$1').replace(/\bgrade\b/g,'gr')
+    .replace(/\b(asm[e]|astm|api)(?=[a-z0-9])/g,'$1 ').replace(/\s+/g,' ').trim();
+}
+function productIndexForCard(card) {
+  return card.dataset.search.split(/\. /).map(tr).join(' ');
 }
 if (catalogSearch) {
   const cards = [...document.querySelectorAll('.fullcatalogue .pcard')];
-  const indexed = cards.map(card => normalizeQuery(card.textContent + ' ' + card.dataset.search));
+  const indexed = cards.map(card => normalizeQuery(card.textContent + ' ' + card.dataset.search + ' ' + (isArabic ? productIndexForCard(card) : '')));
   let category = 'all';
   function refresh() {
     const terms = normalizeQuery(catalogSearch.value).split(' ').filter(Boolean);

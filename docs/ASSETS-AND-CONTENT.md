@@ -1,9 +1,6 @@
-# Industrial Supplies website: what we need from you
+# Industrial Supplies website content review
 
-Every photo slot on the new site is a file in the `media/` folder. To add a real
-photo, **save it over the placeholder using exactly the same file name** (and the
-same format, `.jpg`). No code changes are needed. The placeholders are navy boxes
-that say "PHOTO SLOT" and the file name, so you can see on the preview where each one goes.
+See [photography credits](PHOTOS.md). The following is a shot list for any future original photography. The preview uses illustrative photographs and preserves the existing opening film.
 
 ## 1. Video (most important)
 
@@ -80,8 +77,7 @@ The site only states facts taken from `company-profile.pdf`. Please confirm or c
 
 ## 4. Careers: must confirm before going live
 
-The six roles on the Careers page are **sample listings** written to show the
-layout. Replace them with real openings or remove them before merging.
+The preview shows the six original examples and seven additional draft roles. Confirm vacancies, wording and the application address before publishing. Remove the preview notice only after that review.
 - [ ] The real open roles (title, department, location, responsibilities, requirements)
 - [ ] **`careers@industrialsupplies.ae`**: confirm this mailbox exists, or give the address applications should go to
 - [ ] The "What we offer" benefits (training support etc.). Keep only what the company actually offers.

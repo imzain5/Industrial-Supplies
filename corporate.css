@@ -181,3 +181,6 @@ nav a[aria-current=page]{opacity:1}nav a[aria-current=page]:after{transform:scal
 .kicker{color:#7f6230}
 .dark .kicker,.rail .kicker,.phero .kicker,.mv .dark .kicker,.cform .kicker,footer .kicker,.bento .kicker{color:var(--gold)}
 @media(max-width:760px){.hero{height:auto;min-height:92svh}.hero .heroInner{padding-top:120px;padding-bottom:104px}.heroInner h1{font-size:clamp(44px,12vw,60px)}}
+
+.rail .photo-note{font-size:13px;color:#c6d0e2;margin:16px var(--side) 0;line-height:1.45}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}body *,body *::before,body *::after{transition-duration:0s!important;animation-duration:0s!important}}

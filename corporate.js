@@ -43,9 +43,9 @@
   // Featured project rail: arrows + progress bar.
   $$('.rail').forEach(rail => {
     const track = $('.track-x', rail), bar = $('.railbar i', rail);
-    const step = () => track.querySelector('.pcase').getBoundingClientRect().width + 16;
-    $$('[data-dir]', rail).forEach(b => b.addEventListener('click', () => track.scrollBy({left: step() * +b.dataset.dir, behavior: reduced ? 'auto' : 'smooth'})));
-    const sync = () => { const max = track.scrollWidth - track.clientWidth; bar.style.width = (20 + 80 * (max ? track.scrollLeft / max : 1)) + '%'; };
+    const step = () => track.querySelector('.pcase').getBoundingClientRect().width + (parseFloat(getComputedStyle(track).columnGap) || 0);
+    $$('[data-dir]', rail).forEach(b => b.addEventListener('click', () => track.scrollBy({left: step() * +b.dataset.dir * (isArabic?-1:1), behavior: reduced ? 'auto' : 'smooth'})));
+    const sync = () => { const max = track.scrollWidth - track.clientWidth; bar.style.width = (20 + 80 * (max ? Math.abs(track.scrollLeft) / max : 1)) + '%'; };
     track.addEventListener('scroll', sync, {passive: true}); sync();
   });
 
@@ -74,7 +74,7 @@
     data.forEach(([name, contractor, country, date]) => {
       const tr = document.createElement('tr');
       [name, contractor || '—', country, date].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.append(td); });
-      tr.dataset.country = country;
+      tr.dataset.country = country;tr.dataset.reference=[name,contractor,country,date].join(' ').toLowerCase();
       table.append(tr);
     });
     const chips = $('#country-chips'), search = $('#register-search'), count = $('#register-count');
@@ -92,7 +92,7 @@
       const q = search.value.toLowerCase().trim();
       let n = 0;
       $$('tr', table).forEach(tr => {
-        const show = (active === 'All' || tr.dataset.country === active) && (!q || tr.textContent.toLowerCase().includes(q));
+        const show = (active === 'All' || tr.dataset.country === active) && (!q || tr.textContent.toLowerCase().includes(q) || tr.dataset.reference.includes(q));
         tr.hidden = !show; if (show) n++;
       });
       count.textContent = n + ' of ' + data.length + ' projects';
@@ -100,31 +100,26 @@
     search.addEventListener('input', run); run();
   }
 
-  // Careers: department filter.
-  const jobChips = $('#job-chips');
-  if (jobChips) {
-    const jobs = $$('.job');
-    const depts = ['All', ...new Set(jobs.map(j => j.dataset.dept))];
-    depts.forEach(d => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.textContent = d; b.setAttribute('aria-pressed', String(d === 'All'));
-      b.addEventListener('click', () => {
-        $$('button', jobChips).forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-        jobs.forEach(j => j.hidden = !(d === 'All' || j.dataset.dept === d));
+  const filters = $('#job-chips');
+  if (filters) {
+    const jobs = $$('#roles .job');
+    const groups = ['All', 'Sales', 'Technology', 'Internships', ...jobs.map(job => job.dataset.dept)];
+    for (const group of new Set(groups)) {
+      const matches = job => group === 'All' || job.dataset.dept === group;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('aria-pressed', String(group === 'All'));
+      button.append(group);
+      const count = document.createElement('small');
+      count.textContent = jobs.filter(matches).length;
+      button.append(count);
+      button.addEventListener('click', () => {
+        for (const item of filters.children) item.setAttribute('aria-pressed', String(item === button));
+        for (const job of jobs) job.hidden = !matches(job);
       });
-      jobChips.append(b);
-    });
+      filters.append(button);
+    }
   }
-
-  // Contact form: compose an email draft (no server needed).
-  const form = $('#contact-form');
-  if (form) form.addEventListener('submit', e => {
-    e.preventDefault();
-    const f = new FormData(form);
-    const to = f.get('topic') === 'Careers' ? 'careers@industrialsupplies.ae' : 'sales@industrialsupplies.ae';
-    const body = `Name: ${f.get('name')}\nCompany: ${f.get('company')}\nPhone: ${f.get('phone')}\n\n${f.get('message')}`;
-    location.href = `mailto:${to}?subject=${encodeURIComponent(f.get('topic') + ' enquiry from ' + f.get('name'))}&body=${encodeURIComponent(body)}`;
-  });
 
   $$('[data-year]').forEach(el => el.textContent = new Date().getFullYear());
 
