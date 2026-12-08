@@ -1043,5 +1043,6 @@ window.AR = {
  "Full project register": "سجل المشاريع الكامل",
  "Discuss a project": "ناقش مشروعاً",
  "A long-standing client of Industrial Supplies. Ask us about the materials we supply for their plants.": "عميل قديم لدى إندستريال سبلايز. اسألنا عن المواد التي نوردها لمنشآته.",
- "An EPC contractor we supply on major projects across the region. Ask us about our work together.": "مقاول EPC نورّد له في مشاريع كبرى في المنطقة. اسألنا عن عملنا المشترك."
+ "An EPC contractor we supply on major projects across the region. Ask us about our work together.": "مقاول EPC نورّد له في مشاريع كبرى في المنطقة. اسألنا عن عملنا المشترك.",
+ "to sites across seven countries": "إلى مواقع في سبع دول"
 };
