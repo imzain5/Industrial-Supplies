@@ -258,3 +258,5 @@ html[dir=rtl] .phero-ship:after{background:linear-gradient(0deg,#070b16f2,#070b1
 @keyframes ps-sail{from{translate:2.2% 0}to{translate:-2.2% 0}}
 @keyframes ps-glint{from{transform:translate(-8%,-4%)}to{transform:translate(14%,8%)}}
 @media(prefers-reduced-motion:reduce){.phero-ship .ps-sea{transform:none}.phero-ship .ps-sea img,.phero-ship .ps-sea:after{animation:none}}
+
+html[lang=ar] .regtable td:last-child{font-family:inherit;font-size:14px}

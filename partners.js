@@ -16,24 +16,29 @@
     'SAMREF': [/samref/i, 'Refining'],
     'Tasnee': [/tasnee/i, 'Petrochemicals'],
     'NATPET': [/natpet/i, 'Petrochemicals'],
-    'SASREF': [null, 'Refining'],
-    'SABIC': [null, 'Petrochemicals'],
+    'SASREF': [/sasref/i, 'Refining'],
+    'SABIC': [/sabic/i, 'Petrochemicals'],
     'Emirates Global Aluminium': [null, 'Aluminium'],
     'Advanced Petrochemical Company': [null, 'Petrochemicals'],
-    'Sahara Petrochemicals': [null, 'Petrochemicals'],
+    'Sahara Petrochemicals': [/sahara/i, 'Petrochemicals'],
     'Yanpet': [null, 'Petrochemicals'],
     'Ma’aden Phosphate Company': [null, 'Mining & phosphates'],
     'Saudi Electricity Company': [null, 'Power'],
     'Sharjah Electricity, Water and Gas Authority': [null, 'Utilities'],
-    'Saline Water Conversion Corporation': [null, 'Desalination'],
+    'Saline Water Conversion Corporation': [/swcc/i, 'Desalination'],
     'Marafiq': [null, 'Utilities'],
     'Qassim Cement': [null, 'Cement'],
-    'DUGAS': [null, 'Gas']
+    'DUGAS': [null, 'Gas'],
+    'SATORP': [/satorp/i, 'Refining'],
+    'Sipchem': [/sipchem/i, 'Petrochemicals'],
+    'S-Chem': [/s-chem/i, 'Chemicals'],
+    'Cristal': [null, 'Titanium dioxide']
   };
   const CONTRACTOR = {
     'SNC-Lavalin': 'SNC', 'Saipem': 'Saipem', 'WorleyParsons': 'Worley', 'Daewoo E&C': 'Daewoo', 'Fluor Arabia Limited': 'Fluor',
     'JGC': 'JGC', 'Hyundai Engineering & Construction': 'Hyundai', 'Bechtel': 'Bechtel', 'Daelim': 'Daelim', 'Samsung': 'Samsung',
-    'Técnicas Reunidas': 'Técnicas', 'Technip': 'Technip'
+    'Técnicas Reunidas': 'Técnicas', 'Technip': 'Technip', 'Tecnimont Arabia': 'Tecnimont', 'Enppi': 'Enppi', 'Doosan': 'Doosan',
+    'Bonatti': 'Bonatti', 'Gulf Consolidated Contractors': 'Gulf Consolidated', 'CTCI': 'CTCI', 'Sinopec': 'Sinopec', 'Anabeeb': 'ANABEEB', 'AYTB': 'AYTB'
   };
   function projectsFor(name, role) {
     if (role === 'client') { const re = CLIENT[name]?.[0]; return re ? P.filter(p => re.test(p[0])) : []; }
