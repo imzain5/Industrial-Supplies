@@ -68,6 +68,63 @@
     else new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { fill(); o.disconnect(); } }, {threshold: .3}).observe(list);
   }
 
+  // Footprint map: gold routes from Sharjah to each project site, drawn as the section scrolls in.
+  const map = $('.fp-map svg');
+  if (map) {
+    const NS = 'http://www.w3.org/2000/svg', home = [838, 237];
+    // Site positions on the 1000x493 map (equirectangular, 22-62°E, 16-34°N).
+    const sites = {'Saudi Arabia': [[618, 254], [691, 191], [402, 271], [426, 306], [800, 314]], 'United Arab Emirates': [[768, 271], [790, 279]],
+      'Qatar': [[739, 221]], 'Kuwait': [[653, 135]], 'Iraq': [[635, 82]], 'Jordan': [[352, 52]], 'Egypt': [[222, 68]]};
+    const label = {'Saudi Arabia': [560, 365], 'United Arab Emirates': [790, 337], 'Qatar': [778, 190], 'Kuwait': [668, 123], 'Iraq': [650, 65], 'Jordan': [352, 31], 'Egypt': [222, 45]};
+    const name = n => (window.tr ? window.tr(n) : n);
+    const el = (t, a) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
+    const routes = [];
+    Object.entries(sites).forEach(([country, pts]) => {
+      const g = el('g', {'data-country': country});
+      pts.forEach(([x, y]) => {
+        const mx = (home[0] + x) / 2, my = (home[1] + y) / 2, dx = x - home[0], dy = y - home[1], d = Math.hypot(dx, dy);
+        let nx = -dy / d, ny = dx / d; if (ny > 0) { nx = -nx; ny = -ny; }
+        const path = el('path', {d: 'M' + home[0] + ' ' + home[1] + 'Q' + (mx + nx * d * .28).toFixed(1) + ' ' + (my + ny * d * .28).toFixed(1) + ' ' + x + ' ' + y, pathLength: 1, class: 'fp-route'});
+        const dot = el('circle', {cx: x, cy: y, r: 4.5, class: 'fp-dot'});
+        g.append(path, dot); routes.push({path, dot, d});
+      });
+      const [lx, ly] = label[country], t = el('text', {x: lx, y: ly, class: 'fp-label', 'text-anchor': 'middle'});
+      t.textContent = name(country); g.append(t);
+      map.append(g);
+    });
+    const hub = el('g', {class: 'fp-hub'});
+    hub.append(el('circle', {cx: home[0], cy: home[1], r: 7, class: 'fp-ring'}), el('circle', {cx: home[0], cy: home[1], r: 7, class: 'fp-ring fp-ring2'}), el('circle', {cx: home[0], cy: home[1], r: 6, class: 'fp-home'}));
+    const ht = el('text', {x: home[0] + 14, y: home[1] - 12, class: 'fp-label fp-label-home'}); ht.textContent = name('Sharjah'); hub.append(ht);
+    map.append(hub);
+    routes.sort((a, b) => a.d - b.d);
+    const fig = map.closest('.fp-map');
+    const draw = () => {
+      const r = fig.getBoundingClientRect(), vh = innerHeight;
+      const q = reduced ? 1 : Math.min(Math.max((vh * .9 - r.top) / (vh * .7), 0), 1);
+      routes.forEach((o, i) => {
+        const v = Math.min(Math.max((q - i * .035) / .45, 0), 1);
+        o.path.style.strokeDashoffset = (1 - v).toFixed(3);
+        o.dot.style.opacity = v > .97 ? 1 : 0;
+      });
+    };
+    let tick = false;
+    addEventListener('scroll', () => { if (!tick) { tick = true; requestAnimationFrame(() => { tick = false; draw(); }); } }, {passive: true});
+    addEventListener('resize', draw); draw();
+    // Hovering a country in the list lights up its routes on the map.
+    list && list.querySelectorAll('li').forEach(li => {
+      const shown = li.querySelector('strong').textContent;
+      li.addEventListener('mouseenter', () => { fig.dataset.focus = 'on'; map.querySelectorAll('g[data-country]').forEach(g => g.classList.toggle('fp-focus', name(g.dataset.country) === shown || g.dataset.country === shown)); });
+      li.addEventListener('mouseleave', () => { delete fig.dataset.focus; });
+    });
+  }
+
+  // Heritage banner: the postmark stamps down when the banner comes into view.
+  $$('.hb-post').forEach(stamp => {
+    if (reduced || !('IntersectionObserver' in window)) { stamp.classList.add('hb-on'); return; }
+    const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { stamp.classList.add('hb-on'); io.disconnect(); } }, {rootMargin: '0px 0px -25% 0px'});
+    io.observe(stamp);
+  });
+
   // Project register with country filter and search.
   const table = $('#register tbody');
   if (table && data.length) {
@@ -94,6 +151,8 @@
       $$('tr', table).forEach(tr => {
         const show = (active === 'All' || tr.dataset.country === active) && (!q || tr.textContent.toLowerCase().includes(q) || tr.dataset.reference.includes(q));
         tr.hidden = !show; if (show) n++;
+        tr.classList.remove('rg-in');
+        if (show && !reduced) { tr.style.setProperty('--d', Math.min(n - 1, 18) * 35 + 'ms'); void tr.offsetWidth; tr.classList.add('rg-in'); }
       });
       count.textContent = n + ' of ' + data.length + ' projects';
     };

@@ -202,3 +202,47 @@ html[dir=rtl] .wa-tip{right:auto;left:calc(100% + 14px)}
 @media (max-width:700px){.wa-float{width:52px;height:52px}.wa-tip{display:none}}
 @media (prefers-reduced-motion:reduce){.wa-float:before{animation:none}}
 @media (max-width:900px){body:has(.quote-dock:not([hidden])) .wa-float{bottom:88px}}
+
+/* Footprint map: dark plate, gold routes from Sharjah (drawn by corporate.js). */
+.fp-map{grid-column:1/-1;position:relative;margin:clamp(10px,2vw,30px) 0 0;border-radius:22px;overflow:hidden;background:radial-gradient(90% 90% at 78% 45%,#13213f,#070b16 72%);box-shadow:0 40px 90px -30px #0b1429a6,0 0 0 1px #16213a14}
+.fp-map img,.fp-map svg{display:block;width:100%;height:auto}
+.fp-map svg{position:absolute;inset:0;height:100%;direction:ltr;overflow:visible}
+.fp-route{fill:none;stroke:#c9a66b;stroke-width:1.4;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:.85;transition:opacity .3s,stroke-width .3s}
+.fp-dot{fill:#efd9a8;opacity:0;transition:opacity .4s}
+.fp-label{font:500 13px "Instrument Sans",sans-serif;letter-spacing:.14em;text-transform:uppercase;fill:#efe9dd99;transition:fill .3s}
+.fp-label-home{fill:#c9a66b;font-size:15px}
+.fp-home{fill:#c9a66b}
+.fp-ring{fill:none;stroke:#c9a66b;stroke-width:1.2;transform-box:fill-box;transform-origin:center;animation:fp-ping 2.8s cubic-bezier(.2,.6,.3,1) infinite}
+.fp-ring2{animation-delay:1.4s}
+@keyframes fp-ping{from{transform:scale(1);opacity:.9}to{transform:scale(5);opacity:0}}
+.fp-map[data-focus] g[data-country] .fp-route{opacity:.18}
+.fp-map[data-focus] g.fp-focus .fp-route{opacity:1;stroke-width:2.2}
+.fp-map[data-focus] g.fp-focus .fp-label{fill:#efd9a8}
+html[lang=ar] .fp-label{letter-spacing:0;font-size:15px}
+@media(max-width:700px){.fp-map{border-radius:14px}.fp-label{display:none}.fp-label-home{display:block;font-size:24px}}
+@media(prefers-reduced-motion:reduce){.fp-ring{animation:none;opacity:0}}
+
+/* Project register: rows fade in one after another when the list is filtered. */
+#register tbody tr.rg-in{animation:rg-in .55s cubic-bezier(.2,.7,.2,1) var(--d,0ms) both}
+@keyframes rg-in{from{opacity:0;transform:translateY(10px)}}
+
+/* Home and About heritage banner: film grain and an Est. 1993 postmark, as on Our Roots. */
+.heritage-banner:after{content:"";position:absolute;inset:-50%;z-index:-1;pointer-events:none;opacity:.16;mix-blend-mode:overlay;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:hb-grain .9s steps(6) infinite}
+@keyframes hb-grain{0%,100%{transform:translate(0,0)}20%{transform:translate(-3%,2%)}40%{transform:translate(2%,-3%)}60%{transform:translate(-2%,-1%)}80%{transform:translate(3%,3%)}}
+.hb-post{position:absolute;top:clamp(70px,11%,130px);inset-inline-start:var(--side);width:clamp(120px,11vw,168px);aspect-ratio:1;color:#e6c98f;opacity:0;transform:scale(1.7) rotate(-22deg);pointer-events:none}
+.hb-post svg{width:100%;height:100%;overflow:visible;direction:ltr}
+.hb-post circle{fill:none;stroke:currentColor;stroke-width:2.2}
+.hb-post circle+circle{stroke-width:1.2;stroke-dasharray:3 4}
+.hb-post text{fill:currentColor;font:600 11.5px "Instrument Sans",sans-serif;letter-spacing:.16em}
+.hb-post .e{font-size:10px;letter-spacing:.3em}
+.hb-post .d{font:400 30px "Instrument Serif",serif;letter-spacing:.02em}
+.hb-post i{position:absolute;left:100%;top:50%;width:150%;height:36%;margin-top:-18%;opacity:.7;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 210 60'%3E%3Cg fill='none' stroke='%23e6c98f' stroke-width='2'%3E%3Cpath d='M0 8q13-8 26 0t26 0 26 0 26 0 26 0 26 0 26 0 26 0'/%3E%3Cpath d='M0 22q13-8 26 0t26 0 26 0 26 0 26 0 26 0 26 0 26 0'/%3E%3Cpath d='M0 36q13-8 26 0t26 0 26 0 26 0 26 0 26 0 26 0 26 0'/%3E%3Cpath d='M0 50q13-8 26 0t26 0 26 0 26 0 26 0 26 0 26 0 26 0'/%3E%3C/g%3E%3C/svg%3E") left/contain no-repeat;clip-path:inset(0 100% 0 0);transition:clip-path .9s .35s cubic-bezier(.6,0,.2,1)}
+html[dir=rtl] .hb-post i{left:auto;right:100%;transform:scaleX(-1)}
+.hb-post.hb-on{animation:hb-stamp .55s cubic-bezier(.2,.9,.25,1.25) forwards}
+.hb-post.hb-on i{clip-path:inset(0)}
+@keyframes hb-stamp{0%{opacity:0;transform:scale(1.7) rotate(-22deg)}60%{opacity:.95;transform:scale(.94) rotate(-9deg)}100%{opacity:.9;transform:scale(1) rotate(-10deg)}}
+@media(max-width:760px){.hb-post{top:28px}.hb-post i{width:100%}}
+@media(prefers-reduced-motion:reduce){.heritage-banner:after{animation:none}.hb-post{opacity:.9;transform:rotate(-10deg);animation:none!important}.hb-post i{clip-path:none;transition:none}#register tbody tr.rg-in{animation:none}}
