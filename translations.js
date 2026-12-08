@@ -51,7 +51,7 @@ window.AR = {
   "Petrofac Sharjah": "بتروفاك الشارقة",
   "SNC-Lavalin & Sinopec E&C": "إس إن سي لافالين وسينوبك",
   "Dragados Gulf": "دراجادوس الخليج",
-  "Container ship and tugboats at sea, seen from above": "سفينة حاويات وقاطرات في البحر، من الأعلى",
+  "Refinery and storage tanks lit up at dusk": "مصفاة وخزانات تخزين مضاءة عند الغروب",
  "Industrial Supplies | Piping materials for the region’s major projects": "إندستريال سبلايز – مواد الأنابيب لأكبر مشاريع المنطقة",
  "Skip to content": "انتقل إلى المحتوى",
  "Industrial": "إندستريال",

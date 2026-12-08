@@ -247,7 +247,7 @@ html[dir=rtl] .hb-post i{left:auto;right:100%;transform:scaleX(-1)}
 @media(max-width:760px){.hb-post{top:28px}.hb-post i{width:100%}}
 @media(prefers-reduced-motion:reduce){.heritage-banner:after{animation:none}.hb-post{opacity:.9;transform:rotate(-10deg);animation:none!important}.hb-post i{clip-path:none;transition:none}#register tbody tr.rg-in{animation:none}}
 
-/* About hero: container ship drifting at sea */
+/* About hero: refinery at dusk, slow drift */
 .phero-ship{background:#0a2a33}
 .phero-ship .ps-sea{position:absolute;inset:-4% -3%;z-index:-2;overflow:hidden;transform:translate3d(calc(var(--mx,0)*-14px),calc(var(--sy,0)*110px + var(--my,0)*-10px),0);will-change:transform}
 .phero-ship .ps-sea img{width:100%;height:100%;object-fit:cover;object-position:50% var(--ship-y,22%);scale:1.08;animation:ps-in 2.8s cubic-bezier(.16,.8,.2,1) both,ps-sail 46s ease-in-out 2.8s infinite alternate}
