@@ -12,3 +12,9 @@ body>header{view-transition-name:site-header}
 @keyframes vt-out{to{opacity:0;filter:blur(4px)}}
 @keyframes vt-in{from{opacity:0;transform:translateY(14px)}}
 @media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+
+/* Home hero: lighter tint (dark only behind the text) and film grain */
+.hero:after{background:radial-gradient(115% 95% at 0% 88%,#070b14d9 0%,#070b1499 34%,#070b1426 62%,transparent 78%),linear-gradient(0deg,#070b14b3,transparent 26%),linear-gradient(180deg,#0b122233,transparent 22%)}
+.hero-grain{position:absolute;inset:-60px;z-index:-2;pointer-events:none;opacity:.22;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:hero-grain .9s steps(4) infinite}
+@keyframes hero-grain{0%{transform:translate(0,0)}25%{transform:translate(-22px,14px)}50%{transform:translate(18px,-26px)}75%{transform:translate(-12px,-8px)}100%{transform:translate(0,0)}}
+@media(prefers-reduced-motion:reduce){.hero-grain{animation:none}}
