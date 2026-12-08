@@ -99,7 +99,7 @@
       filter.onchange=()=>{
         const i=filter.value;
         detail.textContent=i===''?p.rows.map(tr).join('\n\n'):p.rows[+i];
-        open.href=p.key+'.html'+(i===''?'':'?row='+i+'#configure');
+        open.href=p.key+'.html'+(i===''?'':'?row='+i);
         open.textContent=i===''?'View range':'Use this specification';
       };
       filter.onchange();box.append(filter,open,detail);return box;
@@ -119,7 +119,7 @@
     left.append(img,controls);
     const actions=el('div','tools');
     actions.append(pick(p),btn('View comparison',()=>comparison()));
-    right.append(el('p','',p.intro),spec(p),actions,link('Configure enquiry',p.key+'.html#configure','button'),link('Full details',p.key+'.html'));
+    right.append(el('p','',p.intro),spec(p),actions,link('Configure enquiry',p.key+'.html','button'),link('Full details',p.key+'.html'));
     layout.append(left,right);modal.append(layout);update();
   }
   function finder(){
