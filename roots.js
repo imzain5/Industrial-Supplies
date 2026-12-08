@@ -13,18 +13,23 @@
       const span=Math.max(r.height-vh,1);const p=Math.min(Math.max(-r.top/span,0),1);
       c.style.setProperty('--k',k.toFixed(3));c.style.setProperty('--p',p.toFixed(3))}};
   const ask=()=>{if(!ticking){ticking=true;requestAnimationFrame(paint)}};
-  // Scroll word reveal (after language.js has translated the text).
+  // Scroll word reveal, ported from Motion's "Scroll word reveal" (21st.dev). Runs after language.js has translated the text.
   const wr=[...root.querySelectorAll('[data-words]')].map(el=>{
-    const nodes=[],w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(w.nextNode())nodes.push(w.currentNode);
+    const nodes=[],w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+    while(w.nextNode()){const n=w.currentNode;if(n.data.trim()&&!n.parentElement.closest('.rt-year,.rt-links,figure,svg'))nodes.push(n)}
     const words=[];
     for(const n of nodes){const f=document.createDocumentFragment();
       n.data.split(/(\s+)/).forEach(part=>{if(!part)return;if(/^\s+$/.test(part)){f.append(part);return}
         const s=document.createElement('span');s.className='rt-w';s.textContent=part;words.push(s);f.append(s)});
       n.replaceWith(f)}
     words.forEach((s,i)=>s.style.setProperty('--s',(words.length>1?i/(words.length-1)*.8:0).toFixed(3)));
-    el.classList.add('rt-wr');return el});
+    el.classList.add('rt-wr');return {el,ch:el.closest('.rt-ch'),pin:el.closest('.rt-pin')}});
   const paintWords=()=>{const vh=innerHeight;
-    for(const el of wr){const r=el.getBoundingClientRect();if(r.bottom<-50||r.top>vh+50)continue;
-      const q=Math.min(Math.max((vh*.9-r.top)/(vh*.6),0),1);el.style.setProperty('--q',q.toFixed(3))}};
+    for(const o of wr){let q;
+      // Inside a pinned chapter the copy stands still, so read progress from the chapter instead.
+      if(o.ch&&getComputedStyle(o.pin).position==='sticky'){const r=o.ch.getBoundingClientRect();if(r.bottom<0||r.top>vh)continue;
+        q=(vh*.55-r.top)/(vh*.5+Math.max(r.height-vh,0)*.4)}
+      else{const r=o.el.getBoundingClientRect();if(r.bottom<-50||r.top>vh+50)continue;q=(vh*.92-r.top)/(vh*.55)}
+      o.el.style.setProperty('--q',Math.min(Math.max(q,0),1).toFixed(3))}};
   addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);paint();
 })();

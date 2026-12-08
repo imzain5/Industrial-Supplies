@@ -1113,8 +1113,6 @@ window.AR = {
  "Our Roots | A tribute to the UAE | Industrial Supplies": "جذورنا | تحية إلى الإمارات | إندستريال سبلايز",
  "Life before oil": "الحياة قبل النفط",
  "Postage stamps of the United Arab Emirates": "طوابع بريد دولة الإمارات العربية المتحدة",
-  "The late Sheikh Zayed bin Sultan Al Nahyan walking past a falcon sculpture": "المغفور له الشيخ زايد بن سلطان آل نهيان يسير أمام مجسّم الصقر",
-  "Sheikh Zayed in profile against a desert sky": "الشيخ زايد في صورة جانبية تحت سماء الصحراء",
   "He built a federation that has held for more than half a century, and gave the UAE a name for giving.": "بنى اتحاداً صمد أكثر من نصف قرن، وجعل اسم الإمارات مرادفاً للعطاء.",
   "Sheikh Zayed holding ears of wheat in a field": "الشيخ زايد يمسك سنابل القمح في حقل",
   "1970s": "السبعينيات",
@@ -1122,4 +1120,6 @@ window.AR = {
   "He made the desert grow.": "جعل الصحراء تزدهر.",
   "What began at the Al Ain oasis became a national mission. Farms, forests and green belts spread across land once thought barren.": "ما بدأ في واحة العين صار مهمة وطنية. امتدت المزارع والغابات والأحزمة الخضراء على أرض ظُنّ يوماً أنها قاحلة.",
   "He walked the fields himself, testing the harvest in his own hands. For him, a nation that could feed itself was a nation that would last.": "كان يمشي في الحقول بنفسه ويتفقد المحصول بيديه. فالأمة القادرة على إطعام نفسها، في نظره، أمة باقية.",
+  "The late Sheikh Zayed bin Sultan Al Nahyan walking through a colonnade": "المغفور له الشيخ زايد بن سلطان آل نهيان يسير بين الأعمدة",
+  "Portrait of Sheikh Zayed": "صورة الشيخ زايد",
 };

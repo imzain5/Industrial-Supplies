@@ -12,7 +12,7 @@
 .rt-cover{position:relative;min-height:100svh;display:grid;place-items:end center;padding:clamp(150px,22vh,230px) var(--side) 92px;isolation:isolate;overflow:hidden}
 .rt-cover:before{content:"";position:absolute;inset:-40px;z-index:-2;background:url(media/roots/cover.webp) center 30%/cover;filter:grayscale(1) blur(38px) brightness(.32)}
 .rt-cover:after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 70% at 50% 45%,transparent 30%,#070b16 92%)}
-.rt-cover-img{width:min(500px,74vw);aspect-ratio:860/1337;max-height:calc(100svh - 260px);box-shadow:0 40px 120px #000c,0 0 0 1px #ffffff14;overflow:hidden;animation:rt-plate 1.8s cubic-bezier(.2,.7,.1,1) both}
+.rt-cover-img{width:min(500px,74vw);aspect-ratio:868/1500;max-height:calc(100svh - 260px);box-shadow:0 40px 120px #000c,0 0 0 1px #ffffff14;overflow:hidden;animation:rt-plate 1.8s cubic-bezier(.2,.7,.1,1) both}
 .rt-cover-img img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.06) sepia(.12);animation:rt-zoom 14s ease-out both}
 @keyframes rt-plate{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}
 @keyframes rt-zoom{from{transform:scale(1.12)}to{transform:scale(1)}}
@@ -90,8 +90,8 @@
 .rt-union.rt-on .rt-union-lines i{transform:scaleX(1)}
 
 /* Quote */
-.rt-quote{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:center;gap:clamp(40px,6vw,110px);padding:120px var(--side)}
-.rt-quote figure{margin:0;justify-self:start;overflow:hidden;order:2}
+.rt-quote{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:center;gap:clamp(40px,6vw,110px);padding:120px var(--side)}
+.rt-quote figure{margin:0;justify-self:end;overflow:hidden}
 .rt-quote figure img{width:min(420px,100%);filter:grayscale(1) sepia(.16) contrast(1.05)}
 .rt-quote blockquote{margin:0}
 .rt-quote p{margin:0;font:400 clamp(46px,6vw,104px)/.98 "Instrument Serif",serif;letter-spacing:-.02em;color:var(--ivory)}
@@ -166,12 +166,5 @@ html[lang=ar] .rt-sub{letter-spacing:0;font-size:14px}
 /* Scroll word reveal: ported from Motion's "Scroll word reveal" (21st.dev). JS sets --q (0-1) on the paragraph and --s per word. */
 .rt-wr .rt-w{opacity:calc(.15 + .85*clamp(0,(var(--q,0) - var(--s,0))/.2,1));transition:opacity .12s linear}
 .rt-quote p.rt-wr>span{opacity:1;transform:none;transition:none}
-.rt-quote figure img{aspect-ratio:1;object-fit:cover}
-@media(max-width:860px){.rt-quote figure{order:0;justify-self:center}}
-/* Vogue-style cover: the masthead passes behind his head. A clipped copy of the plate sits above the title. */
-.rt-cover>.rt-cover-img{grid-area:1/1}
-.rt-cover-head{position:relative;z-index:3;box-shadow:none;pointer-events:none}
-.rt-cover-head img{clip-path:polygon(52.03% 14.21%,55.23% 12.90%,58.14% 11.44%,60.76% 11.07%,63.49% 11.59%,65.23% 12.12%,65.93% 13.46%,66.63% 15.33%,67.21% 17.58%,67.79% 20.19%,68.49% 22.44%,69.30% 25.43%,51.50% 25.43%,50.20% 21.00%,49.13% 21.32%,50.58% 17.95%,52.21% 15.26%)}
-html[lang=ar] .rt-quote{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
-html[lang=ar] .rt-quote figure{order:0;justify-self:end}
-@media(max-width:860px){html[lang=ar] .rt-quote{grid-template-columns:minmax(0,1fr)}html[lang=ar] .rt-quote figure{justify-self:center}}
+/* Word reveal inside pinned chapters replaces the block fade; the slide-up stays. */
+.rt-copy.rt-wr>*{opacity:1}
