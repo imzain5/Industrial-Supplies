@@ -384,17 +384,21 @@
     range.addEventListener('input', () => { if (S.form === 'pipe') S.size = +range.value; else S.tsize = +range.value; render(); });
     if (config) config.addEventListener('input', e => { if (e.target.name === 'quantity' || e.target.name === 'unit') render(); });
     // Picking a row in the spec table hands the material to the studio when it maps cleanly.
-    $$('.line-enquiry').forEach(b => b.addEventListener('click', () => {
+    const pickRow = b => {
       const t = b.dataset.material.toLowerCase();
       const m = t.includes('duplex') ? 'dx' : t.includes('stainless') ? 'ss' : t.includes('nickel') ? 'ni' : t.includes('alloy steel') ? 'as' : t.includes('copper') ? 'cn' : t.includes('titanium') ? 'ti' : 'cs';
       const f = t.includes('— tube') ? 'tube' : 'pipe';
       const note = config.elements.note.value;
       S.form = f; S.mat = m; S.grade = 0; render();
       config.elements.note.value = note; // keep the table's wording, which buyer.js just set
-    }));
+    };
+    $$('.line-enquiry').forEach(b => b.addEventListener('click', () => pickRow(b)));
     // Pause the decorative motion when the studio is off screen.
     if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => studio.classList.toggle('pd-paused', !e.isIntersecting)).observe(studio);
-    render();
+    // Arriving from search or the finder with ?row=N: show that row's material and keep the pre-filled note.
+    const rowN = new URLSearchParams(location.search).get('row');
+    const rowBtn = /^\d+$/.test(rowN || '') && $$('.specs tbody tr')[+rowN]?.querySelector('.line-enquiry');
+    if (rowBtn && config) pickRow(rowBtn); else render();
   }
 
   /* =====================================================================

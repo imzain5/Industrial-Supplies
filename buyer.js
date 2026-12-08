@@ -120,7 +120,7 @@
       if(type)params.set('type',type.type);
       if(useRow){params.set('row',String(row.i));if(text.trim())params.set('match',text.trim().slice(0,160));}
       const detail=[tr(type?.type),useRow?tr(row.text):null].filter(Boolean).join(' · ')||tr(p.sub);
-      hits.push({p,type:type?.type,row:useRow?row.text:'',detail,rank:score(title)*2+(type?score(type.tokens):0),url:p.key+'.html'+(params.size?'?'+params:'')+(useRow?'#specifications':'')});
+      hits.push({p,type:type?.type,row:useRow?row.text:'',detail,rank:score(title)*2+(type?score(type.tokens):0),url:p.key+'.html'+(params.size?'?'+params:'')});
     });
     return hits.sort((a,b)=>b.rank-a.rank);
   }
