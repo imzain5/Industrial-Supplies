@@ -84,3 +84,21 @@ header{height:76px}header nav{gap:clamp(18px,2.1vw,38px)}.brand{font-weight:600}
 @media(prefers-reduced-motion:reduce){.campaign:before,.campaign-copy>*{animation:none}}
 .campaign:after{background:radial-gradient(60% 75% at 12% 38%,#0b1f30b3 0%,#0b1f3059 45%,#0b1f3000 75%),linear-gradient(180deg,#07121d4d 0%,transparent 30%,transparent 80%,#07121d59 100%)}
 @media(max-width:760px){.campaign:after{background:radial-gradient(120% 60% at 20% 25%,#0b1f30b3 0%,#0b1f3040 60%,transparent 85%),linear-gradient(180deg,transparent 70%,#07121d66 100%)}}
+/* Layered dune parallax (desert.js drives --y) */
+.campaign{--y:0px;--p:0;background:#11404f}
+.campaign:before{content:none}
+.campaign:after{z-index:3}
+.dunes{position:absolute;inset:0;pointer-events:none}
+.dune{position:absolute;inset:0;background:no-repeat center 64%/cover;will-change:translate}
+.dune-sky{z-index:1;background-image:url(media/desert-sky.webp);translate:0 calc(var(--y)*.55)}
+.dune-far{z-index:2;background-image:url(media/desert-far.webp);translate:0 calc(var(--y)*.3)}
+.dune-near{z-index:5;background-image:url(media/desert-near.webp);translate:0 calc(var(--y)*.05)}
+.dune-near:after{content:"";position:absolute;inset:0;background:radial-gradient(60% 75% at 12% 38%,#0b1f30b3 0%,#0b1f3059 45%,#0b1f3000 75%),linear-gradient(180deg,#07121d4d 0%,transparent 30%,transparent 80%,#07121d59 100%);-webkit-mask:url(media/desert-near.webp) no-repeat center 64%/cover;mask:url(media/desert-near.webp) no-repeat center 64%/cover}
+.campaign-copy>*{position:relative;z-index:6;translate:0 calc(var(--y)*.62)}
+.campaign-caption{z-index:6}
+.campaign h1{z-index:4}
+.campaign-copy>:not(h1),.campaign-caption{opacity:calc(1 - var(--p)*3.2)}
+.campaign-copy>*{animation-fill-mode:backwards}
+@media(max-width:760px){.dune,.dune-near:after{background-position:58% 70%;-webkit-mask-position:58% 70%;mask-position:58% 70%}
+  .dune-near:after{background:radial-gradient(120% 60% at 20% 25%,#0b1f30b3 0%,#0b1f3040 60%,transparent 85%),linear-gradient(180deg,transparent 70%,#07121d66 100%)}}
+@media(prefers-reduced-motion:reduce){.dune,.campaign-copy>*{translate:none}}
