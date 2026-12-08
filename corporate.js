@@ -72,10 +72,11 @@
   const map = $('.fp-map svg');
   if (map) {
     const NS = 'http://www.w3.org/2000/svg', home = [838, 237];
-    // Site positions on the 1000x493 map (equirectangular, 22-62°E, 16-34°N).
+    // Site positions on the 1000x493 map (equirectangular, 22-62°E, 16-34°N). Malaysia and Ghana fall outside it.
     const sites = {'Saudi Arabia': [[618, 254], [691, 191], [402, 271], [426, 306], [800, 314]], 'United Arab Emirates': [[768, 271], [790, 279]],
-      'Qatar': [[739, 221]], 'Kuwait': [[653, 135]], 'Iraq': [[635, 82]], 'Jordan': [[352, 52]], 'Egypt': [[222, 68]]};
-    const label = {'Saudi Arabia': [560, 365], 'United Arab Emirates': [790, 337], 'Qatar': [778, 190], 'Kuwait': [668, 123], 'Iraq': [650, 65], 'Jordan': [352, 31], 'Egypt': [222, 45]};
+      'Qatar': [[739, 221]], 'Kuwait': [[653, 135]], 'Iraq': [[635, 82]], 'Jordan': [[352, 52]], 'Egypt': [[222, 68]],
+      'Oman': [[869, 264]], 'Neutral Zone (KSA–Kuwait)': [[664, 154]]};
+    const label = {'Saudi Arabia': [560, 365], 'United Arab Emirates': [790, 337], 'Qatar': [778, 190], 'Kuwait': [668, 123], 'Iraq': [650, 65], 'Jordan': [352, 31], 'Egypt': [222, 45], 'Oman': [912, 318]};
     const name = n => (window.tr ? window.tr(n) : n);
     const el = (t, a) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); return n; };
     const routes = [];
@@ -88,8 +89,8 @@
         const dot = el('circle', {cx: x, cy: y, r: 4.5, class: 'fp-dot'});
         g.append(path, dot); routes.push({path, dot, d});
       });
-      const [lx, ly] = label[country], t = el('text', {x: lx, y: ly, class: 'fp-label', 'text-anchor': 'middle'});
-      t.textContent = name(country); g.append(t);
+      if (label[country]) { const [lx, ly] = label[country], t = el('text', {x: lx, y: ly, class: 'fp-label', 'text-anchor': 'middle'});
+      t.textContent = name(country); g.append(t); }
       map.append(g);
     });
     const hub = el('g', {class: 'fp-hub'});
@@ -224,3 +225,14 @@
     tel.parentElement.insertBefore(f, tel.parentElement.querySelector('a[href^="mailto:"]'));
   }
 })();
+
+/* About hero: ship parallax (scroll) and tilt (pointer) */
+(()=>{const h=document.querySelector('.phero-ship');if(!h||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+let tx=0,ty=0,mx=0,my=0,raf=0;
+const tick=()=>{raf=0;mx+=(tx-mx)*.08;my+=(ty-my)*.08;const r=h.getBoundingClientRect();
+h.style.setProperty('--sy',Math.min(Math.max(-r.top/r.height,0),1).toFixed(4));h.style.setProperty('--mx',mx.toFixed(4));h.style.setProperty('--my',my.toFixed(4));
+if(Math.abs(tx-mx)>.002||Math.abs(ty-my)>.002)go()};
+const go=()=>{raf||(raf=requestAnimationFrame(tick))};
+addEventListener('scroll',go,{passive:true});
+if(matchMedia('(hover:hover)').matches)h.addEventListener('pointermove',e=>{const r=h.getBoundingClientRect();tx=(e.clientX-r.left)/r.width*2-1;ty=(e.clientY-r.top)/r.height*2-1;go()});
+h.addEventListener('pointerleave',()=>{tx=ty=0;go()});go()})();

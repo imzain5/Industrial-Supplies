@@ -246,3 +246,17 @@ html[dir=rtl] .hb-post i{left:auto;right:100%;transform:scaleX(-1)}
 @keyframes hb-stamp{0%{opacity:0;transform:scale(1.7) rotate(-22deg)}60%{opacity:.95;transform:scale(.94) rotate(-9deg)}100%{opacity:.9;transform:scale(1) rotate(-10deg)}}
 @media(max-width:760px){.hb-post{top:28px}.hb-post i{width:100%}}
 @media(prefers-reduced-motion:reduce){.heritage-banner:after{animation:none}.hb-post{opacity:.9;transform:rotate(-10deg);animation:none!important}.hb-post i{clip-path:none;transition:none}#register tbody tr.rg-in{animation:none}}
+
+/* About hero: refinery at dusk, slow drift */
+.phero-ship{background:#0a2a33}
+.phero-ship .ps-sea{position:absolute;inset:-4% -3%;z-index:-2;overflow:hidden;transform:translate3d(calc(var(--mx,0)*-14px),calc(var(--sy,0)*110px + var(--my,0)*-10px),0);will-change:transform}
+.phero-ship .ps-sea img{width:100%;height:100%;object-fit:cover;object-position:50% var(--ship-y,22%);scale:1.08;animation:ps-in 2.8s cubic-bezier(.16,.8,.2,1) both,ps-sail 46s ease-in-out 2.8s infinite alternate}
+.phero-ship .ps-sea:after{content:"";position:absolute;inset:-20%;background:radial-gradient(38% 30% at 30% 40%,#fff4d855,transparent 70%);mix-blend-mode:soft-light;animation:ps-glint 18s ease-in-out infinite alternate;pointer-events:none}
+.phero-ship:after{background:linear-gradient(0deg,#070b16f2,#070b1699 38%,#070b1626 66%,#070b1680),linear-gradient(90deg,#070b16b3,#070b1600 62%)}
+html[dir=rtl] .phero-ship:after{background:linear-gradient(0deg,#070b16f2,#070b1699 38%,#070b1626 66%,#070b1680),linear-gradient(270deg,#070b16c7,#070b1600 62%)}
+@keyframes ps-in{from{scale:1.32;filter:saturate(.4) brightness(.6) blur(6px)}}
+@keyframes ps-sail{from{translate:2.2% 0}to{translate:-2.2% 0}}
+@keyframes ps-glint{from{transform:translate(-8%,-4%)}to{transform:translate(14%,8%)}}
+@media(prefers-reduced-motion:reduce){.phero-ship .ps-sea{transform:none}.phero-ship .ps-sea img,.phero-ship .ps-sea:after{animation:none}}
+
+html[lang=ar] .regtable td:last-child{font-family:inherit;font-size:14px}
