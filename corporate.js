@@ -133,3 +133,35 @@
     });
   }
 })();
+
+/* WhatsApp: floating chat button on every page. On product pages the opening
+   message names the product. window.waLink(text) is shared with the RFQ list. */
+(() => {
+  const NUMBER = '971556892085';
+  const ar = document.documentElement.lang === 'ar';
+  window.waLink = text => 'https://wa.me/' + NUMBER + '?text=' + encodeURIComponent(text);
+  const product = document.querySelector('.multi[data-key]') && document.querySelector('h1')?.textContent.trim();
+  const greeting = () => product
+    ? (ar ? 'مرحباً، أود الاستفسار عن ' : 'Hello Industrial Supplies, I would like a quotation for ') + product + '.'
+    : (ar ? 'مرحباً، لدي استفسار.' : 'Hello Industrial Supplies, I have an enquiry.');
+  const icon = '<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3Zm0 23.7c-2 0-4-.5-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.7 10.7 0 1 1 16 26.7Zm5.9-8c-.3-.2-1.9-1-2.2-1-.3-.2-.5-.2-.7.1l-1 1.2c-.2.2-.4.3-.7.1a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6 0-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.2 1.3 3.4c.2.2 2.3 3.5 5.6 5 2.1.9 2.9 1 4 .8.6-.1 1.9-.8 2.2-1.5.3-.8.3-1.4.2-1.5 0-.2-.3-.3-.6-.4Z"/></svg>';
+  window.waIcon = icon;
+  const a = document.createElement('a');
+  a.className = 'wa-float';
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.setAttribute('aria-label', ar ? 'تحدث معنا عبر واتساب' : 'Chat with sales on WhatsApp');
+  a.innerHTML = icon + '<span class="wa-tip"><b>' + (ar ? 'واتساب' : 'WhatsApp') + '</b>' + (ar ? 'فريق المبيعات متصل' : 'Sales team · typically replies fast') + '</span><i class="wa-live" aria-hidden="true"></i>';
+  a.href = window.waLink(greeting());
+  document.body.append(a);
+  const hide = () => a.classList.toggle('wa-hidden', !!document.querySelector('dialog[open]'));
+  new MutationObserver(hide).observe(document.body, {subtree: true, attributes: true, attributeFilter: ['open']});
+  // Footer contact column gets a WhatsApp line too.
+  const tel = document.querySelector('footer .fcols a[href^="tel:"]');
+  if (tel) {
+    const f = document.createElement('a');
+    f.href = window.waLink(greeting()); f.target = '_blank'; f.rel = 'noopener';
+    f.textContent = 'WhatsApp +971 55 689 2085';
+    tel.parentElement.insertBefore(f, tel.parentElement.querySelector('a[href^="mailto:"]'));
+  }
+})();
