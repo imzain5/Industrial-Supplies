@@ -7,11 +7,24 @@
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('rt-on');io.unobserve(e.target)}}),{rootMargin:'0px 0px -18% 0px'});
   marks.forEach(m=>io.observe(m));
   const chs=[...root.querySelectorAll('.rt-ch')];let ticking=false;
-  const paint=()=>{ticking=false;const vh=innerHeight;
+  const paint=()=>{ticking=false;paintWords();const vh=innerHeight;
     for(const c of chs){const r=c.getBoundingClientRect();if(r.bottom<-50||r.top>vh+50)continue;
       const k=Math.min(Math.max((vh-r.top)/(vh*.85),0),1);
       const span=Math.max(r.height-vh,1);const p=Math.min(Math.max(-r.top/span,0),1);
       c.style.setProperty('--k',k.toFixed(3));c.style.setProperty('--p',p.toFixed(3))}};
   const ask=()=>{if(!ticking){ticking=true;requestAnimationFrame(paint)}};
+  // Scroll word reveal (after language.js has translated the text).
+  const wr=[...root.querySelectorAll('[data-words]')].map(el=>{
+    const nodes=[],w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);while(w.nextNode())nodes.push(w.currentNode);
+    const words=[];
+    for(const n of nodes){const f=document.createDocumentFragment();
+      n.data.split(/(\s+)/).forEach(part=>{if(!part)return;if(/^\s+$/.test(part)){f.append(part);return}
+        const s=document.createElement('span');s.className='rt-w';s.textContent=part;words.push(s);f.append(s)});
+      n.replaceWith(f)}
+    words.forEach((s,i)=>s.style.setProperty('--s',(words.length>1?i/(words.length-1)*.8:0).toFixed(3)));
+    el.classList.add('rt-wr');return el});
+  const paintWords=()=>{const vh=innerHeight;
+    for(const el of wr){const r=el.getBoundingClientRect();if(r.bottom<-50||r.top>vh+50)continue;
+      const q=Math.min(Math.max((vh*.9-r.top)/(vh*.6),0),1);el.style.setProperty('--q',q.toFixed(3))}};
   addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);paint();
 })();
