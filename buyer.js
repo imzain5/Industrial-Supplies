@@ -1,7 +1,8 @@
 (() => {
   // Shared across all pages, including the product catalogue.
-  document.body.insertAdjacentHTML("beforeend", `<dialog id="search-panel" aria-labelledby="search-title"><div class="panel-heading"><h2 id="search-title">Find a product.</h2><button type="button" class="dismiss" aria-label="Close search">×</button></div><label for="global-query">Search by product, type, standard or grade</label><input id="global-query" type="search" autocomplete="off" placeholder="Try blind flange, A335 or S32760"><p id="search-status" role="status"></p><div id="search-hits"></div></dialog><dialog id="rfq-panel" class="rfq-x" aria-labelledby="requestTitle"><aside class="rfq-side"><div class="rfq-side-top"><p class="rfq-ref"><span>Enquiry</span><b></b></p><p class="rfq-house">Industrial Supplies<br><em>Sharjah · Est. 1993</em></p></div><div class="rfq-rail" aria-hidden="true"><div class="rfq-bar"><i></i><i></i></div><div class="rfq-tags"></div><p class="rfq-rail-hint">Brush the rail</p></div><dl class="rfq-sum"></dl><ul class="rfq-promise"><li>Mill certificates reviewed to EN 10204 3.1</li><li>ISO 9001:2015 certified</li><li>PMI and dimensional checks on receipt</li></ul></aside><div class="rfq-main"><div class="panel-heading"><h2 id="requestTitle">Your enquiry.</h2><button type="button" class="dismiss" aria-label="Close enquiry">×</button></div><p id="rfq-status" role="status"></p><div id="rfq-lines"></div><button type="button" class="find-another">Find another product</button><form id="rfq-form"><label>Additional materials or instructions<textarea name="materials" rows="3" placeholder="Paste your material list or add a project note"></textarea></label><div class="delivery-fields"><label>Required delivery<input type="date" name="date"></label><label>Delivery location<input name="location" placeholder="City or site"></label></div><div class="delivery-fields"><label>Full name<input name="name" autocomplete="name"></label><label>Email<input name="email" type="email" autocomplete="email"></label></div><div class="send-actions"><button class="button">Open email draft</button><button type="button" id="download-rfq">Download material list</button></div><a class="sales-address" href="mailto:sales@industrialsupplies.ae">sales@industrialsupplies.ae</a></form></div></dialog>`);
+  document.body.insertAdjacentHTML("beforeend", `<dialog id="search-panel" class="sx" aria-labelledby="search-title"><div class="sx-head"><div class="panel-heading"><div><p class="sx-kicker">Catalogue · 21 ranges</p><h2 id="search-title">Find a product.</h2></div><button type="button" class="dismiss" aria-label="Close search">×</button></div><label for="global-query" class="sx-label">Search by product, type, standard or grade</label><div class="sx-field"><i class="sx-beam" aria-hidden="true"></i><span class="sx-ico" aria-hidden="true"><i class="s1"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="M21 21l-4.6-4.6"/></svg></i><i class="s2"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></span><input id="global-query" type="search" autocomplete="off" spellcheck="false" placeholder="Try blind flange, A335 or S32760"><kbd class="sx-k">Esc</kbd></div><div class="sx-filters" role="group" aria-label="Filter by material"></div><p id="search-status" role="status"></p></div><div class="sx-body"><div class="sx-list"><div class="sx-hint"></div><div id="search-hits"></div><div class="sx-actions"></div></div><aside class="sx-preview"></aside></div><div class="sx-idle"></div><footer class="sx-foot"><span><kbd>↑</kbd><kbd>↓</kbd> Navigate</span><span><kbd>↵</kbd> Open</span><span><kbd>Esc</kbd> Close</span><span class="sx-cmd"><kbd>⌘</kbd><kbd>K</kbd> Search from any page</span></footer></dialog><dialog id="rfq-panel" class="rfq-x" aria-labelledby="requestTitle"><aside class="rfq-side"><div class="rfq-side-top"><p class="rfq-ref"><span>Enquiry</span><b></b></p><p class="rfq-house">Industrial Supplies<br><em>Sharjah · Est. 1993</em></p></div><div class="rfq-rail" aria-hidden="true"><div class="rfq-bar"><i></i><i></i></div><div class="rfq-tags"></div><p class="rfq-rail-hint">Brush the rail</p></div><dl class="rfq-sum"></dl><ul class="rfq-promise"><li>Mill certificates reviewed to EN 10204 3.1</li><li>ISO 9001:2015 certified</li><li>PMI and dimensional checks on receipt</li></ul></aside><div class="rfq-main"><div class="panel-heading"><h2 id="requestTitle">Your enquiry.</h2><button type="button" class="dismiss" aria-label="Close enquiry">×</button></div><p id="rfq-status" role="status"></p><div id="rfq-lines"></div><button type="button" class="find-another">Find another product</button><form id="rfq-form"><label>Additional materials or instructions<textarea name="materials" rows="3" placeholder="Paste your material list or add a project note"></textarea></label><div class="delivery-fields"><label>Required delivery<input type="date" name="date"></label><label>Delivery location<input name="location" placeholder="City or site"></label></div><div class="delivery-fields"><label>Full name<input name="name" autocomplete="name"></label><label>Email<input name="email" type="email" autocomplete="email"></label></div><div class="send-actions"><button class="button">Open email draft</button><button type="button" id="download-rfq">Download material list</button></div><a class="sales-address" href="mailto:sales@industrialsupplies.ae">sales@industrialsupplies.ae</a></form></div></dialog>`);
   const $ = (selector,root=document) => root.querySelector(selector);
+  const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   const search = $('#search-panel'), rfq = $('#rfq-panel'), query = $('#global-query');
   const projectKey = 'industrial-supplies-enquiry-v1';
   let project = {lines: [], materials: '', date: '', location: ''};
@@ -26,52 +27,204 @@
     img.src = 'studio/' + key + '-1.webp'; img.alt = '';
     return img;
   }
+  /* ───── Product search: spotlight panel ───── */
+  const ALIAS={ss:'stainless',cs:'carbon',cuni:'copper',cupronickel:'copper','2205':'s31803','2507':'s32750',inconel:'625',hastelloy:'c276',incoloy:'825',wn:'weld',wnrf:'weld',sw:'socket',npt:'threaded'};
   function words(s) {
-    return normalizeQuery(s).replace(/[^a-z0-9\u0600-\u06ff]+/g,' ').trim().split(/\s+/).filter(Boolean).map(w => w.replace(/^ال(?=[ء-ي]{2})/,'').replace(/([a-z]{3,})s$/,'$1'));
+    return normalizeQuery(s).replace(/[^a-z0-9؀-ۿ]+/g,' ').trim().split(/\s+/).filter(Boolean).map(w => w.replace(/^ال(?=[ء-ي]{2})/,'').replace(/([a-z]{3,})s$/,'$1')).map(w=>ALIAS[w]||w);
   }
-  function results() {
-    const terms = words(query.value);
-    const hits = [];
-    productIndex.forEach(p => {
-      const title = words([p.name,p.sub,tr(p.name),tr(p.sub),isArabic?p.ar:''].join(' '));
-      const variants = p.types.map(type => ({type, tokens:words(type+' '+tr(type))}));
-      const rows = p.rows.map((text,i) => ({i,text,tokens:words(text+' '+tr(text))}));
-      const inTokens = (term,tokens) => tokens.some(t => t.startsWith(term));
-      const matches = (tokens) => terms.every(t => inTokens(t,tokens));
-      const score = tokens => terms.filter(t => inTokens(t,tokens)).length;
-      const type = variants.filter(v => score(v.tokens)).sort((a,b) => score(b.tokens)-score(a.tokens))[0];
-      const combined = [...title,...(type?.tokens || [])];
-      const row = rows.filter(r => score(r.tokens) && matches([...combined,...r.tokens])).sort((a,b) => score(b.tokens)-score(a.tokens))[0];
-      if (!matches(combined) && !row) return;
-      const useRow = row && !matches(combined);
-      const params = new URLSearchParams();
-      if (type) params.set('type',type.type);
-      if (useRow) {
-        params.set('row',String(row.i));
-        params.set('match',query.value.trim().slice(0,160));
-      }
-      const detail = [tr(type?.type), useRow ? tr(row.text) : null].filter(Boolean).join(' · ') || p.sub;
-      hits.push({p,detail,rank:score(title)*2+(type ? score(type.tokens):0),url:p.key+'.html'+(params.size?'?'+params:'')+(useRow?'#specifications':'')});
+  const near=(a,b)=>{ // edit distance of at most one
+    if(a===b)return true;if(Math.abs(a.length-b.length)>1)return false;
+    if(a.length===b.length){const d=[...a].map((c,i)=>c!==b[i]?i:-1).filter(i=>i>=0);if(d.length===2&&d[1]===d[0]+1&&a[d[0]]===b[d[1]]&&a[d[1]]===b[d[0]])return true;}
+    let i=0,j=0,d=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue;}if(++d>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++;}}
+    return d+(a.length-i)+(b.length-j)<=1;
+  };
+  const inTokens=(term,tokens)=>tokens.some(t=>t.startsWith(term)||(term.length>=5&&(near(term,t)||near(term,t.slice(0,term.length)))));
+  const FAMILIES=[
+    ['Piping systems',['pipes','butt-weld','flanges','forged','boiler','exchanger']],
+    ['Flow control & sealing',['valves','strainers','gaskets','insulation','blinds','fasteners','compression']],
+    ['Metals & stock',['steel','bars','mesh']],
+    ['Process & equipment',['demisters','cooling','solar','fire','forklift']]
+  ];
+  const familyOf=key=>(FAMILIES.find(f=>f[1].includes(key))||['Catalogue'])[0];
+  const MATS=[
+    ['all','All',null],
+    ['cs','Carbon',/carbon|A10[56]\b|A234|A333|A350|API 5L|A516|\bA36\b|A210|A179/i],
+    ['ss','Stainless',/stainless|\b3(0[4-9]|1[0-7]|21|47)(L|H|Ti)?\b|904L|A312|A403|F3(04|16)/i],
+    ['dx','Duplex',/duplex|S3180|S3220|S3275|S3276|F5[135]\b/i],
+    ['ni','Nickel alloys',/nickel|monel|inconel|incoloy|hastelloy|C276|\b625\b|\b825\b|\b600\b|800H|Alloy 20/i],
+    ['cn','Copper-nickel',/copper|cu-?ni|90\/10|70\/30|C70600|C71500/i],
+    ['ti','Titanium',/titanium|SB338|B348|B381/i]
+  ];
+  const HINTS=[
+    [/sea ?water|marine|offshore|desal/i,'Seawater service','Often specified for seawater lines',['90/10 copper-nickel','S32760','Titanium']],
+    [/high temp|hot|steam|creep/i,'High-temperature service','Often specified above 400 °C',['A335 P91','P22','800H']],
+    [/low temp|cryogenic|sub ?zero|lng/i,'Low-temperature service','Impact-tested grades for low temperature',['A333','304L','Nickel']],
+    [/corros|acid|chloride/i,'Corrosive service','Often specified for corrosive media',['Duplex','904L','C276']]
+  ];
+  const POPULAR=['316L','A106 Gr. B','Super duplex S32760','Class 300','Weld neck','Ball valve','Spectacle blind','Stud bolt'];
+  const RECENT='is-recent-products';
+  const recents=()=>{try{return (JSON.parse(localStorage.getItem(RECENT))||[]).filter(k=>productIndex.some(p=>p.key===k));}catch{return [];}};
+  {const k=$('.multi')?.dataset.key;if(k){try{localStorage.setItem(RECENT,JSON.stringify([k,...recents().filter(x=>x!==k)].slice(0,6)));}catch{}}}
+  const ICON={
+    search:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5"/><path d="M21 21l-4.6-4.6"/></svg>',
+    go:'<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    list:'<svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>',
+    file:'<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.5 12 17l2.5-2.5"/></svg>',
+    chat:'<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.7A8 8 0 1 1 21 12z"/></svg>',
+    globe:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>',
+    phone:'<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>'
+  };
+  const altLang=isArabic?'index.html?lang=en':'index.html?lang=ar';
+  const ACTIONS=[
+    {label:'Open your RFQ list',desc:()=>project.lines.length+' '+(project.lines.length===1?'item':'items'),end:'Enquiry',icon:'list',run:()=>showList()},
+    {label:'Ask on WhatsApp',desc:()=>'+971 55 689 2085',end:'Chat',icon:'chat',run:()=>window.open((window.waLink||(t=>'https://wa.me/971556892085?text='+encodeURIComponent(t)))(query.value.trim()?'Hello, I am looking for: '+query.value.trim():'Hello, I have a material enquiry.'),'_blank','noopener')},
+    {label:'Download company profile',desc:()=>'PDF',end:'Download',icon:'file',href:'company-profile.pdf'},
+    {label:'Talk to our team',desc:()=>'+971 6 557 9646',end:'Contact',icon:'phone',href:'contact.html'},
+    {label:isArabic?'English':'العربية',desc:()=>isArabic?'Switch language':'Switch language',end:'Language',icon:'globe',href:altLang}
+  ];
+  let mat='all',active=-1,items=[],timer=0;
+  const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  function marked(text,raw){
+    const parts=raw.trim().split(/\s+/).filter(w=>w.length>1).map(esc);
+    const span=node('span');if(!parts.length){span.textContent=text;return span;}
+    const re=new RegExp('('+parts.join('|')+')','ig');
+    text.split(re).forEach((s,i)=>{if(!s)return;span.append(i%2?node('mark',s):document.createTextNode(s));});
+    return span;
+  }
+  function addToList(p,typeName,note){
+    restore();
+    const item={name:p.name,key:p.key,type:typeName||'',qty:1,unit:p.key==='pipes'?'m':'pcs',note:note||''};
+    const same=project.lines.find(l=>l.key===item.key&&l.type===item.type&&l.note===item.note);
+    if(same)same.qty=Number((same.qty+1).toFixed(6));else project.lines.push(item);
+    save();
+    if(!reducedMotion())document.querySelectorAll('.rfq-count').forEach(n=>n.animate([{transform:'scale(1)'},{transform:'scale(1.45)'},{transform:'scale(1)'}],{duration:380}));
+    $('#search-status').textContent=tr('Added to your RFQ list')+' · '+tr(p.name);
+  }
+  function compute(text=query.value){
+    const terms=words(text),filter=MATS.find(m=>m[0]===mat)[2];
+    const hits=[];
+    productIndex.forEach(p=>{
+      const title=words([p.name,p.sub,tr(p.name),tr(p.sub),isArabic?p.ar:''].join(' '));
+      const variants=p.types.map(type=>({type,tokens:words(type+' '+tr(type))}));
+      const rows=p.rows.map((text,i)=>({i,text,tokens:words(text+' '+tr(text))})).filter(r=>!filter||filter.test(r.text));
+      if(filter&&!rows.length)return;
+      const matches=tokens=>terms.every(t=>inTokens(t,tokens));
+      const score=tokens=>terms.filter(t=>inTokens(t,tokens)).length;
+      const type=variants.filter(v=>score(v.tokens)).sort((a,b)=>score(b.tokens)-score(a.tokens))[0];
+      const combined=[...title,...(type?.tokens||[])];
+      const row=rows.filter(r=>(!terms.length||score(r.tokens))&&matches([...combined,...r.tokens])).sort((a,b)=>score(b.tokens)-score(a.tokens))[0];
+      if(!matches(combined)&&!row)return;
+      if(filter&&!row)return;
+      const useRow=!!row&&(filter||!matches(combined));
+      const params=new URLSearchParams();
+      if(type)params.set('type',type.type);
+      if(useRow){params.set('row',String(row.i));if(text.trim())params.set('match',text.trim().slice(0,160));}
+      const detail=[tr(type?.type),useRow?tr(row.text):null].filter(Boolean).join(' · ')||tr(p.sub);
+      hits.push({p,type:type?.type,row:useRow?row.text:'',detail,rank:score(title)*2+(type?score(type.tokens):0),url:p.key+'.html'+(params.size?'?'+params:'')+(useRow?'#specifications':'')});
     });
-    hits.sort((a,b) => b.rank-a.rank);
-    const target = $('#search-hits'); target.replaceChildren();
-    hits.forEach(({p,detail,url}) => {
-      const link=node('a',null,'hit');link.href=url;
-      const text=node('span');text.append(node('strong',p.name),node('small',detail));
-      link.append(productImage(p.key),text);target.append(link);
+    return hits.sort((a,b)=>b.rank-a.rank);
+  }
+  function preview(h){
+    const pane=$('.sx-preview',search);
+    if(!h){pane.replaceChildren();pane.classList.remove('on');return;}
+    if(pane.dataset.key===h.p.key+h.detail)return;pane.dataset.key=h.p.key+h.detail;
+    const fig=node('figure');const im=productImage(h.p.key);im.decoding='async';fig.append(im);
+    const body=node('div',null,'sx-pv-body');
+    body.append(node('p',tr(familyOf(h.p.key)),'sx-pv-kicker'),node('h3',tr(h.p.name)),node('p',tr(h.p.intro||h.p.sub),'sx-pv-intro'));
+    if(h.row){const m=node('p',null,'sx-pv-match');m.append(node('b',tr('Matched')),marked(tr(h.row),query.value));body.append(m);}
+    const dl=node('dl');(h.p.facts||[]).slice(0,3).forEach(([k,v])=>{const d=node('div');d.append(node('dt',tr(k)),node('dd',tr(v)));dl.append(d);});body.append(dl);
+    const ctas=node('div',null,'sx-pv-ctas');const open=node('a',null,'sx-pv-open');open.href=h.url;open.append(node('span',tr('Open product')),node('i','→'));
+    const add=node('button',tr('Add to RFQ list'),'sx-pv-add');add.type='button';add.onclick=()=>addToList(h.p,h.type,h.row);
+    ctas.append(open,add);body.append(ctas);
+    pane.replaceChildren(fig,body);pane.classList.remove('on');void pane.offsetWidth;pane.classList.add('on');
+  }
+  function setActive(i,scroll){
+    active=i;items.forEach((el,j)=>el.classList.toggle('active',j===i));
+    const el=items[i];if(!el)return;
+    if(scroll)el.scrollIntoView({block:'nearest'});
+    if(el._hit)preview(el._hit);
+  }
+  function actionRow(a,i){
+    const el=node(a.href?'a':'button',null,'sx-act');if(a.href)el.href=a.href;else el.type='button';
+    if(a.href==='company-profile.pdf')el.setAttribute('download','');
+    el.style.setProperty('--i',i);
+    const ic=node('span',null,'sx-act-ic');ic.innerHTML=ICON[a.icon];
+    const t=node('span',null,'sx-act-t');t.append(node('strong',tr(a.label)),node('small',tr(a.desc())));
+    el.append(ic,t,node('em',tr(a.end)));
+    if(a.run)el.onclick=()=>{a.run();};
+    return el;
+  }
+  function renderIdle(){
+    const idle=$('.sx-idle',search);idle.replaceChildren();
+    const left=node('div',null,'sx-idle-l'),right=node('div',null,'sx-idle-r');
+    const pop=node('section',null,'sx-blk');pop.append(node('h4',tr('Popular searches')));
+    const chips=node('div',null,'sx-chips');POPULAR.forEach((w,i)=>{const b=node('button',w,'sx-chip');b.type='button';b.style.setProperty('--i',i);b.onclick=()=>{query.value=w;query.focus();results();};chips.append(b);});pop.append(chips);left.append(pop);
+    const rec=recents();
+    if(rec.length){const r=node('section',null,'sx-blk');r.append(node('h4',tr('Recently viewed')));const row=node('div',null,'sx-recent');
+      rec.slice(0,4).forEach((k,i)=>{const p=productIndex.find(x=>x.key===k);const a=node('a');a.href=k+'.html';a.style.setProperty('--i',i);const im=productImage(k);im.decoding='async';a.append(im,node('span',tr(p.name)));row.append(a);});r.append(row);left.append(r);}
+    const act=node('section',null,'sx-blk');act.append(node('h4',tr('Quick actions')));const list=node('div',null,'sx-acts');ACTIONS.forEach((a,i)=>list.append(actionRow(a,i)));act.append(list);left.append(act);
+    FAMILIES.forEach(([fam,keys],fi)=>{
+      const card=node('section',null,'sx-fam');card.style.setProperty('--i',fi);
+      const lead=productIndex.find(p=>p.key===keys[0]);
+      const hero=node('div',null,'sx-fam-hero');const im=productImage(lead.key);im.decoding='async';hero.append(im,node('b',String(fi+1).padStart(2,'0')));
+      card.append(hero,node('h4',tr(fam)));
+      const ul=node('ul');keys.forEach(k=>{const p=productIndex.find(x=>x.key===k);if(!p)return;const li=node('li'),a=node('a',tr(p.name));a.href=k+'.html';li.append(a);ul.append(li);});
+      card.append(ul);right.append(card);
     });
-    $('#search-status').textContent = hits.length ? hits.length+' matching '+(hits.length===1?'range':'ranges') : 'No matching product. Try a product family, grade or standard.';
+    idle.append(left,right);
+  }
+  function results(){
+    const q=query.value.trim(),hasQ=!!q||mat!=='all';
+    search.classList.toggle('has-q',!!q);search.classList.toggle('browsing',hasQ);
+    $('.sx-field',search).classList.toggle('typing',!!q);
+    const target=$('#search-hits'),hint=$('.sx-hint',search),acts=$('.sx-actions',search);
+    target.replaceChildren();hint.replaceChildren();acts.replaceChildren();items=[];active=-1;
+    if(!hasQ){$('#search-status').textContent='';preview(null);return;}
+    const H=HINTS.find(h=>h[0].test(q));
+    if(H){const card=node('div',null,'sx-hintcard');card.append(node('b',tr(H[1])),node('span',tr(H[2])));const c=node('div',null,'sx-chips');H[3].forEach(w=>{const b=node('button',w,'sx-chip');b.type='button';b.onclick=()=>{query.value=w;results();query.focus();};c.append(b);});card.append(c);hint.append(card);}
+    let hits=compute(),suggested=false;
+    if(!hits.length&&H){const seen=new Set();H[3].forEach(w=>compute(w).forEach(h=>{if(!seen.has(h.p.key)){seen.add(h.p.key);hits.push(h);}}));suggested=hits.length>0;}
+    const markQ=suggested?H[3].join(' '):q;
+    hits.forEach((h,i)=>{
+      const row=node('div',null,'sx-row');row.style.setProperty('--i',Math.min(i,12));
+      const link=node('a',null,'hit');link.href=h.url;link._hit=h;
+      const im=productImage(h.p.key);im.decoding='async';
+      const text=node('span',null,'sx-txt');const nm=node('strong');nm.append(marked(tr(h.p.name),markQ));const dt=node('small');dt.append(marked(h.detail,markQ));
+      text.append(node('em',tr(familyOf(h.p.key)),'sx-fam-tag'),nm,dt);
+      link.append(im,text,node('i','→','sx-go'));
+      const add=node('button','+','sx-add');add.type='button';add.title=tr('Add to RFQ list');add.setAttribute('aria-label',tr('Add to RFQ list')+' · '+tr(h.p.name));add.onclick=()=>{addToList(h.p,h.type,h.row);add.classList.add('done');add.textContent='✓';};
+      row.append(link,add);target.append(row);items.push(link);
+      link.addEventListener('mouseenter',()=>setActive(items.indexOf(link)));link.addEventListener('focus',()=>setActive(items.indexOf(link)));
+    });
+    const qa=q?ACTIONS.filter(a=>words(a.label+' '+tr(a.label)+' '+a.end).some(t=>words(q).some(w=>t.startsWith(w)))):[];
+    if(qa.length){acts.append(node('h4',tr('Actions')));qa.forEach((a,i)=>{const el=actionRow(a,i);acts.append(el);items.push(el);el.addEventListener('mouseenter',()=>setActive(items.indexOf(el)));});}
+    const status=$('#search-status');
+    if(hits.length){status.textContent=suggested?tr('Suggested for')+' '+tr(H[1]).toLowerCase():hits.length+' matching '+(hits.length===1?'range':'ranges');setActive(0);}
+    else{
+      status.textContent=tr('No matching product. Try a product family, grade or standard.');preview(null);
+      const none=node('div',null,'sx-none');none.append(node('p',tr('Not in the catalogue? We source specials every day.'),'sx-none-t'));
+      const wa=node('a',null,'sx-none-wa');wa.href=(window.waLink||(t=>'https://wa.me/971556892085?text='+encodeURIComponent(t)))('Hello, I am looking for: '+q);wa.target='_blank';wa.rel='noopener';wa.innerHTML=(window.waIcon||'');wa.append(node('span',tr('Ask our team on WhatsApp')));
+      none.append(wa);target.append(none);
+    }
+  }
+  const schedule=()=>{clearTimeout(timer);timer=setTimeout(results,90);$('.sx-field',search).classList.toggle('typing',!!query.value.trim());};
+  {
+    const bar=$('.sx-filters',search);
+    MATS.forEach(([k,label])=>{const b=node('button',tr(label),'sx-filter');b.type='button';b.setAttribute('aria-pressed',String(k==='all'));b.onclick=()=>{mat=k;bar.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));results();query.focus();};bar.append(b);});
   }
   function showSearch() {
     if (rfq.open) rfq.close();
-    query.value='';results();search.showModal();query.focus();
+    restore();query.value='';mat='all';$('.sx-filters',search).querySelectorAll('button').forEach((x,i)=>x.setAttribute('aria-pressed',String(!i)));
+    renderIdle();results();search.classList.remove('closing');search.showModal();query.focus();
   }
   $('.open-search').onclick=showSearch;
-  query.addEventListener('input',results);
+  query.addEventListener('input',schedule);
   query.addEventListener('keydown',e => {
-    const first=$('#search-hits a');
-    if (first && e.key==='Enter') {e.preventDefault();first.click();}
-    if (first && e.key==='ArrowDown') {e.preventDefault();first.focus();}
+    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      if(!items.length){if(e.key==='ArrowDown'){const f=$('.sx-idle a,.sx-idle button',search);if(f){e.preventDefault();f.focus();}}return;}
+      e.preventDefault();setActive((active+(e.key==='ArrowDown'?1:-1)+items.length)%items.length,true);
+    }
+    if(e.key==='Enter'){clearTimeout(timer);results();const el=items[active]||items[0];if(el){e.preventDefault();el.click();}}
   });
   document.addEventListener('keydown',e => {
     if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k') {e.preventDefault();if(!search.open)showSearch();}
@@ -186,7 +339,6 @@
     status.textContent=items.length+(items.length===1?' row added.':' rows added.')+' Review quantities and specifications above.';
     $('#rfq-status').scrollIntoView({block:'nearest'});
   };
-  const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* Enquiry rail: every line hangs as a tag on a steel rail and swings like a pendulum.
      Ported from the ClothingRailHero physics in docs/design-library/product-rail-gallery. */
   const rail=(()=>{
@@ -258,12 +410,15 @@
     };
   })();
   addEventListener('resize',()=>{if(rfq.open)rail.layout();});
-  /* Animated close for the enquiry panel */
+  /* Animated close for the enquiry and search panels */
   const shut=HTMLDialogElement.prototype.close;
-  function closeRfq(){if(!rfq.open||rfq.classList.contains('closing'))return;if(reducedMotion())return shut.call(rfq);rfq.classList.add('closing');setTimeout(()=>{shut.call(rfq);rfq.classList.remove('closing');},320);}
-  $('.dismiss',rfq).addEventListener('click',e=>{e.stopImmediatePropagation();closeRfq();},true);
-  rfq.addEventListener('cancel',e=>{e.preventDefault();closeRfq();});
-  rfq.addEventListener('click',e=>{if(e.target===rfq)closeRfq();});
+  function animClose(d){if(!d.open||d.classList.contains('closing'))return;if(reducedMotion())return shut.call(d);d.classList.add('closing');setTimeout(()=>{shut.call(d);d.classList.remove('closing');},320);}
+  const closeRfq=()=>animClose(rfq);
+  for(const d of [rfq,search]){
+    $('.dismiss',d).addEventListener('click',e=>{e.stopImmediatePropagation();animClose(d);},true);
+    d.addEventListener('cancel',e=>{e.preventDefault();animClose(d);});
+    d.addEventListener('click',e=>{if(e.target===d)animClose(d);});
+  }
   /* Section markers and step tracker */
   {
     const main=$('.rfq-main',rfq),head=$('.panel-heading',rfq);

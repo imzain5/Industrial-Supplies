@@ -62,3 +62,43 @@ header{height:76px}header nav{gap:clamp(18px,2.1vw,38px)}.brand{font-weight:600}
 .hexmarquee .brandtrack li{width:calc(var(--hex-width) + var(--hex-gap));height:auto;padding-right:var(--hex-gap);position:relative;display:block}.hextile{position:relative;display:grid;place-items:center;isolation:isolate;width:100%;aspect-ratio:.866;clip-path:var(--hex-shape);background:#72829b;transition:transform .25s ease,background .25s ease}.hextile:before{content:"";position:absolute;inset:2px;background:#f4f7fa;clip-path:var(--hex-shape);z-index:-1}.hexmarquee .hextile img{width:auto;height:auto;max-width:75%;max-height:39%;mix-blend-mode:multiply}.hexmarquee li:hover{z-index:1}.hexmarquee li:hover .hextile{transform:translateY(-3px) scale(1.065);background:#d9824e}
 @media(max-width:650px){.hexmarquee{--hex-width:106px;--hex-gap:8px}.hexmarquee .brandrow{display:block}.hexmarquee .brandwindow{padding:10px 0 14px}.hexmarquee .brandheading{align-items:center}.hexmarquee .brandrow h3{padding-top:14px}.hexmarquee .brandwindow:active .brandtrack{animation-play-state:paused}}
 @media(prefers-reduced-motion:reduce){.hexmarquee li:hover .hextile{transform:none}.hextile{transition:none}}
+/* Products hero: desert landscape. Headline sits in the sky, dunes carry the lower half. */
+.campaign{min-height:clamp(560px,52vw,860px);align-items:start;padding-top:clamp(70px,8vw,130px);background:#1b3c52;overflow:hidden}
+.campaign:before{content:"";position:absolute;inset:0;z-index:-2;background:url(media/collection-desert.webp) no-repeat center 64%/cover;transform-origin:62% 70%;animation:campaign-drift 28s ease-in-out infinite alternate}
+.campaign:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,#0b1f30c7 0%,#0b1f3080 32%,#0b1f3000 58%),linear-gradient(180deg,#07121d59 0%,transparent 34%,transparent 72%,#07121d73 100%)}
+@keyframes campaign-drift{from{transform:scale(1.02) translate3d(0,0,0)}to{transform:scale(1.09) translate3d(-1.2%,-1%,0)}}
+.campaign .label{color:#f3d9b4}.campaign .label:before{background:#e7a868}
+.campaign h1{text-shadow:0 2px 30px #0b1f3066}
+.campaign-copy>p:not(.label){color:#e8eef3;text-shadow:0 1px 14px #0b1f3080}
+.campaign-copy>a{border-bottom-color:#f3d9b4}
+.campaign-caption{color:#fbe9d2;text-shadow:0 1px 10px #4a200099}
+.campaign-copy>*{animation:campaign-in 1s cubic-bezier(.2,.8,.2,1) both}
+.campaign-copy>:nth-child(2){animation-delay:.1s}.campaign-copy>:nth-child(3){animation-delay:.2s}.campaign-copy>:nth-child(4){animation-delay:.3s}
+@keyframes campaign-in{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@media(max-width:760px){
+  .campaign{min-height:min(640px,82svh);padding:48px var(--side) 64px;background-position:center}
+  .campaign:before{background-position:58% 70%}
+  .campaign:after{background:linear-gradient(180deg,#0b1f30bf 0%,#0b1f3066 40%,transparent 62%,#07121d80 100%)}
+}
+@media(prefers-reduced-motion:reduce){.campaign:before,.campaign-copy>*{animation:none}}
+.campaign:after{background:radial-gradient(60% 75% at 12% 38%,#0b1f30b3 0%,#0b1f3059 45%,#0b1f3000 75%),linear-gradient(180deg,#07121d4d 0%,transparent 30%,transparent 80%,#07121d59 100%)}
+@media(max-width:760px){.campaign:after{background:radial-gradient(120% 60% at 20% 25%,#0b1f30b3 0%,#0b1f3040 60%,transparent 85%),linear-gradient(180deg,transparent 70%,#07121d66 100%)}}
+/* Layered dune parallax (desert.js drives --y) */
+.campaign{--y:0px;--p:0;background:#11404f}
+.campaign:before{content:none}
+.campaign:after{z-index:3}
+.dunes{position:absolute;inset:0;pointer-events:none}
+.dune{position:absolute;inset:0;background:no-repeat center 64%/cover;will-change:translate}
+.dune-sky{z-index:1;background-image:url(media/desert-sky.webp);translate:0 calc(var(--y)*.55)}
+.dune-far{z-index:2;background-image:url(media/desert-far.webp);translate:0 calc(var(--y)*.3)}
+.dune-near{z-index:5;background-image:url(media/desert-near.webp);translate:0 calc(var(--y)*.05)}
+.dune-near:after{content:"";position:absolute;inset:0;background:radial-gradient(60% 75% at 12% 38%,#0b1f30b3 0%,#0b1f3059 45%,#0b1f3000 75%),linear-gradient(180deg,#07121d4d 0%,transparent 30%,transparent 80%,#07121d59 100%);-webkit-mask:url(media/desert-near.webp) no-repeat center 64%/cover;mask:url(media/desert-near.webp) no-repeat center 64%/cover}
+.campaign-copy>*{position:relative;z-index:6;translate:0 calc(var(--y)*.62)}
+.campaign-caption{z-index:6}
+.campaign h1{z-index:4}
+.campaign-copy>:not(h1),.campaign-caption{opacity:calc(1 - var(--p)*3.2)}
+.campaign-copy>*{animation-fill-mode:backwards}
+@media(max-width:760px){.dune,.dune-near:after{background-position:58% 70%;-webkit-mask-position:58% 70%;mask-position:58% 70%}
+  .dune-near:after{background:radial-gradient(120% 60% at 20% 25%,#0b1f30b3 0%,#0b1f3040 60%,transparent 85%),linear-gradient(180deg,transparent 70%,#07121d66 100%)}}
+@media(prefers-reduced-motion:reduce){.dune,.campaign-copy>*{translate:none}}
