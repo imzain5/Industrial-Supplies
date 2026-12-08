@@ -164,7 +164,25 @@ html[lang=ar] .rt-sub{letter-spacing:0;font-size:14px}
 }
 
 /* Scroll word reveal: ported from Motion's "Scroll word reveal" (21st.dev). JS sets --q (0-1) on the paragraph and --s per word. */
-.rt-wr .rt-w{opacity:calc(.15 + .85*clamp(0,(var(--q,0) - var(--s,0))/.2,1));transition:opacity .12s linear}
 .rt-quote p.rt-wr>span{opacity:1;transform:none;transition:none}
 /* Word reveal inside pinned chapters replaces the block fade; the slide-up stays. */
 .rt-copy.rt-wr>*{opacity:1}
+/* Reading progress: a gold hairline across the top, and a chapter index on the side. */
+.rt-progress{position:fixed;left:0;right:0;top:0;height:2px;z-index:300;background:linear-gradient(90deg,#7f6230,#c9a66b 60%,#efd9a8);transform:scaleX(var(--rp,0));transform-origin:0 50%;pointer-events:none}
+html[dir=rtl] .rt-progress{transform-origin:100% 50%}
+.rt-index{position:fixed;inset-inline-end:8px;top:50%;z-index:60;display:flex;flex-direction:column;gap:2px;padding:12px 4px;border-radius:30px;background:#070b16a6;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 0 0 1px #ffffff12;opacity:0;visibility:hidden;transform:translate(14px,-50%);transition:opacity .5s,transform .5s cubic-bezier(.2,.8,.2,1),visibility 0s .5s}
+html[dir=rtl] .rt-index{transform:translate(-14px,-50%)}
+.rt-index.rt-index-on{opacity:1;visibility:visible;transform:translate(0,-50%);transition:opacity .5s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.rt-index:before,.rt-index-fill{content:"";position:absolute;inset-inline-end:10px;top:22px;bottom:22px;width:1px;background:#efe9dd24}
+.rt-index-fill{background:var(--gold);transform:scaleY(var(--f,0));transform-origin:50% 0;bottom:auto;height:calc(100% - 44px)}
+.rt-index a{position:relative;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:5px 16px 5px 4px;text-decoration:none;color:#efe9dd66;font:500 10px/1 var(--mono);letter-spacing:.06em}
+html[dir=rtl] .rt-index a{padding:5px 4px 5px 16px}
+.rt-index a:after{content:"";position:absolute;inset-inline-end:-1px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:#43495a;transition:background .3s,box-shadow .3s}
+.rt-index a span{position:absolute;inset-inline-end:calc(100% + 10px);white-space:nowrap;padding:7px 12px;border-radius:20px;background:#070b16e6;box-shadow:0 0 0 1px #c9a66b40;font:400 15px/1 "Instrument Serif",serif;letter-spacing:0;color:var(--ivory);opacity:0;transform:translateX(6px);pointer-events:none;transition:opacity .25s,transform .25s}
+html[dir=rtl] .rt-index a span{transform:translateX(-6px)}
+.rt-index a:hover span,.rt-index a:focus-visible span{opacity:1;transform:none}
+.rt-index a.rt-done{color:#efe9ddb3}.rt-index a.rt-done:after{background:#7f6230}
+.rt-index a.rt-now{color:var(--gold)}.rt-index a.rt-now:after{background:var(--gold);box-shadow:0 0 0 4px #c9a66b33}
+.rt-index a:hover{color:var(--ivory)}
+@media(max-width:1279px){.rt-index{display:none}}
+@media(prefers-reduced-motion:reduce){.rt-index{transition:none}}

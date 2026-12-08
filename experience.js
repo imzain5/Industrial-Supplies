@@ -142,6 +142,16 @@
   }
   const tools=el('div','tools');
   tools.append(btn('Product finder',finder,'tool featured'),compareButton,btn('Bulk RFQ',()=>{$('.open-list').click();$('#paste-lines').open=true;$('#paste-lines textarea').focus();}));
+  // Hover zoom on the product photos: off by default, the visitor's choice is remembered.
+  const catalogue=$('.catalogue');
+  if(grid&&catalogue){
+    let zoom=false;try{zoom=localStorage.getItem('is-hover-zoom')==='on'}catch{}
+    const zt=el('button','tool zoom-toggle');zt.type='button';
+    zt.innerHTML='<span>Hover zoom</span><i aria-hidden="true"></i>';
+    const syncZoom=()=>{zt.setAttribute('aria-pressed',String(zoom));catalogue.classList.toggle('zoom-on',zoom)};
+    zt.addEventListener('click',()=>{zoom=!zoom;try{localStorage.setItem('is-hover-zoom',zoom?'on':'off')}catch{};syncZoom()});
+    tools.append(zt);syncZoom();
+  }
   if(grid){
     $('.filters').after(tools);
     all('.pcard',grid).forEach(card=>{

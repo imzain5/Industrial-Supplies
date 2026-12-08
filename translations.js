@@ -1122,4 +1122,7 @@ window.AR = {
   "He walked the fields himself, testing the harvest in his own hands. For him, a nation that could feed itself was a nation that would last.": "كان يمشي في الحقول بنفسه ويتفقد المحصول بيديه. فالأمة القادرة على إطعام نفسها، في نظره، أمة باقية.",
   "The late Sheikh Zayed bin Sultan Al Nahyan walking through a colonnade": "المغفور له الشيخ زايد بن سلطان آل نهيان يسير بين الأعمدة",
   "Portrait of Sheikh Zayed": "صورة الشيخ زايد",
+  "Chapters": "الفصول",
+  "Sharjah": "الشارقة",
+  "Hover zoom": "التكبير عند التمرير",
 };
