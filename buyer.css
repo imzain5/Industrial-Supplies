@@ -22,3 +22,6 @@ dialog#search-panel,dialog#rfq-panel{background:#f6f8fa;width:min(680px,calc(100
   header .brand{font-size:15px;gap:5px}
   header .menu{min-width:30px;min-height:40px}
 }
+.wa-send{display:inline-flex;align-items:center;gap:9px;border:1px solid #c9a66b;border-radius:999px;padding:11px 18px;background:#0e1a33;color:#fff;font:600 14px "Instrument Sans",sans-serif;cursor:pointer;transition:background .25s,transform .25s}
+.wa-send svg{width:18px;height:18px;color:#25d366}
+.wa-send:hover{background:#15244a;transform:translateY(-1px)}

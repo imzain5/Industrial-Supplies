@@ -220,6 +220,10 @@
     const a=node('a');a.href=url;a.download='Industrial-Supplies-RFQ.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
   }
   $('#download-rfq').onclick=download;
+  const wa=node('button',null,'wa-send');wa.type='button';
+  wa.innerHTML=(window.waIcon||'')+'<span>'+(isArabic?'إرسال عبر واتساب':'Send via WhatsApp')+'</span>';
+  wa.onclick=()=>{if(!hasMaterials())return;const who=[form.elements.name.value,form.elements.email.value].filter(Boolean).join(' · ');window.open((window.waLink||(t=>'https://wa.me/971556892085?text='+encodeURIComponent(t)))((makeBody()+(who?'\n\n'+who:'')).slice(0,3500)),'_blank','noopener');};
+  $('#download-rfq').after(wa);
   form.onsubmit=e=>{
     e.preventDefault();if(!hasMaterials())return;
     const body=encodeURIComponent(enquiryText(form,makeBody()));
