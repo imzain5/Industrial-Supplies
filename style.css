@@ -21,3 +21,6 @@ body>header{view-transition-name:site-header}
 
 /* Home hero: no grid lines over the video */
 section.hero:before{content:none}
+
+/* Home hero video: original files at their natural full-screen framing (as on the previous site) */
+section.hero>video{inset:0 0 auto;height:max(100%,100svh);object-position:50% 50%}
