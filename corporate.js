@@ -224,3 +224,14 @@
     tel.parentElement.insertBefore(f, tel.parentElement.querySelector('a[href^="mailto:"]'));
   }
 })();
+
+/* About hero: ship parallax (scroll) and tilt (pointer) */
+(()=>{const h=document.querySelector('.phero-ship');if(!h||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+let tx=0,ty=0,mx=0,my=0,raf=0;
+const tick=()=>{raf=0;mx+=(tx-mx)*.08;my+=(ty-my)*.08;const r=h.getBoundingClientRect();
+h.style.setProperty('--sy',Math.min(Math.max(-r.top/r.height,0),1).toFixed(4));h.style.setProperty('--mx',mx.toFixed(4));h.style.setProperty('--my',my.toFixed(4));
+if(Math.abs(tx-mx)>.002||Math.abs(ty-my)>.002)go()};
+const go=()=>{raf||(raf=requestAnimationFrame(tick))};
+addEventListener('scroll',go,{passive:true});
+if(matchMedia('(hover:hover)').matches)h.addEventListener('pointermove',e=>{const r=h.getBoundingClientRect();tx=(e.clientX-r.left)/r.width*2-1;ty=(e.clientY-r.top)/r.height*2-1;go()});
+h.addEventListener('pointerleave',()=>{tx=ty=0;go()});go()})();

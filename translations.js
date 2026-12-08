@@ -1,4 +1,5 @@
 window.AR = {
+  "Container ship and tugboats at sea, seen from above": "سفينة حاويات وقاطرات في البحر، من الأعلى",
  "Industrial Supplies | Piping materials for the region’s major projects": "إندستريال سبلايز – مواد الأنابيب لأكبر مشاريع المنطقة",
  "Skip to content": "انتقل إلى المحتوى",
  "Industrial": "إندستريال",
