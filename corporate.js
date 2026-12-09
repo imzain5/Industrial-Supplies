@@ -161,7 +161,7 @@
   }
 
   const filters = $('#job-chips');
-  if (filters) {
+  if (filters && document.querySelector('#roles .job')) {
     const jobs = $$('#roles .job');
     const groups = ['All', 'Sales', 'Technology', 'Internships', ...jobs.map(job => job.dataset.dept)];
     for (const group of new Set(groups)) {
