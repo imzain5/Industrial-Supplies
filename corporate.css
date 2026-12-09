@@ -262,20 +262,20 @@ html[dir=rtl] .phero-ship:after{background:linear-gradient(0deg,#070b16f2,#070b1
 html[lang=ar] .regtable td:last-child{font-family:inherit;font-size:14px}
 
 /* ---- Home: By the numbers (glowing fibre field) ---- */
-.nums{position:relative;isolation:isolate;overflow:hidden;margin:clamp(14px,2vw,28px) var(--side) 0;border-radius:var(--r-lg);background:radial-gradient(120% 90% at 50% 110%,#0b1b44,#02040f 70%);color:#e9eef4;border:1px solid #ffffff12}
-.nums-bg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:0;transition:opacity 1.6s ease;-webkit-mask:linear-gradient(180deg,#0003 0%,#000a 38%,#000 100%);mask:linear-gradient(180deg,#0003 0%,#000a 38%,#000 100%)}
-.nums-bg.on{opacity:.9}
-.nums:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#02040fb3,#02040f1a 45%,#02040f73)}
+.nums{position:relative;isolation:isolate;overflow:hidden;margin:clamp(14px,2vw,28px) var(--side) 0;border-radius:var(--r-lg);background:radial-gradient(120% 90% at 50% 110%,#26324f,#121b30 70%);color:#e9eef4;border:1px solid #ffffff14}
+.nums-bg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:0;transition:opacity 1.6s ease;-webkit-mask:linear-gradient(180deg,#0003 0%,#000a 38%,#000 100%);mask:linear-gradient(180deg,#0006 0%,#000c 38%,#000 100%)}
+.nums-bg.on{opacity:1}
+.nums:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#121b3099,#121b3000 45%,#121b3059)}
 .nums-in{padding:clamp(48px,7vw,112px) clamp(22px,5vw,80px) clamp(40px,5vw,72px)}
 .nums-head{max-width:820px}
-.nums-kicker{margin:0 0 14px;font:500 12px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:#a5f3fc}
+.nums-kicker{margin:0 0 14px;font:500 12px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:#c9a66b}
 .nums-head h2{margin:0;font:400 clamp(32px,4.2vw,60px)/1.04 'Instrument Serif',serif;letter-spacing:-.02em;color:#fff;text-wrap:balance}
 .nums-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:clamp(40px,6vw,96px);border-top:1px solid #ffffff1c}
 .num{padding:clamp(22px,2.4vw,34px) clamp(16px,2vw,30px) 4px 0}
 .num+.num{border-inline-start:1px solid #ffffff1c;padding-inline-start:clamp(16px,2vw,30px)}
-.num strong{display:block;direction:ltr;font:400 clamp(52px,6.2vw,100px)/.95 'Instrument Serif',serif;letter-spacing:-.03em;color:#fff;text-shadow:0 0 40px #60a5fa59}
+.num strong{display:block;direction:ltr;font:400 clamp(52px,6.2vw,100px)/.95 'Instrument Serif',serif;letter-spacing:-.03em;color:#fff;text-shadow:0 0 44px #ff723d4d}
 html[dir=rtl] .num strong{text-align:right}
-.num p{margin:14px 0 0;font-size:14px;line-height:1.45;color:#b4c0d4;max-width:230px}
+.num p{margin:14px 0 0;font-size:14px;line-height:1.45;color:#cdd5e2;max-width:230px}
 @media(max-width:900px){.nums-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.num:nth-child(3){border-inline-start:0;padding-inline-start:0}.num:nth-child(n+3){border-top:1px solid #ffffff1c}}
 @media(max-width:560px){.nums{margin-inline:12px}.num p{font-size:13px}}
 

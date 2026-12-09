@@ -16,8 +16,8 @@
           return res.x+res.y;}
         void main(){vec2 uv=(gl_FragCoord.xy-.5*r)/min(r.x,r.y)*.62;
           float n=fibres(uv,t);n=1.2*pow(n,3.);n+=pow(n,10.);n=clamp(n-.5,0.,1.);
-          vec3 back=vec3(.008,.016,.06),mid=vec3(.145,.388,.922),front=vec3(.647,.953,.988);
-          vec3 c=back+mid*min(n*1.6,1.)*.85+front*pow(n,2.2)*.9;
+          vec3 back=vec3(.059,.086,.157),mid=vec3(.86,.4,.17),front=vec3(1.,.87,.62);
+          vec3 c=back+mid*min(n*1.7,1.)*.8+front*pow(n,2.)*.95;
           gl_FragColor=vec4(c,1.);}`;
       const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
       const prog = gl.createProgram();
