@@ -7,18 +7,22 @@
   const canvas = document.querySelector('.nums-bg');
   if (canvas) {
     const gl = canvas.getContext('webgl', {premultipliedAlpha: false, antialias: false});
+    gl && gl.getExtension('OES_standard_derivatives');
     if (gl) {
       const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
-      const fs = `precision mediump float;uniform vec2 r;uniform float t;
+      const fs = `#extension GL_OES_standard_derivatives : enable
+        precision highp float;uniform vec2 r;uniform float t;
         vec2 rot(vec2 v,float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c)*v;}
-        float fibres(vec2 uv,float t){vec2 acc=vec2(0.),res=vec2(0.);float sc=8.;
-          for(int j=0;j<15;j++){uv=rot(uv,1.);acc=rot(acc,1.);vec2 l=uv*sc+float(j)+acc-t;acc+=sin(l);res+=(.5+.5*cos(l))/sc;sc*=1.2;}
+        float field(vec2 uv,float t){vec2 acc=vec2(0.),res=vec2(0.);float sc=2.2;
+          for(int j=0;j<6;j++){uv=rot(uv,1.);acc=rot(acc,1.);vec2 l=uv*sc+float(j)+acc-t;acc+=sin(l)*.6;res+=(.5+.5*cos(l))/sc;sc*=1.35;}
           return res.x+res.y;}
-        void main(){vec2 uv=(gl_FragCoord.xy-.5*r)/min(r.x,r.y)*.62;
-          float n=fibres(uv,t);n=1.2*pow(n,3.);n+=pow(n,10.);n=clamp(n-.5,0.,1.);
-          vec3 back=vec3(.059,.086,.157),mid=vec3(.86,.4,.17),front=vec3(1.,.87,.62);
-          vec3 c=back+mid*min(n*1.7,1.)*.8+front*pow(n,2.)*.95;
-          gl_FragColor=vec4(c,1.);}`;
+        float iso(float v,float k){float x=v*k,d=abs(fract(x-.5)-.5)/max(fwidth(x),1e-4);return 1.-min(d,1.);}
+        void main(){vec2 uv=(gl_FragCoord.xy-.5*r)/min(r.x,r.y);
+          float f=field(uv,t);
+          float thin=iso(f,9.),major=iso(f,9./4.);
+          vec3 navy=vec3(.106,.165,.29),gold=vec3(.72,.56,.3);
+          float a=max(thin*.16,major*.55);vec3 c=mix(navy,gold,step(thin*.16,major*.55-.001));
+          gl_FragColor=vec4(c,a);}`;
       const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
       const prog = gl.createProgram();
       gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog);
@@ -30,7 +34,7 @@
         const uR = gl.getUniformLocation(prog, 'r'), uT = gl.getUniformLocation(prog, 't');
         let on = false, raf = 0, t0 = performance.now();
         const size = () => {
-          const s = Math.min(devicePixelRatio || 1, 1.5) * .75, b = canvas.getBoundingClientRect();
+          const s = Math.min(devicePixelRatio || 1, 2), b = canvas.getBoundingClientRect();
           canvas.width = Math.max(1, Math.round(b.width * s)); canvas.height = Math.max(1, Math.round(b.height * s));
           gl.viewport(0, 0, canvas.width, canvas.height); gl.uniform2f(uR, canvas.width, canvas.height);
         };
