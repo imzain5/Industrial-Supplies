@@ -114,6 +114,7 @@ window.AR = {
  "Thirty-three years of urgent call-outs, hard-to-find alloys and tight shutdown windows. Here is what the buyers and engineers who rely on us say.": "ثلاثة وثلاثون عاماً من الطلبات العاجلة والسبائك النادرة ونوافذ التوقف الضيقة. إليك ما يقوله المشترون والمهندسون الذين يعتمدون علينا.",
  "Operators & contractors": "مشغّلاً ومقاولاً",
  "Sample quotes · preview only": "اقتباسات تجريبية · للمعاينة فقط",
+ "Sample quotes · real client quotes coming soon": "اقتباسات تجريبية · اقتباسات العملاء الحقيقية قريباً",
  "Countries served": "دول نخدمها",
  "Stockists in our global sourcing network": "مورّد في شبكة التوريد العالمية",
  "Who we are": "من نحن",

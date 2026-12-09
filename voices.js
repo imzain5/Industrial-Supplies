@@ -1,7 +1,6 @@
 /* Contact page: tilted wall of client quotes.
-   Every quote marked sample:true is a PLACEHOLDER for layout review. Samples only render on
-   local files and Vercel preview links, never on the live address. Replace them with real,
-   approved quotes and set sample:false (or delete the key) before relying on this section. */
+   Every quote marked sample:true is a PLACEHOLDER and shows a visible "Sample" tag on its card.
+   Replace them with real, approved quotes and set sample:false (or delete the key). */
 (() => {
   const QUOTES = [
     {sample: true, logo: 'brands/33-4.webp', company: 'Saipem', role: 'Procurement Manager', country: 'Saudi Arabia',
@@ -32,10 +31,7 @@
 
   const section = document.querySelector('.voices');
   if (!section) return;
-  const h = location.hostname;
-  const preview = location.protocol === 'file:' || /^(localhost|127\.|0\.0\.0\.0)/.test(h) ||
-    (h.endsWith('.vercel.app') && h !== 'industrialsupplies.vercel.app');
-  const list = QUOTES.filter(q => preview || !q.sample);
+  const list = QUOTES;
   if (!list.length) { section.remove(); return; }
   if (!list.some(q => q.sample)) section.querySelector('.voices-note')?.remove();
 
