@@ -75,6 +75,7 @@ window.AR = {
  "Explore materials ↓": "استكشف المواد ↓",
  "Years in business · Since 1993": "عاماً من الخبرة منذ 1993",
  "Major project references since 2005": "مشروعاً رئيسياً منذ 2005",
+ "Trusted by the region’s operators and EPC contractors": "موضع ثقة مشغّلي المنطقة ومقاولي الهندسة والتوريد والإنشاء",
  "Countries served": "دول نخدمها",
  "Stockists in our global sourcing network": "مورّد في شبكة التوريد العالمية",
  "Who we are": "من نحن",
