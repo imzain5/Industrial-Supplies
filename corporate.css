@@ -293,9 +293,13 @@ html[dir=rtl] .ts-label span:last-child{background:linear-gradient(90deg,transpa
 /* ---- Contact: tilted wall of client quotes (voices.js) ---- */
 .voices{position:relative;display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:clamp(24px,4vw,64px);align-items:center;padding:0 var(--side) clamp(40px,5vw,72px);overflow:hidden}
 .voices-copy{position:relative;z-index:2}
-.voices-lede{max-width:400px;margin:0 0 22px;font-size:17px;line-height:1.55;color:#4f5b70}
-.voices-note{display:inline-flex;align-items:center;gap:9px;margin:0 0 26px;padding:9px 14px;border-radius:999px;background:#c9a66b1f;border:1px dashed #c9a66b;font:500 12px/1.4 var(--mono);letter-spacing:.04em;color:#7f6230}
-.voices-note span{color:#ff723d;font-size:9px}
+.voices-lede{max-width:430px;margin:0 0 28px;font-size:17px;line-height:1.6;color:#4f5b70}
+.voices-note{display:flex;width:max-content;align-items:center;gap:8px;margin:0 0 22px;font:600 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#c4501f}
+.voices-note:before{content:"";width:7px;height:7px;border-radius:50%;background:#ff723d;box-shadow:0 0 0 4px #ff723d26}
+.voices-facts{display:flex;gap:clamp(18px,2.4vw,34px);margin:0 0 26px;padding:18px 0 0;border-top:1px solid #10182a1a;list-style:none}
+.voices-facts b{display:block;font:400 clamp(34px,3vw,46px)/1 'Instrument Serif',Georgia,serif;color:#10182a;letter-spacing:-.02em}
+.voices-facts span{display:block;margin-top:6px;font-size:12.5px;line-height:1.35;color:#6b7486;max-width:120px}
+html[lang=ar] .voices-facts b{direction:ltr;unicode-bidi:isolate}
 html[lang=ar] .voices-note{font-family:inherit;font-size:13px;letter-spacing:0}
 .voices-stage{position:relative;height:clamp(480px,46vw,640px);perspective:1400px;margin-right:calc(var(--side) * -1);-webkit-mask:linear-gradient(90deg,transparent,#000 16%,#000 88%,transparent),linear-gradient(180deg,transparent,#000 18%,#000 82%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 16%,#000 88%,transparent),linear-gradient(180deg,transparent,#000 18%,#000 82%,transparent);mask-composite:intersect;direction:ltr}
 .voices-tilt{position:absolute;left:50%;top:50%;display:flex;gap:16px;height:170%;translate:-50% -50%;transform:rotateX(24deg) rotateY(-10deg) rotateZ(18deg);transform-style:preserve-3d}
