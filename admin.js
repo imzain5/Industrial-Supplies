@@ -72,7 +72,18 @@
   }
 
   /* ── boot / sign in ────────────────────────────────────── */
+  // Preview: the desk with sample enquiries only, no password and no server calls.
+  let guest = false;
+  function preview() {
+    guest = true; clearInterval(poll);
+    try { localStorage.setItem('ad-demo', 'on'); } catch {}
+    $('.ad-login').hidden = true; $('.ad-setup').hidden = true;
+    $('.ad-demo-x').textContent = 'Sign in';
+    startDesk();
+  }
+  $$('.ad-preview').forEach(b => b.onclick = preview);
   async function boot() {
+    if (/[#?&]preview\b/.test(location.href)) return preview();
     try { await api('me'); startDesk(); }
     catch (e) {
       if (e.data && e.data.setup) { document.body.classList.remove('is-booting'); $('.ad-setup').hidden = false; return; }
@@ -102,7 +113,7 @@
       }
     };
   }
-  $('.ad-out').onclick = async () => { try { await api('logout', {}); } catch {} real = []; items = []; showLogin('Signed out.'); $('.ad-lmsg').classList.remove('bad'); };
+  $('.ad-out').onclick = async () => { if (guest) { location.href = location.pathname; return; } try { await api('logout', {}); } catch {} real = []; items = []; showLogin('Signed out.'); $('.ad-lmsg').classList.remove('bad'); };
 
   /* ── state ─────────────────────────────────────────────── */
   let items = [], real = [], sel = null, view = 'over', stage = 'all', query = '', poll = 0, known = null;
@@ -111,7 +122,7 @@
   /* ── sample enquiries (shown until real ones arrive, or when switched on) ── */
   let samples = null;
   const demoPref = () => { try { return localStorage.getItem('ad-demo'); } catch { return null; } };
-  const demoOn = () => demoPref() === 'on' || (demoPref() !== 'off' && !real.length);
+  const demoOn = () => guest || demoPref() !== 'off';
   function mergeItems() {
     if (demoOn() && !samples) samples = window.adminSamples ? window.adminSamples() : [];
     items = [...real, ...(demoOn() ? samples : [])].sort((a, b) => b.at - a.at);
@@ -125,8 +136,8 @@
     mergeItems(); render();
     toast(on ? 'Showing sample enquiries' : 'Sample enquiries hidden');
   }
-  $('.ad-demo-x').onclick = () => setDemo(false);
-  $('.ad-samples').onclick = () => setDemo(!demoOn());
+  $('.ad-demo-x').onclick = () => guest ? (location.href = location.pathname) : setDemo(false);
+  $('.ad-samples').onclick = () => guest ? toast('This is a preview with sample enquiries. Sign in to see real ones.') : setDemo(!demoOn());
   // Changes to a sample stay in this browser tab; real enquiries are saved through the API.
   function upd(e, body) {
     if (!e.demo) return api('update', {id: e.id, ...body});
@@ -143,12 +154,13 @@
     buildDock(); buildChips(); buildCreate(); clock();
     showView(view, true);
     await refresh(true);
-    clearInterval(poll); poll = setInterval(() => { if (!document.hidden) refresh(); }, 30000);
+    clearInterval(poll); if (!guest) poll = setInterval(() => { if (!document.hidden) refresh(); }, 30000);
   }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('.ad-app').hidden) refresh(); });
+  document.addEventListener('visibilitychange', () => { if (!guest && !document.hidden && !$('.ad-app').hidden) refresh(); });
 
   async function refresh(first) {
     let list;
+    if (guest) { mergeItems(); render(); return; }
     try { list = (await api('list')).items; } catch (e) { if (first) toast(e.message); list = real; if (!first) return; }
     const fresh = known ? list.filter(e => !known.has(e.id)).map(e => e.id) : [];
     known = new Set(list.map(e => e.id));
@@ -287,6 +299,8 @@
       return b;
     }));
     if (sel && !byId(sel)) sel = null;
+    // Wide screens: show the newest enquiry rather than an empty panel.
+    if (!sel && !$('.ad-inbox').hidden && matchMedia('(min-width: 981px)').matches) { const f = $('.ad-row'); if (f) { sel = f.dataset.id; f.setAttribute('aria-selected', 'true'); } }
     if (sel) paintDetail(byId(sel), false); else if (!$('.ad-detail').children.length || !$('.ad-detail .ad-blank')) blank();
   }
   function blank() {
@@ -781,8 +795,8 @@
       });
       const btn = $('.ad-primary', f); btn.disabled = true;
       try {
-        const r = await api('create', {name: v.name, company: v.company, email: v.email, phone: v.phone, via: v.via, message: v.message, lines, date: v.date, location: v.location});
-        real.unshift(r.item); known && known.add(r.item.id); mergeItems(); close();
+        const r = guest ? {item: {id: 'IS-PREVIEW-' + (100 + items.length), demo: true, at: Date.now(), source: 'manual', via: v.via, topic: 'Material quotation', name: v.name, company: v.company, email: v.email, phone: v.phone, message: v.message, lines, date: v.date, location: v.location, files: [], status: 'new', unread: false, value: 0, notes: [], history: [{at: Date.now(), status: 'new'}]}} : await api('create', {name: v.name, company: v.company, email: v.email, phone: v.phone, via: v.via, message: v.message, lines, date: v.date, location: v.location});
+        if (guest) samples.unshift(r.item); else { real.unshift(r.item); known && known.add(r.item.id); } mergeItems(); close();
         if (view !== 'inbox') setView('inbox');
         stage = 'all'; $$('.ad-chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.k === 'all')));
         render([r.item.id]);
