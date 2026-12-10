@@ -8,8 +8,6 @@ const SYMBOLS = [
   {k: 'rbob', s: 'RB=F', name: 'Gasoline (RBOB)', unit: 'USD / gal', group: 'products'},
   {k: 'ho', s: 'HO=F', name: 'Heating oil / diesel', unit: 'USD / gal', group: 'products'},
   {k: 'aramco', s: '2222.SR', name: 'Saudi Aramco', unit: 'SAR', group: 'equity', ex: 'Tadawul', long: true},
-  {k: 'adnocdrill', s: 'ADNOCDRILL.AE', name: 'ADNOC Drilling', unit: 'AED', group: 'equity', ex: 'ADX'},
-  {k: 'adnocgas', s: 'ADNOCGAS.AE', name: 'ADNOC Gas', unit: 'AED', group: 'equity', ex: 'ADX'},
   {k: 'xom', s: 'XOM', name: 'ExxonMobil', unit: 'USD', group: 'equity', ex: 'NYSE'},
   {k: 'cvx', s: 'CVX', name: 'Chevron', unit: 'USD', group: 'equity', ex: 'NYSE'},
   {k: 'shel', s: 'SHEL', name: 'Shell', unit: 'USD', group: 'equity', ex: 'NYSE'},

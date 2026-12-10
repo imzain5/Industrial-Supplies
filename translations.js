@@ -1139,6 +1139,7 @@ window.AR = {
  "An EPC contractor we supply on major projects across the region. Ask us about our work together.": "مقاول EPC نورّد له في مشاريع كبرى في المنطقة. اسألنا عن عملنا المشترك.",
  "to sites across ten countries": "إلى مواقع في عشر دول",
  "Our roots": "جذورنا",
+ "Energy desk": "مكتب الطاقة",
  "Our roots: a tribute to Sheikh Zayed": "جذورنا: تحية إلى الشيخ زايد",
  "A tribute from Sharjah": "تحية من الشارقة",
  "Zayed": "زايد",

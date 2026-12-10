@@ -9,8 +9,12 @@ const FEEDS = [
   {topic: 'opec', url: gn('OPEC+ oil output')},
   {topic: 'gulf', url: gn('Saudi Aramco OR ADNOC')},
   {topic: 'gulf', url: gn('UAE oil gas energy')},
-  {topic: 'policy', url: gn('oil sanctions OR "price cap" OR "energy policy" OR "oil tariffs"')}
+  {topic: 'policy', url: gn('oil sanctions OR "price cap" OR "energy policy" OR "oil tariffs"')},
+  {topic: 'shipping', url: gn('Strait of Hormuz tanker oil shipping')}
 ];
+// Stories that match the search words but are not about energy (sponsorships, sport, fact checks).
+const OFF = /\b(stadium|football|soccer|asian cup|world cup|league|fact.?check|partly false|britannica|quiz)\b/i;
+const cleanSource = s => s.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '').replace(/^.*\|\s*/, '').trim();
 const ENT = {amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' '};
 const decode = s => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
   .replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (m, e) => e[0] === '#' ? String.fromCodePoint(e[1].toLowerCase() === 'x' ? parseInt(e.slice(2), 16) : +e.slice(1)) : (ENT[e.toLowerCase()] ?? m))
@@ -25,9 +29,12 @@ async function read(feed) {
     let title = tag(it, 'title'), source = feed.source || tag(it, 'source');
     // Google News appends " - Publisher" to every title.
     if (source && title.endsWith(' - ' + source)) title = title.slice(0, -(source.length + 3));
+    source = cleanSource(source);
+    // Some publishers repeat their name after a bar or dash at the end of the headline.
+    title = title.replace(/\s+[|–-]\s+[^|–-]{2,40}$/, m => /\b(news|times|capitalist|post|journal|gulf|energy|wire|daily)\b/i.test(m) || (source && m.toLowerCase().includes(source.toLowerCase())) ? '' : m);
     const link = tag(it, 'link'), at = Date.parse(tag(it, 'pubDate')) || 0;
     return {topic: feed.topic, title, source, link, at};
-  }).filter(n => n.title && /^https:\/\//.test(n.link) && n.at);
+  }).filter(n => n.title && /^https:\/\//.test(n.link) && n.at && !OFF.test(n.title));
 }
 
 module.exports = async function news(req, res) {
