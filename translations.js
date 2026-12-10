@@ -1671,4 +1671,9 @@ window.AR = {
   "sizes": "مقاساً",
   "Drawn to scale": "بمقياس حقيقي",
   "frame": "الإطار",
+  "Year": "السنة",
+  "Previous image": "الصورة السابقة",
+  "Next image": "الصورة التالية",
+  "Image": "صورة",
+  "Ask us for the materials list behind this reference, or for a quotation on a similar scope.": "اطلب منا قائمة المواد الخاصة بهذا المشروع، أو عرض سعر لنطاق عمل مماثل.",
 };
