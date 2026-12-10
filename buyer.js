@@ -250,9 +250,9 @@
       }
       location.href='mailto:'+to+'@industrialsupplies.ae?subject='+encodeURIComponent(tr(topic))+'&body='+encodeURIComponent(body);
     };
-    configureDelivery(contact,details);
+    configureDelivery(contact,details,()=>({company:contact.elements.company.value,phone:contact.elements.phone.value}));
   }
-  function configureDelivery(f, details) {
+  function configureDelivery(f, details, meta) {
     const button=f.querySelector('button.button');
     const area=f.querySelector('.send-actions') || button;
     const status=node('p','Opens your email app. Attach any files there before sending.','delivery-status');
@@ -296,11 +296,11 @@
           }));
           const fields=f.elements;
           const response=await fetch('/api/enquiry',{method:'POST',headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({name:fields.name.value,email:fields.email.value,website:trap.value,
+            body:JSON.stringify({...(meta?meta():{}),name:fields.name.value,email:fields.email.value,website:trap.value,
               topic:fields.topic?.value || 'Material quotation',message,files:attachments})});
           const result=await response.json();
           if(!response.ok){status.textContent=result.message || 'Check your enquiry or use email.';return;}
-          status.textContent='Enquiry submitted. Thank you.';
+          status.textContent=result.ref?tr('Enquiry submitted. Your reference is')+' \u2066'+result.ref+'\u2069':'Enquiry submitted. Thank you.';
           button.textContent='Submitted';
           (f.closest('dialog') || f).addEventListener('input',()=>{button.disabled=false;button.textContent='Send enquiry';status.textContent='';},{once:true});
           return;
@@ -478,7 +478,7 @@
     if(body.length>6000){download();$('#rfq-status').textContent='Your material list was downloaded. Attach it to the email draft.';}
     location.href='mailto:sales@industrialsupplies.ae?subject='+encodeURIComponent(tr('Material quotation request'))+'&body='+(body.length>6000?encodeURIComponent(tr('Please quote the attached material list.')):body);
   };
-  configureDelivery(form, () => hasMaterials() ? makeBody() : '');
+  configureDelivery(form, () => hasMaterials() ? makeBody() : '', () => ({lines:project.lines.map(l=>({key:l.key||'',name:l.name,type:l.type||'',qty:l.qty,unit:l.unit,note:l.note||''})),date:project.date||'',location:project.location||''}));
   const config=$('.config');
   if(config){
     const key=$('.multi').dataset.key,p=productIndex.find(item=>item.key===key),params=new URLSearchParams(location.search);
