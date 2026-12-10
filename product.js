@@ -192,6 +192,26 @@
       '160': [4.78, 5.56, 6.35, 6.35, 7.14, 8.74, 9.53, 11.13, 13.49, 18.26, 23.01, 28.58, 33.32, 35.71, 40.49, 45.24, 50.01, 59.54],
       'XXS': [7.47, 7.82, 9.09, 9.70, 10.15, 11.07, 14.02, 15.24, 17.12, 21.95, 22.23, 25.40, 25.40, 0, 0, 0, 0, 0]
     };
+    // Full ASME B36.10M / B36.19M range from the reference data, when loaded.
+    const PD = window.DIMS && window.DIMS.pipes;
+    if (PD && PD.length) {
+      const frac = t => t.replace(/^(\d+) (\d\/\d)$/, '$1$2').replace(/1\/8/, '⅛').replace(/1\/4/, '¼').replace(/3\/8/, '⅜').replace(/1\/2/, '½').replace(/3\/4/, '¾');
+      const order = ['5', '10', '20', '30', '40', 'STD', '60', '80', 'XS', '100', '120', '140', '160', 'XXS', '5S', '10S', '40S', '80S'];
+      NPS.length = DN.length = OD.length = 0;
+      Object.keys(SCH).forEach(k => delete SCH[k]);
+      order.forEach(k => { SCH[k] = []; });
+      const ssRows = Object.fromEntries((window.DIMS.ss || []).map(r => [r[0], r.slice(1)]));
+      PD.forEach((p, i) => {
+        NPS.push(frac(p.s)); DN.push(+p.dn); OD.push(p.od);
+        order.forEach(k => { SCH[k][i] = 0; });
+        p.sch.forEach(r => { SCH[r[0]][i] = r[1]; });
+        (ssRows[p.s] || []).forEach((w, j) => { SCH[['5S', '10S', '40S', '80S'][j]][i] = w || 0; });
+      });
+      Object.keys(SCH).forEach(k => { if (!SCH[k].some(Boolean)) delete SCH[k]; });
+    }
+    const SCH_KEYS = PD && PD.length ? ['5', '10', '20', '30', '40', 'STD', '60', '80', 'XS', '100', '120', '140', '160', 'XXS', '5S', '10S', '40S', '80S'].filter(k => SCH[k]) : Object.keys(SCH);
+    const schName = k => /^\d/.test(k) ? 'Sch ' + k : k;
+    const I4 = NPS.indexOf('4'), I12 = NPS.indexOf('12');
     const TUBE_OD = [6, 8, 10, 12, 16, 19.05, 25.4, 32, 38.1, 42];
     const TUBE_WT = [0.89, 1.24, 1.65, 2.11, 2.77, 3.05];
     // Material families: density (g/cm³) and grades per form, each with its standard.
@@ -216,7 +236,7 @@
       ti: {name: 'Titanium', rho: 4.51, chem: [['Ti', 99.2, 100], ['Fe', .12, .3], ['O', .14, .25], ['C', .01, .08], ['N', .01, .03]], mech: ['≥ 275 MPa', '≥ 345 MPa', '≥ 20 %'],
         pipe: [], tube: [['Grade 2', 'ASTM B338'], ['Grade 1', 'ASTM B338']]}
     };
-    const S = {form: 'pipe', make: 'Seamless', mat: 'cs', grade: 0, size: 9, sch: '40', tsize: 4, twt: 2, ends: 'Bevelled'};
+    const S = {form: 'pipe', make: 'Seamless', mat: 'cs', grade: 0, size: NPS.indexOf('6'), sch: '40', tsize: 4, twt: 2, ends: 'Bevelled'};
 
     const ctrl = $('.pd-ctrl', studio);
     const group = (key, label) => {
@@ -313,27 +333,29 @@
       if (!makes.includes(S.make)) S.make = 'Seamless';
       const ends = pipe ? ['Plain', 'Bevelled', 'Threaded'] : ['Plain'];
       if (!ends.includes(S.ends)) S.ends = pipe ? 'Bevelled' : 'Plain';
-      if (pipe && S.ends === 'Threaded' && S.size > 8) S.ends = 'Bevelled';
-      if (pipe && !SCH[S.sch][S.size]) S.sch = '80';
-      if (pipe && S.make === 'Welded LSAW' && S.size < 12) S.make = 'Seamless';
+      if (pipe && S.ends === 'Threaded' && S.size > I4) S.ends = 'Bevelled';
+      if (pipe && /^\d+S$/.test(S.sch) && !['ss', 'dx', 'ni'].includes(S.mat)) S.sch = S.sch.slice(0, -1);
+      if (pipe && !(SCH[S.sch] && SCH[S.sch][S.size])) S.sch = ['40', 'STD', '80', 'XS', ...Object.keys(SCH)].find(k => SCH[k] && SCH[k][S.size]);
+      if (pipe && S.make === 'Welded LSAW' && S.size < I12) S.make = 'Seamless';
 
       chips(gForm, [{label: 'Pipe', v: 'pipe'}, {label: 'Tube', v: 'tube'}], it => it.v === S.form, it => { S.form = it.v; });
-      chips(gMake, makes.map(v => ({label: v, v})), it => it.v === S.make, it => { S.make = it.v; }, it => pipe && it.v === 'Welded LSAW' && S.size < 12);
+      chips(gMake, makes.map(v => ({label: v, v})), it => it.v === S.make, it => { S.make = it.v; }, it => pipe && it.v === 'Welded LSAW' && S.size < I12);
       chips(gMat, Object.entries(MAT).map(([k, m]) => ({label: m.name, v: k})), it => it.v === S.mat, it => { S.mat = it.v; S.grade = 0; }, it => !MAT[it.v][S.form].length);
       const G = MAT[S.mat][S.form];
       chips(gGrade, G.map(([g]) => ({label: g})), (it, i) => i === S.grade, (it, i) => { S.grade = i; });
       $('p b', gGrade).textContent = G[S.grade][1];
-      chips(gEnds, ends.map(v => ({label: v, v})), it => it.v === S.ends, it => { S.ends = it.v; }, it => it.v === 'Threaded' && S.size > 8);
+      chips(gEnds, ends.map(v => ({label: v, v})), it => it.v === S.ends, it => { S.ends = it.v; }, it => it.v === 'Threaded' && S.size > I4);
 
       let od, wt, sizeLabel, sizeSub, schLabel;
       if (pipe) {
         range.max = NPS.length - 1; range.value = S.size;
         od = OD[S.size]; wt = SCH[S.sch][S.size];
         sizeLabel = NPS[S.size] + '″'; sizeSub = 'NPS ' + NPS[S.size] + ' · DN ' + DN[S.size];
-        chips(gSch, Object.keys(SCH).map(k => ({label: k === 'XXS' ? 'XXS' : 'Sch ' + k, v: k})), it => it.v === S.sch, it => { S.sch = it.v; }, it => !SCH[it.v][S.size]);
-        schLabel = S.sch === 'XXS' ? 'XXS' : 'SCH ' + S.sch;
+        const alloyS = ['ss', 'dx', 'ni'].includes(S.mat);
+        chips(gSch, SCH_KEYS.filter(k => alloyS || !/^\d+S$/.test(k)).map(k => ({label: schName(k), v: k})), it => it.v === S.sch, it => { S.sch = it.v; }, it => !SCH[it.v][S.size]);
+        schLabel = schName(S.sch).toUpperCase();
         $('p', gSch).firstChild.nodeValue = 'Schedule';
-        $('.pd-scale', gSize).innerHTML = '<span>½″</span><span>24″</span>';
+        $('.pd-scale', gSize).innerHTML = '<span>' + NPS[0] + '″</span><span>' + NPS[NPS.length - 1] + '″</span>';
       } else {
         range.max = TUBE_OD.length - 1; range.value = S.tsize;
         od = TUBE_OD[S.tsize];
@@ -351,8 +373,8 @@
       $('.pd-size-val span', gSize).textContent = sizeSub;
       $('p b', gSize).textContent = pipe ? 'ASME B36.10M' : 'Precision tube';
       $('p b', gMat).textContent = MAT[S.mat].rho.toFixed(2) + ' g/cm³';
-      $('p b', gSch).textContent = pipe ? (S.mat === 'ss' || S.mat === 'dx' || S.mat === 'ni' ? 'B36.19M' : 'B36.10M') : '';
-      $('p b', gForm).textContent = pipe ? '½″–24″ shown' : '6–42 mm shown';
+      $('p b', gSch).textContent = pipe ? (/^\d+S$/.test(S.sch) || S.mat === 'ss' || S.mat === 'dx' || S.mat === 'ni' ? 'B36.19M' : 'B36.10M') : '';
+      $('p b', gForm).textContent = pipe ? NPS[0] + '″–' + NPS[NPS.length - 1] + '″ shown' : '6–42 mm shown';
 
       const id = od - 2 * wt, kg = (od - wt) * wt * 0.02466 * (MAT[S.mat].rho / 7.85);
       // Visual radius grows with size so the change is felt; the wall keeps true proportion.
@@ -368,7 +390,7 @@
       const [grade, std] = G[S.grade];
       const gradeOnly = grade.replace(/^(A\d+|API 5L)\s*/, '');
       const material = (std + ' ' + gradeOnly).trim();
-      const schHuman = pipe ? (S.sch === 'XXS' ? 'XXS' : 'Sch ' + S.sch) + ' (' + fmt(wt, 2) + ' mm)' : 'WT ' + fmt(wt, 2) + ' mm';
+      const schHuman = pipe ? schName(S.sch) + ' (' + fmt(wt, 2) + ' mm)' : 'WT ' + fmt(wt, 2) + ' mm';
       const text = [pipe ? 'Pipe' : 'Tube', S.make, material, pipe ? 'NPS ' + NPS[S.size] + ' (' + fmt(od, 1) + ' mm)' : 'OD ' + fmt(od, 2) + ' mm', schHuman, S.ends + ' ends'].join(' · ');
       type(text.toUpperCase());
       current = {pipe, od, wt, id, kg, grade: gradeOnly, std, make: S.make, ends: S.ends, mat: MAT[S.mat], text, size: pipe ? S.size : -1, sch: S.sch, sizeLabel: pipe ? 'NPS ' + NPS[S.size] : 'OD ' + fmt(od, 2) + ' mm', schLabel, NPS, OD, SCH, DN};
@@ -413,7 +435,7 @@
       const from = Math.max(0, Math.min(c.size - 3, c.OD.length - 7));
       const rows = c.OD.slice(from, from + 7).map((od, k) => {
         const i = from + k;
-        return `<tr class="${i === c.size ? 'row' : ''}"><td>${c.NPS[i]}″</td><td>${od.toFixed(1)}</td>${['10', '40', '80', '160'].map(s => `<td class="${i === c.size && s === c.sch ? 'hi' : ''}">${c.SCH[s][i].toFixed(2)}</td>`).join('')}</tr>`;
+        return `<tr class="${i === c.size ? 'row' : ''}"><td>${c.NPS[i]}″</td><td>${od.toFixed(1)}</td>${['10', '40', '80', '160'].map(s => `<td class="${i === c.size && s === c.sch ? 'hi' : ''}">${c.SCH[s] && c.SCH[s][i] ? c.SCH[s][i].toFixed(2) : '–'}</td>`).join('')}</tr>`;
       }).join('');
       return `<div class="doc"><div class="doc-h"><b>IS</b><span>Dimensions<br>ASME B36.10M</span></div><h4>Wall by schedule</h4><table><thead><tr><th>NPS</th><th>OD</th><th>10</th><th>40</th><th>80</th><th>160</th></tr></thead><tbody>${rows}</tbody></table><div class="doc-foot"><span>Millimetres · nominal</span><i class="doc-bars"></i></div></div>`;
     };

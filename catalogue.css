@@ -96,6 +96,8 @@
 .cx-req button{padding:6px 10px;border-radius:999px;border:1px solid #b6c6da;background:transparent;font:600 11.5px/1.1 var(--mono);color:#10182a;cursor:pointer}
 .cx-req .is-tests button{border-style:dashed}
 .cx-req button[aria-pressed=true]{background:#0e1a33;border-color:#0e1a33;color:#fff;border-style:solid}
+.pd-dark .cx-req button{border-color:rgba(233,237,245,.24);color:#d7deea}
+.pd-dark .cx-req button[aria-pressed=true]{background:#c9a66b;border-color:#c9a66b;color:#0e1a33}
 .cx-flash{animation:cxFlash 1.2s ease}
 @keyframes cxFlash{0%,100%{box-shadow:none}25%{box-shadow:0 0 0 4px rgba(201,166,107,.55)}}
 
