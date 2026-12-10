@@ -287,3 +287,37 @@
 .dx-pt-table td,.dx-pt-table th{border-bottom:1px solid rgba(233,237,245,.08)}
 .dx-pt-table th{width:60px!important;font-weight:600}
 .dx-vals div:last-child:nth-child(odd){grid-column:1/-1}
+/* valves, gaskets, blinds, socket weld (dims.js) */
+.dx-face text,.dx-svgt{fill:#ff9b73;font-family:var(--mono);font-weight:600}
+.dx-side{inset:10% 4% 4%;width:92%;height:86%}
+.dx-cl{stroke:rgba(201,166,107,.35);stroke-width:1;stroke-dasharray:8 4 2 4;vector-effect:non-scaling-stroke}
+.dx-metal{fill:url(#dxv);stroke:#c9a66b;stroke-width:1.2;vector-effect:non-scaling-stroke}
+.dx-acc{fill:#c9a66b;stroke:#7f6230;stroke-width:1;vector-effect:non-scaling-stroke}
+.dx-disc{stroke:#0e1a33;stroke-width:4;stroke-linecap:round}
+.dx-ghostr{fill:none;stroke:rgba(233,237,245,.25);stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
+.dx-wind{fill:none;stroke:#e9edf5;stroke-width:1.4;vector-effect:non-scaling-stroke}
+.dx-fill{fill:none;stroke:#3a4458;stroke-width:1.4;vector-effect:non-scaling-stroke}
+.dx-inner{fill:none;stroke:#c9a66b}
+.dx-groove{fill:none;stroke:#0e1a33;stroke-width:3;vector-effect:non-scaling-stroke}
+.dx-sock{fill:#16213b;stroke:#c9a66b;stroke-width:1;vector-effect:non-scaling-stroke}
+.dx-big{display:grid;gap:4px}
+.dx-big b{font-size:clamp(38px,4vw,60px);line-height:1;font-weight:500;letter-spacing:-.04em;color:#fff}
+.dx-big span{font-size:13px;color:#9aa6bd}
+.dx-cmp{display:grid;gap:4px}
+.dx-cmp-h{margin:0 0 4px;font:600 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#8d9ab3}
+.dx-cmp-row{display:grid;grid-template-columns:minmax(120px,1.2fr) 2fr auto;align-items:center;gap:12px;padding:8px 12px;border-radius:12px;border:1px solid transparent;background:rgba(255,255,255,.025);color:#c4ccda;font-size:13px;text-align:start;cursor:pointer}
+.dx-cmp-row i{display:block;height:6px;border-radius:3px;background:linear-gradient(90deg,rgba(201,166,107,.55) var(--w),rgba(233,237,245,.06) var(--w))}
+.dx-cmp-row b{font:600 13px/1 var(--mono);color:#fff;white-space:nowrap}
+.dx-cmp-row:hover:not(:disabled){border-color:rgba(201,166,107,.5)}
+.dx-cmp-row[aria-pressed=true]{border-color:#c9a66b;background:rgba(201,166,107,.12);color:#fff}
+.dx-cmp-row[aria-pressed=true] i{background:linear-gradient(90deg,#ff723d var(--w),rgba(233,237,245,.06) var(--w))}
+.dx-cmp-row:disabled{opacity:.35;cursor:default}
+.dx-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:#9aa6bd}
+.dx-legend span{display:flex;align-items:center;gap:7px}
+.dx-legend i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.dx-k-c{background:linear-gradient(135deg,#eef1f6,#6b778a)}
+.dx-k-w{background:repeating-radial-gradient(circle,#e9edf5 0 1.5px,#3a4458 1.5px 3px)}
+.dx-k-i{background:#c9a66b}
+[dir=rtl] .dx-cmp-row i{transform:scaleX(-1)}
+@media (max-width:620px){.dx-cmp-row{grid-template-columns:1fr auto}.dx-cmp-row i{grid-column:1/-1;grid-row:2}}
+.dx-pipe-in{fill:rgba(233,237,245,.08);stroke:rgba(233,237,245,.35);stroke-dasharray:4 3;vector-effect:non-scaling-stroke}

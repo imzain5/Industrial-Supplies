@@ -244,4 +244,210 @@
     };
     render();
   });
+  /* ---------- Shared helpers for the finders below ---------- */
+  const units = (S, render) => {
+    const u = el('div', 'dx-units');
+    ['mm', 'in'].forEach(k => { const b = el('button', null, k); b.type = 'button'; b.setAttribute('aria-pressed', String(S.unit === k)); b.onclick = () => { S.unit = k; render(); }; u.append(b); });
+    return u;
+  };
+  // Length from mm (inch optional: the source's own inch value).
+  const len = (S, mm, inch) => mm == null ? '–' : S.unit === 'mm' ? f1(mm) + ' mm' : (inch != null ? String(inch) : (mm / 25.4).toFixed(2)) + ' in';
+  const vals = list => { const dl = el('dl', 'dx-vals'); list.forEach(([k, v]) => { if (v == null) return; const d = el('div'); d.append(el('dt', null, T(k)), el('dd', null, iso(v))); dl.append(d); }); return dl; };
+  const shell = host => {
+    const box = el('div', 'dx-box'), ctrl = el('div', 'dx-ctrl'), body = el('div', 'dx-body'), stage = el('div', 'dx-stage'), info = el('div', 'dx-info');
+    body.append(stage, info); box.append(ctrl, body); host.append(box);
+    return {box, ctrl, stage, info};
+  };
+  const addBtn = (label, text) => { const b = el('button', 'button dx-add', T(label)); b.type = 'button'; b.onclick = () => send(text); return b; };
+  const head = (title, S, render) => { const h = el('div', 'dx-info-h'); h.append(el('h3', null, T(title))); if (S) h.append(units(S, render)); return h; };
+  const npsNum = t => t.split(' ').reduce((a, p) => a + (p.includes('/') ? p.split('/')[0] / p.split('/')[1] : +p), 0);
+  const pickSize = (rows, want) => (rows.find(r => r[0] === want) || rows.find(r => npsNum(r[0]) >= npsNum(want)) || rows[rows.length - 1])[0];
+  const dimLine = (x1, x2, y, label, fs) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" class="dx-dim"/><line x1="${x1}" y1="${y - fs * .5}" x2="${x1}" y2="${y + fs * .5}" class="dx-dim"/><line x1="${x2}" y1="${y - fs * .5}" x2="${x2}" y2="${y + fs * .5}" class="dx-dim"/>` + (label ? `<text x="${(x1 + x2) / 2}" y="${y - fs * .6}" text-anchor="middle" class="dx-svgt" style="font-size:${fs}px">${label}</text>` : '');
+
+  /* ---------- Valves: face-to-face (ASME B16.10) and butterfly (API 609) ---------- */
+  const VT = [
+    ['Gate', 'Gate'], ['Globe / lift check (shared source column)', 'Globe / lift check'], ['Swing check', 'Swing check'],
+    ['Ball short pattern', 'Ball, short pattern'], ['Ball long pattern', 'Ball, long pattern'],
+    ['Plug short pattern', 'Plug, short pattern'], ['Plug regular pattern', 'Plug, regular pattern'], ['butterfly', 'Butterfly']];
+  const BF = [['A', 'Category A'], ['B150', 'Category B · 150'], ['B300', 'Category B · 300']];
+  $$('.dx-valve').forEach(host => {
+    const V = D.valves, B = D.butterfly; if (!V) return;
+    const S = {type: 'Gate', cls: '150', size: '4', unit: 'mm'};
+    const {box, ctrl, stage, info} = shell(host);
+    const isBf = () => S.type === 'butterfly';
+    const rowsOf = (t, c) => t === 'butterfly' ? (B[c] || []).map(r => [r[0], r[1], r[2] * 25.4, r[2]]) : (V[t] && V[t][c]) || [];
+    const render = () => {
+      const classes = isBf() ? BF.map(b => b[0]) : ['150', '300', '600', '900', '1500'];
+      if (!rowsOf(S.type, S.cls).length) S.cls = classes.find(c => rowsOf(S.type, c).length);
+      const rows = rowsOf(S.type, S.cls);
+      S.size = pickSize(rows, S.size);
+      const r = rows.find(x => x[0] === S.size);
+      const name = VT.find(v => v[0] === S.type)[1];
+      ctrl.replaceChildren(
+        chipRow('Type', VT.map(([v, t]) => [v, T(t)]), S.type, v => { S.type = v; render(); swap(box); }),
+        chipRow(isBf() ? 'Category' : 'Class', isBf() ? BF.map(([v, t]) => [v, T(t)]) : classes.map(c => [c, c]), S.cls, v => { S.cls = v; render(); swap(box); }, c => !rowsOf(S.type, c).length),
+        chipRow('Size', rows.map(x => [x[0], iso(nps(x[0]))]), S.size, v => { S.size = v; render(); }));
+      // Side view: length to scale against the longest valve of this type and class.
+      const maxL = Math.max(...rows.map(x => x[2])), sz = parseFloat(r[1]) / Math.max(...rows.map(x => x[1]));
+      const W = 400, Lp = 70 + 250 * r[2] / maxL, x0 = (W - Lp) / 2, x1 = x0 + Lp, yc = 205, Hf = 64 + 70 * Math.sqrt(sz), ft = Math.min(12, Lp * .08);
+      const sv = svgEl('0 0 400 320', 'dx-face dx-side');
+      let h = `<defs><linearGradient id="dxv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f6"/><stop offset=".5" stop-color="#a9b3c2"/><stop offset="1" stop-color="#5d6a7e"/></linearGradient></defs>`;
+      h += `<line x1="0" y1="${yc}" x2="${W}" y2="${yc}" class="dx-cl"/>`;
+      if (isBf()) {
+        h += `<rect x="${x0 - 30}" y="${yc - Hf / 2}" width="30" height="${Hf}" class="dx-ghostr"/><rect x="${x1}" y="${yc - Hf / 2}" width="30" height="${Hf}" class="dx-ghostr"/>`;
+        h += `<rect x="${x0}" y="${yc - Hf * .46}" width="${Lp}" height="${Hf * .92}" rx="4" class="dx-metal"/><line x1="${(x0 + x1) / 2}" y1="${yc - Hf * .4}" x2="${(x0 + x1) / 2}" y2="${yc + Hf * .4}" class="dx-disc"/>`;
+        h += `<rect x="${(x0 + x1) / 2 - 6}" y="${yc - Hf * .46 - 46}" width="12" height="46" class="dx-metal"/><rect x="${(x0 + x1) / 2 - 22}" y="${yc - Hf * .46 - 64}" width="70" height="18" rx="6" class="dx-metal"/>`;
+      } else {
+        const bx0 = x0 + ft, bx1 = x1 - ft, bh = Hf * .62, mid = (x0 + x1) / 2, t = S.type;
+        h += `<rect x="${x0}" y="${yc - Hf / 2}" width="${ft}" height="${Hf}" rx="2" class="dx-metal"/><rect x="${x1 - ft}" y="${yc - Hf / 2}" width="${ft}" height="${Hf}" rx="2" class="dx-metal"/>`;
+        if (/^Ball/.test(t)) h += `<rect x="${bx0}" y="${yc - bh * .42}" width="${bx1 - bx0}" height="${bh * .84}" class="dx-metal"/><circle cx="${mid}" cy="${yc}" r="${Math.min(bh * .62, (bx1 - bx0) * .45)}" class="dx-metal"/><rect x="${mid - 5}" y="${yc - bh * .62 - 30}" width="10" height="30" class="dx-metal"/><rect x="${mid - 8}" y="${yc - bh * .62 - 40}" width="${Math.min(150, Lp)}" height="10" rx="5" class="dx-acc"/>`;
+        else if (/^Plug/.test(t)) h += `<rect x="${bx0}" y="${yc - bh * .42}" width="${bx1 - bx0}" height="${bh * .84}" class="dx-metal"/><path d="M${mid - bh * .55},${yc - bh * .7}h${bh * 1.1}l${-bh * .18},${bh * 1.35}h${-bh * .74}z" class="dx-metal"/><rect x="${mid - 6}" y="${yc - bh * .7 - 24}" width="12" height="24" class="dx-metal"/><rect x="${mid - 8}" y="${yc - bh * .7 - 34}" width="${Math.min(140, Lp)}" height="10" rx="5" class="dx-acc"/>`;
+        else if (t === 'Swing check') h += `<path d="M${bx0},${yc - bh * .42}h${(bx1 - bx0) * .2}q${(bx1 - bx0) * .3},${-bh * .75} ${(bx1 - bx0) * .6},0h${(bx1 - bx0) * .2}v${bh * .84}h${-(bx1 - bx0)}z" class="dx-metal"/><rect x="${mid - (bx1 - bx0) * .22}" y="${yc - bh * .86}" width="${(bx1 - bx0) * .44}" height="10" rx="3" class="dx-acc"/>`;
+        else {
+          const globe = /^Globe/.test(t), stemH = Hf * (globe ? .9 : 1.15);
+          h += globe ? `<path d="M${bx0},${yc - bh * .4}h${(bx1 - bx0) * .15}q${(bx1 - bx0) * .35},${-bh * .9} ${(bx1 - bx0) * .7},0h${(bx1 - bx0) * .15}v${bh * .8}h${-(bx1 - bx0) * .15}q${-(bx1 - bx0) * .35},${bh * .9} ${-(bx1 - bx0) * .7},0h${-(bx1 - bx0) * .15}z" class="dx-metal"/>`
+            : `<rect x="${bx0}" y="${yc - bh * .42}" width="${bx1 - bx0}" height="${bh * .84}" class="dx-metal"/><rect x="${mid - bh * .5}" y="${yc - bh * .62}" width="${bh}" height="${bh * 1.24}" rx="${bh * .2}" class="dx-metal"/>`;
+          h += `<path d="M${mid - bh * .32},${yc - bh * .6}l${bh * .08},${-stemH * .55}h${bh * .48}l${bh * .08},${stemH * .55}z" class="dx-metal"/><rect x="${mid - 3}" y="${yc - bh * .6 - stemH * .55 - 26}" width="6" height="26" class="dx-metal"/><ellipse cx="${mid}" cy="${yc - bh * .6 - stemH * .55 - 28}" rx="${bh * .7}" ry="7" class="dx-acc"/>`;
+        }
+      }
+      h += dimLine(x0, x1, yc + Hf / 2 + 30, '', 10);
+      sv.innerHTML = h;
+      const read = el('div', 'dx-read'); read.append(el('b', null, iso('NPS ' + nps(r[0]))), el('small', null, T(name) + ' · ' + (isBf() ? T(BF.find(b => b[0] === S.cls)[1]) : T('Class') + ' ' + S.cls)));
+      stage.replaceChildren(sv, read, el('span', 'dx-od', iso(len(S, r[2], r[3]))));
+      // Same size and class, every type: the replacement check.
+      const cmp = el('div', 'dx-cmp'); cmp.append(el('p', 'dx-cmp-h', T(isBf() ? 'Same size, every category' : 'Same size and class, every valve')));
+      const list = isBf() ? BF.map(([c, t]) => [c, T(t), rowsOf('butterfly', c).find(x => x[0] === S.size)]) : VT.filter(v => v[0] !== 'butterfly').map(([k, t]) => [k, T(t), rowsOf(k, S.cls).find(x => x[0] === S.size)]);
+      const mx = Math.max(...list.map(x => x[2] ? x[2][2] : 0));
+      list.forEach(([k, t, row]) => {
+        const b = el('button', 'dx-cmp-row'); b.type = 'button'; b.disabled = !row;
+        b.setAttribute('aria-pressed', String(isBf() ? k === S.cls : k === S.type));
+        const bar = el('i'); bar.style.setProperty('--w', row ? (row[2] / mx * 100).toFixed(1) + '%' : '0');
+        b.append(el('span', null, t), bar, el('b', null, row ? iso(len(S, row[2], row[3])) : '–'));
+        b.onclick = () => { if (isBf()) S.cls = k; else S.type = k; render(); swap(box); };
+        cmp.append(b);
+      });
+      const big = el('div', 'dx-big'); big.append(el('b', null, iso(len(S, r[2], r[3]))), el('span', null, T(isBf() ? 'Face-to-face, API 609' : 'Face-to-face, raised face, ASME B16.10')));
+      info.replaceChildren(head('Face-to-face', S, render), big, cmp,
+        addBtn('Add this valve to my enquiry', (isBf() ? 'Butterfly valve · ' + BF.find(b => b[0] === S.cls)[1] + ' · API 609' : name + ' valve · Class ' + S.cls + ' · RF flanged') + ' · NPS ' + r[0] + ' · face-to-face ' + f1(r[2]) + ' mm · ' + T('material and trim to confirm')),
+        el('p', 'dx-note', T(isBf() ? 'Reference widths to API 609 for lug and wafer valves. Confirmed against the valve drawing on your quotation.' : 'Reference lengths to ASME B16.10 for raised-face flanged ends. Confirmed against the valve drawing on your quotation.')));
+    };
+    render();
+  });
+
+  /* ---------- Spiral wound gaskets (ASME B16.20) ---------- */
+  $$('.dx-gasket').forEach(host => {
+    const G = D.gaskets; if (!G) return;
+    const S = {cls: '300', size: '4', unit: 'mm'};
+    const {box, ctrl, stage, info} = shell(host);
+    const CLS = ['150', '300', '400', '600', '900', '1500', '2500'];
+    const render = () => {
+      const rows = G[S.cls]; S.size = pickSize(rows, S.size);
+      const r = rows.find(x => x[0] === S.size), [, , d1, d2, d3, d4] = r;
+      ctrl.replaceChildren(chipRow('Class', CLS.filter(c => G[c]).map(c => [c, c]), S.cls, v => { S.cls = v; render(); swap(box); }),
+        chipRow('Size', rows.map(x => [x[0], iso(nps(x[0]))]), S.size, v => { S.size = v; render(); }));
+      const R = d4 / 2, sv = svgEl(`${-R * 1.12} ${-R * 1.12} ${R * 2.24} ${R * 2.24}`, 'dx-face');
+      let h = `<defs><radialGradient id="dxg" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#eef1f6"/><stop offset=".55" stop-color="#b9c2cf"/><stop offset="1" stop-color="#6b778a"/></radialGradient></defs>`;
+      h += `<circle r="${R}" class="dx-body-c" style="fill:url(#dxg)"/>`;
+      const n = 16; for (let i = 0; i <= n; i++) { const rr = d2 / 2 + (d3 - d2) / 2 * i / n; h += `<circle r="${rr}" class="${i % 2 ? 'dx-wind' : 'dx-fill'}"/>`; }
+      if (d1) h += `<circle r="${d2 / 2}" class="dx-inner" style="stroke-width:${(d2 - d1) / 2}px" transform="scale(1)"/>`;
+      h += `<circle r="${(d1 || d2) / 2}" class="dx-bore"/>`;
+      h += `<line x1="${-R}" y1="${R * 1.07}" x2="${R}" y2="${R * 1.07}" class="dx-dim"/><line x1="${-R}" y1="${R * 1.03}" x2="${-R}" y2="${R * 1.11}" class="dx-dim"/><line x1="${R}" y1="${R * 1.03}" x2="${R}" y2="${R * 1.11}" class="dx-dim"/>`;
+      sv.innerHTML = h;
+      // inner ring drawn as a thick stroke centred between d1 and d2
+      if (d1) sv.querySelector('.dx-inner').setAttribute('r', (d1 + d2) / 4);
+      const read = el('div', 'dx-read'); read.append(el('b', null, iso('NPS ' + nps(r[0]))), el('small', null, T('Class') + ' ' + S.cls + ' · ' + T('Spiral wound')));
+      stage.replaceChildren(sv, read, el('span', 'dx-od', iso('d4 ' + len(S, d4))));
+      const legend = el('div', 'dx-legend');
+      [['dx-k-c', 'Centering ring'], ['dx-k-w', 'Winding and filler'], ['dx-k-i', 'Inner ring']].forEach(([k, t]) => { if (k === 'dx-k-i' && !d1) return; const s2 = el('span'); s2.append(el('i', k), document.createTextNode(T(t))); legend.append(s2); });
+      info.replaceChildren(head('Dimensions', S, render), vals([['Inner ring ID d1', d1 ? len(S, d1) : null], ['Winding ID d2', len(S, d2)], ['Winding OD d3', len(S, d3)], ['Centering ring OD d4', len(S, d4)]]), legend,
+        addBtn('Add this gasket to my enquiry', 'Spiral wound gasket · NPS ' + r[0] + ' · Class ' + S.cls + ' · ASME B16.20 for B16.5 RF flanges · ' + T('winding, filler and ring materials to confirm')),
+        el('p', 'dx-note', T('Spiral wound gaskets to ASME B16.20 for ASME B16.5 raised-face flanges. Winding, filler and ring materials are confirmed on your quotation.')));
+    };
+    render();
+  });
+
+  /* ---------- Line blinds (ASME B16.48) ---------- */
+  const PARTS = [['fig8', 'Figure-8'], ['paddle', 'Paddle blank'], ['spacer', 'Paddle spacer']];
+  $$('.dx-blind').forEach(host => {
+    const BL = D.blinds; if (!BL) return;
+    const S = {face: 'rf', cls: '150', size: '4', part: 'fig8', unit: 'mm'};
+    const {box, ctrl, stage, info} = shell(host);
+    const CLS = ['150', '300', '600', '900', '1500', '2500'];
+    const render = () => {
+      const T2 = BL[S.face];
+      if (!T2[S.cls]) S.cls = CLS.find(c => T2[c]);
+      const rows = T2[S.cls]; S.size = pickSize(rows, S.size);
+      const r = rows.find(x => x[0] === S.size), rtj = S.face === 'rtj';
+      // Normalise: A, B, C, t, web, handle reach from centre, handle width, ring, P, hole
+      const v = rtj ? {ring: r[2], P: r[3], A: r[4], B: r[5], t: r[6], C: r[7], reach: r[4] / 2 + r[8], L: r[8], hw: r[9], web: r[10], hole: r[11]}
+        : {A: r[2], B: r[3], C: r[4], t: r[5], web: r[6], reach: r[7], hw: r[8]};
+      ctrl.replaceChildren(
+        chipRow('Facing', [['rf', T('Raised face')], ['rtj', T('Ring joint')]], S.face, x => { S.face = x; render(); swap(box); }),
+        chipRow('Part', PARTS.map(([k, t]) => [k, T(t)]), S.part, x => { S.part = x; render(); swap(box); }),
+        chipRow('Class', CLS.map(c => [c, c]), S.cls, x => { S.cls = x; render(); swap(box); }, c => !T2[c]),
+        chipRow('Size', rows.map(x => [x[0], iso(nps(x[0]))]), S.size, x => { S.size = x; render(); }));
+      const a = v.A / 2, fs = v.A * .09;
+      let vb, h = `<defs><radialGradient id="dxb" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#eef1f6"/><stop offset=".55" stop-color="#b9c2cf"/><stop offset="1" stop-color="#6b778a"/></radialGradient></defs>`;
+      const disc = (cx, open) => `<circle cx="${cx}" r="${a}" class="dx-body-c" style="fill:url(#dxb)"/>` + (rtj ? `<circle cx="${cx}" r="${v.P / 2}" class="dx-groove"/>` : '') + (open ? `<circle cx="${cx}" r="${v.B / 2}" class="dx-bore"/>` : '');
+      if (S.part === 'fig8') {
+        const c = v.C / 2, m = a * .3;
+        vb = [-c - a - m, -a - m - fs * 2, v.C + v.A + 2 * m, v.A + 2 * m + fs * 4];
+        h += `<rect x="${-c}" y="${-v.web / 2}" width="${v.C}" height="${v.web}" class="dx-body-c" style="fill:url(#dxb)"/>` + disc(-c, false) + disc(c, true);
+        if (v.hole) h += `<circle r="${v.hole / 2}" class="dx-hole"/>`;
+        h += dimLine(-c, c, a + fs * 2, 'C', fs);
+      } else {
+        const m = a * .3;
+        vb = [-a - m, -v.reach - m, v.A + 2 * m, v.reach + a + 2 * m + fs * 3];
+        h += `<rect x="${-v.hw / 2}" y="${-v.reach}" width="${v.hw}" height="${v.reach}" rx="${v.hw * .2}" class="dx-body-c" style="fill:url(#dxb)"/>` + disc(0, S.part === 'spacer');
+        h += `<circle cy="${-v.reach + v.hw * .5}" r="${v.hw * .22}" class="dx-hole"/>`;
+        h += dimLine(-a, a, a + fs * 2, 'A', fs);
+      }
+      const sv = svgEl(vb.join(' '), 'dx-face'); sv.innerHTML = h;
+      const partName = T(PARTS.find(p => p[0] === S.part)[1]);
+      const read = el('div', 'dx-read'); read.append(el('b', null, iso('NPS ' + nps(r[0]))), el('small', null, partName + ' · ' + T('Class') + ' ' + S.cls + (rtj ? ' · ' + v.ring : '')));
+      stage.replaceChildren(sv, read, el('span', 'dx-od', iso('t ' + len(S, v.t))));
+      const L = x => len(S, x), list = [['Outside diameter A', L(v.A)]];
+      if (S.part !== 'paddle') list.push(['Bore B', L(v.B)]);
+      list.push(['Thickness t', L(v.t)]);
+      if (S.part === 'fig8') list.push(['Centre-to-centre C', L(v.C)], ['Web width', L(v.web)]);
+      else list.push([rtj ? 'Handle length beyond OD' : 'Centre to handle end', L(rtj ? v.L : v.reach)], ['Handle width', L(v.hw)]);
+      if (rtj) { list.unshift(['Ring number', v.ring]); list.push(['Groove pitch diameter P', L(v.P)]); if (S.part === 'fig8' && v.hole) list.push(['Bolt hole dia.', L(v.hole)]); }
+      info.replaceChildren(head('Dimensions', S, render), vals(list),
+        addBtn('Add this blind to my enquiry', PARTS.find(p => p[0] === S.part)[1] + ' · NPS ' + r[0] + ' · Class ' + S.cls + ' · ' + (rtj ? 'RTJ ' + v.ring : 'Raised face') + ' · ASME B16.48 · t ' + f1(v.t) + ' mm · ' + T('material to confirm')),
+        el('p', 'dx-note', T(rtj ? 'Ring-joint values for female (grooved) faces to ASME B16.48. We confirm them against your drawing on quotation.' : 'Nominal dimensions to ASME B16.48. Final dimensions follow the approved drawing on your order.')));
+    };
+    render();
+  });
+
+  /* ---------- Socket weld fittings (ASME B16.11) and NPT threads (ASME B1.20.1) ---------- */
+  $$('.dx-sw').forEach(host => {
+    const SW = D.sw; if (!SW) return;
+    const S = {cls: '3000', size: '1', unit: 'mm'};
+    const {box, ctrl, stage, info} = shell(host);
+    const IN = (S2, inch) => S2.unit === 'mm' ? f2(inch * 25.4) + ' mm' : String(inch) + ' in';
+    const render = () => {
+      const rows = SW[S.cls]; S.size = pickSize(rows, S.size);
+      const r = rows.find(x => x[0] === S.size), [, , bmin, bmax, J, A, C] = r;
+      const t = (D.npt || []).find(x => x[0] === S.size);
+      ctrl.replaceChildren(chipRow('Class', Object.keys(SW).map(c => [c, c]), S.cls, v => { S.cls = v; render(); swap(box); }),
+        chipRow('Size', rows.map(x => [x[0], iso(nps(x[0]))]), S.size, v => { S.size = v; render(); }));
+      // 90° elbow in section: a labelled diagram (fixed proportions), values on the right.
+      const Dd = 1, o = .78, d = .62, Aq = 1.3, Jq = .6, end = Aq + Jq, fs = .13;
+      const sv = svgEl(`${-o - end * .35} ${-o - end * .35} ${end + o + end * .7} ${end + o + end * .7}`, 'dx-face');
+      sv.innerHTML = `<defs><linearGradient id="dxs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef1f6"/><stop offset=".55" stop-color="#b9c2cf"/><stop offset="1" stop-color="#6b778a"/></linearGradient></defs>`
+        + `<path d="M${-o},${-o}H${end}V${o}H${o}V${end}H${-o}Z" class="dx-body-c" style="fill:url(#dxs)"/>`
+        + `<path d="M${-d / 2},${-d / 2}H${Aq}V${d / 2}H${d / 2}V${Aq}H${-d / 2}Z" class="dx-bore"/>`
+        + `<rect x="${Aq}" y="${-Dd / 2}" width="${Jq}" height="${Dd}" class="dx-sock"/><rect x="${-Dd / 2}" y="${Aq}" width="${Dd}" height="${Jq}" class="dx-sock"/>`
+        + `<line x1="${-o - end * .2}" y1="0" x2="${end + end * .15}" y2="0" class="dx-cl"/><line x1="0" y1="${-o - end * .2}" x2="0" y2="${end + end * .15}" class="dx-cl"/>`
+        + dimLine(0, Aq, -o - fs * 1.6, 'A', fs) + dimLine(Aq, end, -o - fs * 1.6, 'J', fs) + `<rect x="${Aq + .07}" y="${-Dd * .47}" width="${Jq - .07 + end * .3}" height="${Dd * .94}" class="dx-pipe-in"/>`;
+      const read = el('div', 'dx-read'); read.append(el('b', null, iso('NPS ' + nps(r[0]))), el('small', null, T('Class') + ' ' + S.cls + ' · ' + T('90° elbow, schematic')));
+      stage.replaceChildren(sv, read, el('span', 'dx-od', iso('A ' + IN(S, A))));
+      const blocks = [head('Socket weld', S, render), vals([['Socket bore', S.unit === 'mm' ? f2(bmin * 25.4) + '–' + f2(bmax * 25.4) + ' mm' : bmin + '–' + bmax + ' in'], ['Socket depth J, min.', IN(S, J)], ['90° elbow, tee, cross A', IN(S, A)], ['45° elbow C', IN(S, C)]])];
+      if (t) { const h2 = el('div', 'dx-info-h'); h2.append(el('h3', null, T('Threaded (NPT)'))); blocks.push(h2, vals([['Threads per inch', String(t[2])], ['Hand-tight engagement L1', IN(S, t[3])], ['Effective thread length L2', IN(S, t[4])]])); }
+      info.replaceChildren(...blocks,
+        addBtn('Add this fitting to my enquiry', 'Forged fitting · NPS ' + r[0] + ' · Class ' + S.cls + ' · ASME B16.11 socket weld' + (t ? ' or NPT' : '') + ' · ' + T('fitting type and material to confirm')),
+        el('p', 'dx-note', T('Nominal dimensions to ASME B16.11 and ASME B1.20.1. Final dimensions follow the approved drawing on your order.')));
+    };
+    render();
+  });
 })();
