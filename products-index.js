@@ -208,10 +208,14 @@ const productIndex = [
       "Channel"
     ],
     "rows": [
-      "Plate, sheet & bar Stainless and duplex 304/304L, 310, 316/L, 316Ti, 317L, 321, 347, S31254, 904L, S31803, S32750, S32760",
+"Plate, sheet & bar Stainless and duplex 304/304L, 310, 316/L, 316Ti, 317L, 321, 347, S31254, 904L, S31803, S32750, S32760",
       "Plate, sheet & bar Nickel alloys and titanium C22, C276, 400, 600, 625, 800, 800H, 800HT, 825, 718, MP35N, titanium grade 2",
       "Angles, beams & channels Stainless steel 304/304L and 316/316L",
-      "Other materials Low alloy steel Chrome moly to project specification"
+      "Other materials Low alloy steel Chrome moly to project specification",
+      "Plate Carbon steel ASTM A36, A572 Gr 50, A588, 1045, A516 Gr 70, A514 T-1",
+      "Plate Alloy steel AISI 4130, 4140, 4340",
+      "Plate Abrasion resistant AR400, AR500, AR360",
+      "Plate Other grades A285 Gr C, A515 Gr 70, ABS grades"
     ],
     "sub": "Flat products, bars & sections",
     "ar": "الصفائح والمقاطع الفولاذية",
@@ -251,7 +255,11 @@ const productIndex = [
     "name": "Heat exchanger tubes",
     "key": "exchanger",
     "types": [],
-    "rows": [],
+    "rows": [
+      "U-bend tube to bundle drawing",
+      "High fin tube for air coolers and heat recovery",
+      "Low fin tube, integral fins"
+    ],
     "sub": "Heat-transfer tubing",
     "ar": "أنابيب المبادلات الحرارية",
     "facts": [],
@@ -266,7 +274,14 @@ const productIndex = [
     "name": "Round bars",
     "key": "bars",
     "types": [],
-    "rows": [],
+    "rows": [
+      "Round bar · duplex S31803 / S32205, 1.4462, F51, F60, 2205",
+      "Round bar · super duplex S32760, 1.4501, F55 and S32750, 1.4410, F53, 2507",
+      "Round bar · austenitic S20910, XM-19, Nitronic 50, 1.3964",
+      "Round bar · super austenitic S31254, 1.4547, F44, 254 SMO, 6Mo and N08904, 904L, 1.4539",
+      "Round bar · precipitation hardening S17400, 17-4PH, AISI 630, 1.4542",
+      "Round bar · nickel alloys N06625 Alloy 625, N07718 Alloy 718, N08825 Alloy 825, N09925 Alloy 925"
+    ],
     "sub": "Solid stock for machining",
     "ar": "القضبان المستديرة",
     "facts": [],
