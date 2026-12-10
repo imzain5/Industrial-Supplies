@@ -1667,4 +1667,8 @@ window.AR = {
   "Effective thread length L2": "الطول الفعّال للأسنان L2",
   "fitting type and material to confirm": "نوع التجهيزة والمادة للتأكيد",
   "Nominal dimensions to ASME B16.11 and ASME B1.20.1. Final dimensions follow the approved drawing on your order.": "أبعاد اسمية وفق \u2066ASME B16.11\u2069 و\u2066ASME B1.20.1\u2069. تتبع الأبعاد النهائية الرسم المعتمد في طلبك.",
+  "Lengths to scale": "الأطوال بمقياس حقيقي",
+  "sizes": "مقاساً",
+  "Drawn to scale": "بمقياس حقيقي",
+  "frame": "الإطار",
 };

@@ -264,6 +264,21 @@
   const pickSize = (rows, want) => (rows.find(r => r[0] === want) || rows.find(r => npsNum(r[0]) >= npsNum(want)) || rows[rows.length - 1])[0];
   const dimLine = (x1, x2, y, label, fs) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" class="dx-dim"/><line x1="${x1}" y1="${y - fs * .5}" x2="${x1}" y2="${y + fs * .5}" class="dx-dim"/><line x1="${x2}" y1="${y - fs * .5}" x2="${x2}" y2="${y + fs * .5}" class="dx-dim"/>` + (label ? `<text x="${(x1 + x2) / 2}" y="${y - fs * .6}" text-anchor="middle" class="dx-svgt" style="font-size:${fs}px">${label}</text>` : '');
 
+  // Whole range behind the selection: point to preview a size, click to pick it.
+  const rangePick = (sv, keys, dist, read, label, pick) => {
+    const [rb, rs] = [read.querySelector('b'), read.querySelector('small')], keep = [rb.textContent, rs.textContent];
+    const at = e => { const m = sv.getScreenCTM(); if (!m) return null; const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); let best = null, bd = Infinity; keys.forEach(k => { const d = Math.abs(dist(k, p.x, p.y)); if (d < bd) { bd = d; best = k; } }); return best; };
+    const show = k => {
+      sv.querySelectorAll('[data-s]').forEach(n => n.classList.toggle('is-hover', n.dataset.s === k));
+      const t = k == null ? keep : label(k); rb.textContent = t[0]; rs.textContent = t[1];
+    };
+    sv.classList.add('dx-pickable');
+    sv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') show(at(e)); });
+    sv.addEventListener('pointerleave', () => show(null));
+    sv.addEventListener('click', e => { const k = at(e); if (k != null) pick(k); });
+  };
+  const scaleNote = text => el('span', 'dx-scale', text);
+
   /* ---------- Valves: face-to-face (ASME B16.10) and butterfly (API 609) ---------- */
   const VT = [
     ['Gate', 'Gate'], ['Globe / lift check (shared source column)', 'Globe / lift check'], ['Swing check', 'Swing check'],
@@ -293,6 +308,8 @@
       const sv = svgEl('0 0 400 320', 'dx-face dx-side');
       let h = `<defs><linearGradient id="dxv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef1f6"/><stop offset=".5" stop-color="#a9b3c2"/><stop offset="1" stop-color="#5d6a7e"/></linearGradient></defs>`;
       h += `<line x1="0" y1="${yc}" x2="${W}" y2="${yc}" class="dx-cl"/>`;
+      const env = x => { const L2 = 70 + 250 * x[2] / maxL, H2 = 64 + 70 * Math.sqrt(parseFloat(x[1]) / Math.max(...rows.map(y => y[1]))); return [L2, H2]; };
+      rows.forEach(x => { const [L2, H2] = env(x); h += `<rect data-s="${x[0]}" x="${(W - L2) / 2}" y="${yc - H2 / 2}" width="${L2}" height="${H2}" rx="3" class="dx-rng${x[0] === S.size ? ' is-on' : ''}"/>`; });
       if (isBf()) {
         h += `<rect x="${x0 - 30}" y="${yc - Hf / 2}" width="30" height="${Hf}" class="dx-ghostr"/><rect x="${x1}" y="${yc - Hf / 2}" width="30" height="${Hf}" class="dx-ghostr"/>`;
         h += `<rect x="${x0}" y="${yc - Hf * .46}" width="${Lp}" height="${Hf * .92}" rx="4" class="dx-metal"/><line x1="${(x0 + x1) / 2}" y1="${yc - Hf * .4}" x2="${(x0 + x1) / 2}" y2="${yc + Hf * .4}" class="dx-disc"/>`;
@@ -313,7 +330,9 @@
       h += dimLine(x0, x1, yc + Hf / 2 + 30, '', 10);
       sv.innerHTML = h;
       const read = el('div', 'dx-read'); read.append(el('b', null, iso('NPS ' + nps(r[0]))), el('small', null, T(name) + ' · ' + (isBf() ? T(BF.find(b => b[0] === S.cls)[1]) : T('Class') + ' ' + S.cls)));
-      stage.replaceChildren(sv, read, el('span', 'dx-od', iso(len(S, r[2], r[3]))));
+      stage.replaceChildren(sv, read, el('span', 'dx-od', iso(len(S, r[2], r[3]))), scaleNote(T('Lengths to scale') + ' · ' + iso(rows.length + ' ' + T('sizes'))));
+      rangePick(sv, rows.map(x => x[0]), (k, px, py) => { const [L2, H2] = env(rows.find(x => x[0] === k)); return Math.max(Math.abs(px - W / 2) - L2 / 2, Math.abs(py - yc) - H2 / 2); },
+        read, k => { const x = rows.find(y => y[0] === k); return [iso('NPS ' + nps(k)), iso(len(S, x[2], x[3]))]; }, k => { S.size = k; render(); });
       // Same size and class, every type: the replacement check.
       const cmp = el('div', 'dx-cmp'); cmp.append(el('p', 'dx-cmp-h', T(isBf() ? 'Same size, every category' : 'Same size and class, every valve')));
       const list = isBf() ? BF.map(([c, t]) => [c, T(t), rowsOf('butterfly', c).find(x => x[0] === S.size)]) : VT.filter(v => v[0] !== 'butterfly').map(([k, t]) => [k, T(t), rowsOf(k, S.cls).find(x => x[0] === S.size)]);
@@ -345,18 +364,19 @@
       const r = rows.find(x => x[0] === S.size), [, , d1, d2, d3, d4] = r;
       ctrl.replaceChildren(chipRow('Class', CLS.filter(c => G[c]).map(c => [c, c]), S.cls, v => { S.cls = v; render(); swap(box); }),
         chipRow('Size', rows.map(x => [x[0], iso(nps(x[0]))]), S.size, v => { S.size = v; render(); }));
-      const R = d4 / 2, sv = svgEl(`${-R * 1.12} ${-R * 1.12} ${R * 2.24} ${R * 2.24}`, 'dx-face');
-      let h = `<defs><radialGradient id="dxg" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#eef1f6"/><stop offset=".55" stop-color="#b9c2cf"/><stop offset="1" stop-color="#6b778a"/></radialGradient></defs>`;
+      const R = d4 / 2, FR = Math.max(...rows.map(x => x[5])) / 2, sv = svgEl(`${-FR * 1.06} ${-FR * 1.06} ${FR * 2.12} ${FR * 2.12}`, 'dx-face');
+      let h = rows.map(x => `<circle data-s="${x[0]}" r="${x[5] / 2}" class="dx-rng${x[0] === S.size ? ' is-on' : ''}"/>`).join('') + `<defs><radialGradient id="dxg" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#eef1f6"/><stop offset=".55" stop-color="#b9c2cf"/><stop offset="1" stop-color="#6b778a"/></radialGradient></defs>`;
       h += `<circle r="${R}" class="dx-body-c" style="fill:url(#dxg)"/>`;
       const n = 16; for (let i = 0; i <= n; i++) { const rr = d2 / 2 + (d3 - d2) / 2 * i / n; h += `<circle r="${rr}" class="${i % 2 ? 'dx-wind' : 'dx-fill'}"/>`; }
       if (d1) h += `<circle r="${d2 / 2}" class="dx-inner" style="stroke-width:${(d2 - d1) / 2}px" transform="scale(1)"/>`;
       h += `<circle r="${(d1 || d2) / 2}" class="dx-bore"/>`;
-      h += `<line x1="${-R}" y1="${R * 1.07}" x2="${R}" y2="${R * 1.07}" class="dx-dim"/><line x1="${-R}" y1="${R * 1.03}" x2="${-R}" y2="${R * 1.11}" class="dx-dim"/><line x1="${R}" y1="${R * 1.03}" x2="${R}" y2="${R * 1.11}" class="dx-dim"/>`;
       sv.innerHTML = h;
       // inner ring drawn as a thick stroke centred between d1 and d2
       if (d1) sv.querySelector('.dx-inner').setAttribute('r', (d1 + d2) / 4);
       const read = el('div', 'dx-read'); read.append(el('b', null, iso('NPS ' + nps(r[0]))), el('small', null, T('Class') + ' ' + S.cls + ' · ' + T('Spiral wound')));
-      stage.replaceChildren(sv, read, el('span', 'dx-od', iso('d4 ' + len(S, d4))));
+      stage.replaceChildren(sv, read, el('span', 'dx-od', iso('d4 ' + len(S, d4))), scaleNote(T('Drawn to scale') + ' · ' + T('frame') + ' ' + iso(f1(FR * 2) + ' mm')));
+      rangePick(sv, rows.map(x => x[0]), (k, px, py) => Math.hypot(px, py) - rows.find(x => x[0] === k)[5] / 2,
+        read, k => [iso('NPS ' + nps(k)), iso('d4 ' + len(S, rows.find(x => x[0] === k)[5]))], k => { S.size = k; render(); });
       const legend = el('div', 'dx-legend');
       [['dx-k-c', 'Centering ring'], ['dx-k-w', 'Winding and filler'], ['dx-k-i', 'Inner ring']].forEach(([k, t]) => { if (k === 'dx-k-i' && !d1) return; const s2 = el('span'); s2.append(el('i', k), document.createTextNode(T(t))); legend.append(s2); });
       info.replaceChildren(head('Dimensions', S, render), vals([['Inner ring ID d1', d1 ? len(S, d1) : null], ['Winding ID d2', len(S, d2)], ['Winding OD d3', len(S, d3)], ['Centering ring OD d4', len(S, d4)]]), legend,
@@ -379,33 +399,41 @@
       const rows = T2[S.cls]; S.size = pickSize(rows, S.size);
       const r = rows.find(x => x[0] === S.size), rtj = S.face === 'rtj';
       // Normalise: A, B, C, t, web, handle reach from centre, handle width, ring, P, hole
-      const v = rtj ? {ring: r[2], P: r[3], A: r[4], B: r[5], t: r[6], C: r[7], reach: r[4] / 2 + r[8], L: r[8], hw: r[9], web: r[10], hole: r[11]}
+      const nv = r => rtj ? {ring: r[2], P: r[3], A: r[4], B: r[5], t: r[6], C: r[7], reach: r[4] / 2 + r[8], L: r[8], hw: r[9], web: r[10], hole: r[11]}
         : {A: r[2], B: r[3], C: r[4], t: r[5], web: r[6], reach: r[7], hw: r[8]};
+      const v = nv(r), all = rows.map(x => [x[0], nv(x)]);
       ctrl.replaceChildren(
         chipRow('Facing', [['rf', T('Raised face')], ['rtj', T('Ring joint')]], S.face, x => { S.face = x; render(); swap(box); }),
         chipRow('Part', PARTS.map(([k, t]) => [k, T(t)]), S.part, x => { S.part = x; render(); swap(box); }),
         chipRow('Class', CLS.map(c => [c, c]), S.cls, x => { S.cls = x; render(); swap(box); }, c => !T2[c]),
         chipRow('Size', rows.map(x => [x[0], iso(nps(x[0]))]), S.size, x => { S.size = x; render(); }));
-      const a = v.A / 2, fs = v.A * .09;
+      // Fixed frame: the largest part of this facing, class and type; every size outlined behind.
+      const mA = Math.max(...all.map(x => x[1].A)) / 2, fs = mA * 2 * .07, a = v.A / 2;
       let vb, h = `<defs><radialGradient id="dxb" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#eef1f6"/><stop offset=".55" stop-color="#b9c2cf"/><stop offset="1" stop-color="#6b778a"/></radialGradient></defs>`;
       const disc = (cx, open) => `<circle cx="${cx}" r="${a}" class="dx-body-c" style="fill:url(#dxb)"/>` + (rtj ? `<circle cx="${cx}" r="${v.P / 2}" class="dx-groove"/>` : '') + (open ? `<circle cx="${cx}" r="${v.B / 2}" class="dx-bore"/>` : '');
+      let dist;
       if (S.part === 'fig8') {
-        const c = v.C / 2, m = a * .3;
-        vb = [-c - a - m, -a - m - fs * 2, v.C + v.A + 2 * m, v.A + 2 * m + fs * 4];
+        const mC = Math.max(...all.map(x => x[1].C)) / 2, c = v.C / 2, m = mA * .25;
+        vb = [-mC - mA - m, -mA - m - fs * 2, 2 * (mC + mA + m), 2 * mA + 2 * m + fs * 4];
+        h += all.map(([k, x]) => `<g data-s="${k}" class="dx-rng${k === S.size ? ' is-on' : ''}"><circle cx="${-x.C / 2}" r="${x.A / 2}"/><circle cx="${x.C / 2}" r="${x.A / 2}"/></g>`).join('');
         h += `<rect x="${-c}" y="${-v.web / 2}" width="${v.C}" height="${v.web}" class="dx-body-c" style="fill:url(#dxb)"/>` + disc(-c, false) + disc(c, true);
         if (v.hole) h += `<circle r="${v.hole / 2}" class="dx-hole"/>`;
         h += dimLine(-c, c, a + fs * 2, 'C', fs);
+        dist = (k, px, py) => { const x = all.find(y => y[0] === k)[1]; return Math.hypot(Math.abs(px) - x.C / 2, py) - x.A / 2; };
       } else {
-        const m = a * .3;
-        vb = [-a - m, -v.reach - m, v.A + 2 * m, v.reach + a + 2 * m + fs * 3];
+        const mR = Math.max(...all.map(x => x[1].reach)), m = mA * .25;
+        vb = [-mA - m, -mR - m, 2 * (mA + m), mR + mA + 2 * m + fs * 3];
+        h += all.map(([k, x]) => `<circle data-s="${k}" r="${x.A / 2}" class="dx-rng${k === S.size ? ' is-on' : ''}"/>`).join('');
         h += `<rect x="${-v.hw / 2}" y="${-v.reach}" width="${v.hw}" height="${v.reach}" rx="${v.hw * .2}" class="dx-body-c" style="fill:url(#dxb)"/>` + disc(0, S.part === 'spacer');
         h += `<circle cy="${-v.reach + v.hw * .5}" r="${v.hw * .22}" class="dx-hole"/>`;
         h += dimLine(-a, a, a + fs * 2, 'A', fs);
+        dist = (k, px, py) => Math.hypot(px, py) - all.find(y => y[0] === k)[1].A / 2;
       }
       const sv = svgEl(vb.join(' '), 'dx-face'); sv.innerHTML = h;
       const partName = T(PARTS.find(p => p[0] === S.part)[1]);
       const read = el('div', 'dx-read'); read.append(el('b', null, iso('NPS ' + nps(r[0]))), el('small', null, partName + ' · ' + T('Class') + ' ' + S.cls + (rtj ? ' · ' + v.ring : '')));
-      stage.replaceChildren(sv, read, el('span', 'dx-od', iso('t ' + len(S, v.t))));
+      stage.replaceChildren(sv, read, el('span', 'dx-od', iso('t ' + len(S, v.t))), scaleNote(T('Drawn to scale') + ' · ' + T('frame') + ' ' + iso(f1(vb[2]) + ' mm')));
+      rangePick(sv, all.map(x => x[0]), dist, read, k => { const x = all.find(y => y[0] === k)[1]; return [iso('NPS ' + nps(k)), iso('A ' + len(S, x.A) + ' · t ' + len(S, x.t))]; }, k => { S.size = k; render(); });
       const L = x => len(S, x), list = [['Outside diameter A', L(v.A)]];
       if (S.part !== 'paddle') list.push(['Bore B', L(v.B)]);
       list.push(['Thickness t', L(v.t)]);

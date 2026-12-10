@@ -321,3 +321,10 @@
 [dir=rtl] .dx-cmp-row i{transform:scaleX(-1)}
 @media (max-width:620px){.dx-cmp-row{grid-template-columns:1fr auto}.dx-cmp-row i{grid-column:1/-1;grid-row:2}}
 .dx-pipe-in{fill:rgba(233,237,245,.08);stroke:rgba(233,237,245,.35);stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+/* whole range behind the selection */
+.dx-rng,.dx-rng circle{fill:none;stroke:rgba(201,166,107,.2);stroke-width:1;vector-effect:non-scaling-stroke;transition:stroke .15s}
+.dx-rng.is-on,.dx-rng.is-on circle{stroke:rgba(201,166,107,.55)}
+.dx-rng.is-hover,.dx-rng.is-hover circle{stroke:#ff9b73;stroke-width:1.8}
+.dx-pickable{cursor:crosshair}
+.dx-scale{position:absolute;inset-inline-start:24px;bottom:14px;font:11px/1 var(--mono);letter-spacing:.06em;color:#6d7a93}
+@media (max-width:620px){.dx-scale{bottom:36px}}
