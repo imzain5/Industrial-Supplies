@@ -35,6 +35,7 @@
     config.elements.quantity.focus({preventScroll: true});
     config.classList.remove('cx-flash'); void config.offsetWidth; config.classList.add('cx-flash');
   };
+  window.cxToEnquiry = toEnquiry;
 
   /* ---------- Size gauge ---------- */
   const host = $('#sizes');
