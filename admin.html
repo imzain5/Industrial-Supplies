@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#070b16">
+<title>Enquiry desk · Industrial Supplies</title>
+<link rel="stylesheet" href="admin.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script src="admin.js" defer></script>
+</head>
+<body class="ad is-booting">
+<div class="ad-glow" aria-hidden="true"></div>
+
+<!-- Sign in -->
+<section class="ad-login" hidden aria-labelledby="ad-login-title">
+  <form class="ad-lcard" autocomplete="on">
+    <p class="ad-house"><i class="ad-mark" aria-hidden="true"></i>Industrial Supplies</p>
+    <h1 id="ad-login-title" class="ad-reveal">Enquiry desk.</h1>
+    <p class="ad-lsub">Every enquiry from the website, in one place.</p>
+    <label class="ad-field"><span class="ad-sr">Password</span><i class="ad-beam" aria-hidden="true"></i>
+      <svg class="ad-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      <input type="password" name="password" autocomplete="current-password" placeholder="Password" required>
+      <button class="ad-go" aria-label="Sign in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </label>
+    <p class="ad-lmsg" role="status"></p>
+  </form>
+</section>
+
+<!-- Not set up -->
+<section class="ad-setup" hidden>
+  <div class="ad-lcard">
+    <p class="ad-house"><i class="ad-mark" aria-hidden="true"></i>Industrial Supplies</p>
+    <h1>Almost ready.</h1>
+    <p class="ad-lsub">The enquiry desk needs its database and password. Add both in Vercel, then reload this page.</p>
+    <ol class="ad-steps">
+      <li>Vercel → this project → <b>Storage</b> → add <b>Upstash Redis</b> (free) and connect it.</li>
+      <li>Settings → Environment Variables → add <b>ADMIN_PASSWORD</b>.</li>
+      <li>Redeploy.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- Desk -->
+<div class="ad-app" hidden>
+  <header class="ad-top">
+    <a class="ad-brand" href="index.html" title="Back to the website"><i class="ad-mark" aria-hidden="true"></i><span>Industrial<br>Supplies</span></a>
+    <div class="ad-seg" role="tablist" aria-label="View">
+      <i class="ad-seg-pill" aria-hidden="true"></i>
+      <button role="tab" data-view="inbox" aria-selected="true">Inbox</button>
+      <button role="tab" data-view="board" aria-selected="false">Pipeline</button>
+    </div>
+    <label class="ad-search"><span class="ad-sr">Search enquiries</span><i class="ad-beam" aria-hidden="true"></i>
+      <svg class="ad-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5l-4.3-4.3"/></svg>
+      <input type="search" placeholder="Search name, company, product or reference" autocomplete="off" spellcheck="false">
+      <kbd>⌘K</kbd>
+    </label>
+    <button class="ad-new" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New enquiry</span></button>
+    <button class="ad-out" type="button" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg></button>
+  </header>
+
+  <section class="ad-hero">
+    <h1 class="ad-reveal">Enquiries<span class="ad-stop">.</span></h1>
+    <dl class="ad-stats"></dl>
+  </section>
+
+  <nav class="ad-chips" aria-label="Filter by stage"></nav>
+
+  <main class="ad-main">
+    <section class="ad-inbox" data-v="inbox">
+      <div class="ad-list" role="listbox" aria-label="Enquiries"></div>
+      <article class="ad-detail" aria-live="polite"></article>
+    </section>
+    <section class="ad-board" data-v="board" hidden></section>
+  </main>
+</div>
+
+<!-- New enquiry -->
+<dialog class="ad-sheet" id="ad-create" aria-labelledby="ad-create-title">
+  <form method="dialog" class="ad-cform">
+    <div class="ad-shead"><h2 id="ad-create-title">New enquiry.</h2><button type="button" class="ad-x" aria-label="Close">×</button></div>
+    <p class="ad-shint">For enquiries that came by phone, WhatsApp, email or in person.</p>
+    <fieldset class="ad-via"><legend>Came in by</legend></fieldset>
+    <div class="ad-grid2">
+      <label>Name<input name="name" autocomplete="off"></label>
+      <label>Company<input name="company" autocomplete="off"></label>
+      <label>Email<input name="email" type="email" autocomplete="off"></label>
+      <label>Phone<input name="phone" autocomplete="off"></label>
+    </div>
+    <label>Products<textarea name="products" rows="4" placeholder="One product per line, e.g. Weld neck flange 6&quot; Class 300 A105 — 40 pcs"></textarea></label>
+    <label>Notes<textarea name="message" rows="3" placeholder="Anything else they asked for"></textarea></label>
+    <div class="ad-grid2">
+      <label>Required delivery<input name="date" type="date"></label>
+      <label>Delivery location<input name="location" placeholder="City or site"></label>
+    </div>
+    <p class="ad-cmsg" role="status"></p>
+    <div class="ad-sfoot"><button type="button" class="ad-ghost ad-x">Cancel</button><button class="ad-primary" value="save">Save enquiry</button></div>
+  </form>
+</dialog>
+
+<div class="ad-toast" role="status" aria-live="polite"></div>
+</body>
+</html>

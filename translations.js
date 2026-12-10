@@ -1676,4 +1676,5 @@ window.AR = {
   "Next image": "الصورة التالية",
   "Image": "صورة",
   "Ask us for the materials list behind this reference, or for a quotation on a similar scope.": "اطلب منا قائمة المواد الخاصة بهذا المشروع، أو عرض سعر لنطاق عمل مماثل.",
+  "Enquiry submitted. Your reference is": "تم إرسال طلبك. الرقم المرجعي",
 };
