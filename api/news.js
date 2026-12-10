@@ -32,9 +32,10 @@ async function read(feed) {
     source = cleanSource(source);
     // Some publishers repeat their name after a bar or dash at the end of the headline.
     title = title.replace(/\s+[|–-]\s+[^|–-]{2,40}$/, m => /\b(news|times|capitalist|post|journal|gulf|energy|wire|daily)\b/i.test(m) || (source && m.toLowerCase().includes(source.toLowerCase())) ? '' : m);
+    title = title.replace(/\s+-\s+Energy News, Top Headlines.*$/i, '');
     const link = tag(it, 'link'), at = Date.parse(tag(it, 'pubDate')) || 0;
     return {topic: feed.topic, title, source, link, at};
-  }).filter(n => n.title && /^https:\/\//.test(n.link) && n.at && !OFF.test(n.title));
+  }).filter(n => n.title && /^https:\/\//.test(n.link) && n.at && !OFF.test(n.title + ' ' + n.source));
 }
 
 module.exports = async function news(req, res) {
