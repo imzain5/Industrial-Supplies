@@ -5,10 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#070b16">
+<meta name="theme-color" content="#050506">
 <title>Enquiry desk · Industrial Supplies</title>
 <link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="admin-folder.css">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script src="admin-folder.js" defer></script>
+<script src="admin-data.js" defer></script>
 <script src="admin.js" defer></script>
 </head>
 <body class="ad is-booting">
@@ -47,34 +50,49 @@
 <div class="ad-app" hidden>
   <header class="ad-top">
     <a class="ad-brand" href="index.html" title="Back to the website"><i class="ad-mark" aria-hidden="true"></i><span>Industrial<br>Supplies</span></a>
-    <div class="ad-seg" role="tablist" aria-label="View">
-      <i class="ad-seg-pill" aria-hidden="true"></i>
-      <button role="tab" data-view="inbox" aria-selected="true">Inbox</button>
-      <button role="tab" data-view="board" aria-selected="false">Pipeline</button>
-    </div>
+    <p class="ad-status"><i class="ad-live" aria-hidden="true"></i><span>Desk online</span><time class="ad-clock"></time></p>
     <label class="ad-search"><span class="ad-sr">Search enquiries</span><i class="ad-beam" aria-hidden="true"></i>
       <svg class="ad-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5l-4.3-4.3"/></svg>
       <input type="search" placeholder="Search name, company, product or reference" autocomplete="off" spellcheck="false">
       <kbd>⌘K</kbd>
     </label>
-    <button class="ad-new" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>New enquiry</span></button>
-    <button class="ad-out" type="button" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg></button>
   </header>
 
+  <div class="ad-demo" hidden>
+    <p><b>Sample enquiries.</b> <span>These show how the desk looks once enquiries arrive. They are not saved and customers never see them.</span></p>
+    <button type="button" class="ad-demo-x">Hide samples</button>
+  </div>
+
   <section class="ad-hero">
-    <h1 class="ad-reveal">Enquiries<span class="ad-stop">.</span></h1>
+    <h1 class="ad-title"></h1>
     <dl class="ad-stats"></dl>
   </section>
 
   <nav class="ad-chips" aria-label="Filter by stage"></nav>
 
   <main class="ad-main">
-    <section class="ad-inbox" data-v="inbox">
+    <section class="ad-over" data-v="over" aria-label="Overview"></section>
+    <section class="ad-inbox" data-v="inbox" hidden>
       <div class="ad-list" role="listbox" aria-label="Enquiries"></div>
       <article class="ad-detail" aria-live="polite"></article>
     </section>
     <section class="ad-board" data-v="board" hidden></section>
   </main>
+
+  <nav class="ad-dock" aria-label="Desk">
+    <div class="ad-dock-bar" role="toolbar" aria-label="Desk tools">
+      <button type="button" class="ad-di" data-view="over" aria-label="Overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6v7H4zM14 4h6v16h-6zM4 4h6v5H4z"/></svg></button>
+      <button type="button" class="ad-di" data-view="inbox" aria-label="Inbox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3zM3 13h5l1 3h6l1-3h5"/></svg><b class="ad-badge" hidden></b></button>
+      <button type="button" class="ad-di" data-view="board" aria-label="Pipeline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h4v16H4zM10 4h4v10h-4zM16 4h4v13h-4z"/></svg></button>
+      <i class="ad-dock-sep" aria-hidden="true"></i>
+      <button type="button" class="ad-di ad-new" aria-label="New enquiry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button type="button" class="ad-di ad-find" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5l-4.3-4.3"/></svg></button>
+      <button type="button" class="ad-di ad-samples" aria-label="Sample enquiries" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7 15h10"/></svg></button>
+      <i class="ad-dock-sep" aria-hidden="true"></i>
+      <a class="ad-di" href="index.html" aria-label="Website"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3"/></svg></a>
+      <button type="button" class="ad-di ad-out" aria-label="Sign out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg></button>
+    </div>
+  </nav>
 </div>
 
 <!-- New enquiry -->
