@@ -10,6 +10,10 @@
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const AED = 3.6725, LITRES = 158.987;
   let Q = {}, NEWS = [];
+  // Arabic page: fixed labels go through the site dictionary (translations.js); sentences built
+  // here pick their Arabic form directly, and headlines come from Arabic-language newsrooms.
+  const isAr = document.documentElement.lang === 'ar', T = (en, ar) => isAr ? ar : en;
+  const LOC = isAr ? 'ar-AE-u-nu-latn' : 'en-GB';
 
   /* ── springs (same as the enquiry desk) ─────────────────── */
   function spring(apply, {omega = 7, from = 0} = {}) {
@@ -32,17 +36,24 @@
   const sign = (n, d = 2) => (n > 0 ? '+' : n < 0 ? '−' : '') + num(Math.abs(n), d);
   const pctTxt = p => sign(p) + '%';
   const tone = n => n > 0 ? 'up' : n < 0 ? 'down' : 'flat';
-  const ago = t => { const m = Math.round((Date.now() - t) / 6e4); if (m < 1) return 'just now'; if (m < 60) return m + ' min ago'; const h = Math.round(m / 60); if (h < 24) return h + ' h ago'; const d = Math.round(h / 24); return d === 1 ? 'yesterday' : d + ' days ago'; };
-  const dubai = (t, o) => new Date(t).toLocaleString('en-GB', Object.assign({timeZone: 'Asia/Dubai'}, o));
+  const ago = t => { const m = Math.round((Date.now() - t) / 6e4); if (m < 1) return T('just now', 'الآن'); if (m < 60) return T(m + ' min ago', 'قبل ' + m + ' دقيقة'); const h = Math.round(m / 60); if (h < 24) return T(h + ' h ago', 'قبل ' + h + ' ساعة'); const d = Math.round(h / 24); return d === 1 ? T('yesterday', 'أمس') : T(d + ' days ago', 'قبل ' + d + ' أيام'); };
+  const dubai = (t, o) => new Date(t).toLocaleString(LOC, Object.assign({timeZone: 'Asia/Dubai'}, o));
 
   /* ── hero: clock + curved band ──────────────────────────── */
-  const clock = () => { const c = $('.en-clock'); if (c) c.textContent = dubai(Date.now(), {weekday: 'short', hour: '2-digit', minute: '2-digit'}) + ' Dubai'; };
+  const clock = () => { const c = $('.en-clock'); if (c) c.textContent = dubai(Date.now(), {weekday: 'short', hour: '2-digit', minute: '2-digit'}) + T(' Dubai', ' بتوقيت دبي'); };
   clock(); setInterval(clock, 20000);
   const band = $('.en-band');
   if (band && window.TiltedGrid) {
-    const pics = ['media/project-raslaffan.jpg', 'media/roots/tanker.webp', 'media/project-habshan.jpg', 'media/about-refinery.webp', 'media/project-shaybah.jpg', 'media/sector-oil-gas.jpg',
-      'media/project-sadara.jpg', 'media/sector-petrochemicals.jpg', 'media/project-westqurna.jpg', 'media/project-borouge.jpg'];
+    // Unsplash photographs mixed with the site's own project photos. A photo that fails to load
+    // is swapped for one of ours, so the band never shows an empty tile.
+    const U = id => `https://images.unsplash.com/photo-${id}?w=900&q=70&auto=format&fit=crop`;
+    const pics = [U('1516937941344-00b4e0337589'), 'media/project-raslaffan.jpg', U('1512453979798-5ea266f8880c'), 'media/roots/tanker.webp',
+      U('1513828583688-c52646db42da'), 'media/project-habshan.jpg', U('1611273426858-450d8e3c9fce'), 'media/about-refinery.webp',
+      U('1612892483236-52d32a0e0ac1'), 'media/project-shaybah.jpg', U('1605745341112-85968b19335b'), 'media/sector-oil-gas.jpg',
+      U('1473341304170-971dccb5ac1e'), 'media/project-borouge.jpg', U('1621905252507-b35492cc74b4'), 'media/project-sadara.jpg'];
+    const ours = pics.filter(p => p.startsWith('media/'));
     TiltedGrid(band, {images: pics.map(src => ({src})), speed: 4.2, tileHeight: 30, axis: 64, curve: 78, fade: 14, gap: 7});
+    band.addEventListener('error', e => { const i = e.target; if (i.tagName === 'IMG' && !i.src.includes('/media/')) i.src = ours[Math.floor(Math.random() * ours.length)]; }, true);
   }
 
   /* ── small charts ───────────────────────────────────────── */
@@ -88,7 +99,7 @@
     const months = []; const d0 = new Date(t0); d0.setUTCDate(1); d0.setUTCHours(0, 0, 0, 0);
     for (let d = new Date(d0); d.getTime() <= t1; d.setUTCMonth(d.getUTCMonth() + 1)) if (d.getTime() >= t0) months.push(d.getTime());
     const step = Math.ceil(months.length / 6) || 1;
-    months.forEach((m, i) => { if (i % step) return; const tx = svgEl('text', {x: X(m), y: H - 6, class: 'en-axis en-axis-x'}); tx.textContent = new Date(m).toLocaleDateString('en-GB', {month: 'short', timeZone: 'UTC'}) + (new Date(m).getUTCMonth() === 0 ? ' ' + String(new Date(m).getUTCFullYear()).slice(2) : ''); svg.append(tx); });
+    months.forEach((m, i) => { if (i % step) return; const tx = svgEl('text', {x: X(m), y: H - 6, class: 'en-axis en-axis-x'}); tx.textContent = new Date(m).toLocaleDateString(LOC, {month: 'short', timeZone: 'UTC'}) + (new Date(m).getUTCMonth() === 0 ? ' ' + String(new Date(m).getUTCFullYear()).slice(2) : ''); svg.append(tx); });
     live.forEach(s => {
       const d = s.points.map((p, i) => (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('');
       svg.append(svgEl('path', {d: d + `L${X(s.points[s.points.length - 1][0]).toFixed(1)} ${H - P.b}L${X(s.points[0][0]).toFixed(1)} ${H - P.b}Z`, fill: `url(#g-${s.key})`, class: 'en-area ' + s.cls}));
@@ -108,7 +119,7 @@
       const tx = X(hits[0][0]);
       cross.setAttribute('x1', tx); cross.setAttribute('x2', tx);
       hits.forEach((p, i) => { dots[i].setAttribute('cx', X(p[0])); dots[i].setAttribute('cy', Y(p[1])); });
-      tip.replaceChildren(el('b', null, new Date(hits[0][0]).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'})),
+      tip.replaceChildren(el('b', null, new Date(hits[0][0]).toLocaleDateString(LOC, {day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC'})),
         ...live.map((s, i) => { const row = el('span', 'en-tiprow ' + s.cls); row.append(el('i'), el('em', null, s.label), el('strong', null, num(hits[i][1], hits[i][1] < 10 ? 3 : 2))); return row; }));
       const px = tx / W * r.width;
       tip.style.left = Math.max(70, Math.min(r.width - 70, px)) + 'px';
@@ -132,8 +143,11 @@
       const a = Math.PI * (1 - v); knob.setAttribute('cx', (120 + Math.cos(a) * R).toFixed(2)); knob.setAttribute('cy', (124 - Math.sin(a) * R).toFixed(2));
     }, {omega: 4.5, from: 0});
     go(0, true); onSee(host, () => go(p));
-    const pos = p < .2 ? 'near the bottom of' : p > .8 ? 'near the top of' : p < .45 ? 'in the lower half of' : p > .55 ? 'in the upper half of' : 'in the middle of';
-    $('.en-gauge-note').textContent = `Brent is ${pos} its range for the past year, ${num((q.price - q.low) / q.low * 100, 0)}% above the low and ${num((q.high - q.price) / q.high * 100, 0)}% below the high.`;
+    const up = num((q.price - q.low) / q.low * 100, 0), dn = num((q.high - q.price) / q.high * 100, 0);
+    const pos = p < .2 ? 0 : p > .8 ? 4 : p < .45 ? 1 : p > .55 ? 3 : 2;
+    $('.en-gauge-note').textContent = isAr
+      ? `برنت ${['قرب أدنى', 'في النصف الأدنى من', 'في منتصف', 'في النصف الأعلى من', 'قرب أعلى'][pos]} نطاقه خلال العام الماضي، أعلى من القاع بنسبة ${up}% وأدنى من القمة بنسبة ${dn}%.`
+      : `Brent is ${['near the bottom of', 'in the lower half of', 'in the middle of', 'in the upper half of', 'near the top of'][pos]} its range for the past year, ${up}% above the low and ${dn}% below the high.`;
   }
   function countUp(node, to, fmt, delay = 0) {
     const go = spring(v => { node.textContent = fmt(v); }, {omega: 5, from: to * .6});
@@ -176,7 +190,7 @@
       gauge($('.en-gauge'), b);
       const yoy = (b.price - b.yearAgo) / b.yearAgo * 100;
       const yk = $('[data-kpi="yoy"]'); countUp(yk, b.yearAgo, v => '$' + num(v));
-      $('[data-kpi="yoy-note"]').textContent = `Brent is ${yoy >= 0 ? 'up' : 'down'} ${num(Math.abs(yoy), 1)}% on the year.`;
+      $('[data-kpi="yoy-note"]').textContent = T(`Brent is ${yoy >= 0 ? 'up' : 'down'} ${num(Math.abs(yoy), 1)}% on the year.`, `برنت ${yoy >= 0 ? 'مرتفع' : 'منخفض'} بنسبة ${num(Math.abs(yoy), 1)}% عن العام الماضي.`);
       countUp($('[data-kpi="aed"]'), b.price * AED, v => 'AED ' + num(v), 120);
     }
     // products and indices
@@ -209,7 +223,7 @@
   }
 
   /* ── news ───────────────────────────────────────────────── */
-  const TOPICS = [['all', 'All'], ['markets', 'Markets'], ['opec', 'OPEC+'], ['gulf', 'Gulf'], ['shipping', 'Shipping & Hormuz'], ['policy', 'Policy & sanctions']];
+  const TOPICS = [['all', 'All'], ['markets', 'Markets'], ['opec', 'OPEC+'], ['gulf', 'Gulf'], ['adnoc', 'ADNOC'], ['shipping', 'Shipping & Hormuz'], ['policy', 'Policy & sanctions']];
   const TOPIC = Object.fromEntries(TOPICS);
   let topic = 'all', shown = 13;
   function story(n, lead) {
@@ -217,7 +231,7 @@
     const meta = el('span', 'en-meta'); meta.append(el('i', 'en-tag t-' + n.topic, TOPIC[n.topic] || n.topic), el('span', null, n.source), el('time', null, ago(n.at)));
     meta.lastChild.dateTime = new Date(n.at).toISOString();
     a.append(meta, el(lead ? 'h3' : 'strong', null, n.title));
-    if (lead) a.append(el('span', 'en-read', 'Read on ' + (n.source || 'the publisher\'s site')));
+    if (lead) a.append(el('span', 'en-read', n.source ? T('Read on ', 'اقرأ على ') + n.source : T('Read on the publisher\'s site', 'اقرأ على موقع الناشر')));
     return a;
   }
   function renderNews() {
@@ -280,7 +294,7 @@
       const when = el('div', 'en-when'); when.append(el('b', null, dubai(e.at, {weekday: 'short'})), el('span', null, dubai(e.at, {day: 'numeric', month: 'short'})), el('time', null, dubai(e.at, {hour: '2-digit', minute: '2-digit'})));
       const what = el('div', 'en-what'); const title = e.link ? Object.assign(el('a', null, e.name), {href: e.link, target: '_blank', rel: 'noopener'}) : el('strong', null, e.name);
       what.append(title, el('span', null, e.who));
-      li.append(when, what, el('span', 'en-count', 'in ' + (d ? d + 'd ' : '') + (d || h ? h + 'h ' : '') + m + 'm'));
+      li.append(when, what, el('span', 'en-count', isAr ? 'بعد ' + (d ? d + ' ي ' : '') + (d || h ? h + ' س ' : '') + m + ' د' : 'in ' + (d ? d + 'd ' : '') + (d || h ? h + 'h ' : '') + m + 'm'));
       return li;
     }), (() => { const li = el('li', 'en-ev en-monthly'); li.append(el('div', 'en-when', 'Monthly'), (() => { const w = el('div', 'en-what'); w.append(el('strong', null, 'OPEC, IEA and EIA monthly oil market outlooks'), el('span', null, 'Usually published in the second week of each month')); return w; })(), el('span', 'en-count', '')); return li; })());
   }
@@ -327,8 +341,8 @@
         {name: 'CFTC positions', meta: 'Weekly · cftc.gov', url: 'https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm'}]}
     ];
     const w = innerWidth < 600 ? 280 : 300;
-    box.replaceChildren(...sets.map(s => { const cell = el('div', 'en-folder'); cell.append(GlassFolder({label: s.label, meta: s.files.length + ' sources', seed: s.seed, width: w,
-      files: s.files.map(f => ({name: f.name, meta: f.meta, onSelect: open(f.url)})), menu: s.files.map(f => ({label: 'Open ' + f.name, onSelect: open(f.url)}))})); return cell; }));
+    box.replaceChildren(...sets.map(s => { const cell = el('div', 'en-folder'); cell.append(GlassFolder({label: s.label, meta: T(s.files.length + ' sources', s.files.length + ' مصادر'), seed: s.seed, width: w,
+      files: s.files.map(f => ({name: f.name, meta: f.meta, onSelect: open(f.url)})), menu: s.files.map(f => ({label: T('Open ', 'افتح ') + f.name, onSelect: open(f.url)}))})); return cell; }));
   }
 
   /* ── dock (enquiry desk magnifier) ──────────────────────── */
@@ -356,24 +370,33 @@
   }
 
   /* ── load ───────────────────────────────────────────────── */
+  let lastMarkets = 0, lastNews = 0;
   async function loadMarkets() {
     try {
-      const r = await fetch('/api/markets'); const j = await r.json();
+      const r = await fetch('/api/markets'); if (!r.ok) throw new Error(r.status); const j = await r.json();
       Q = Object.fromEntries((j.quotes || []).map(q => [q.k, q]));
       renderMarkets(); tools.calc && tools.calc();
-      $('.en-updated').textContent = 'Prices checked ' + dubai(j.updated, {hour: '2-digit', minute: '2-digit'}) + ' Dubai time.';
+      lastMarkets = Date.now();
+      $('.en-updated').textContent = T('Prices checked ', 'آخر تحديث للأسعار ') + dubai(j.updated, {hour: '2-digit', minute: '2-digit'}) + T(' Dubai time.', ' بتوقيت دبي.');
     } catch {
-      $$('.en-chart').forEach(c => c.replaceChildren(el('p', 'en-wait', 'Prices are unavailable right now. Try again in a few minutes.')));
+      if (!Object.keys(Q).length) $$('.en-chart').forEach(c => c.replaceChildren(el('p', 'en-wait', 'Prices are unavailable right now. Try again in a few minutes.')));
     }
   }
   async function loadNews() {
-    try { const r = await fetch('/api/news'); const j = await r.json(); NEWS = j.items || []; }
-    catch { NEWS = []; }
+    try { const r = await fetch('/api/news' + (isAr ? '?lang=ar' : '')); const j = await r.json(); if (j.items && j.items.length) NEWS = j.items; lastNews = Date.now(); }
+    catch { /* keep the headlines already on screen */ }
     buildChips(); renderNews(); renderMini();
   }
   bindChartControls(); tools(); renderCal(); folders(); dock();
   loadMarkets(); loadNews();
   setInterval(renderCal, 60000);
-  setInterval(() => { if (!document.hidden) loadMarkets(); }, 5 * 60000);
-  setInterval(() => { if (!document.hidden) loadNews(); }, 10 * 60000);
+  // Prices every two minutes and headlines every five while the page is open, and straight away
+  // when someone comes back to a tab that has gone stale. The server caches for the same spans.
+  setInterval(() => { if (!document.hidden) loadMarkets(); }, 2 * 60000);
+  setInterval(() => { if (!document.hidden) loadNews(); }, 5 * 60000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    if (Date.now() - lastMarkets > 2 * 60000) loadMarkets();
+    if (Date.now() - lastNews > 5 * 60000) loadNews();
+  });
 })();

@@ -63,6 +63,6 @@ module.exports = async function markets(req, res) {
   const out = await Promise.allSettled(SYMBOLS.map(one));
   const quotes = out.map((o, i) => o.status === 'fulfilled' ? o.value : {k: SYMBOLS[i].k, name: SYMBOLS[i].name, unit: SYMBOLS[i].unit, group: SYMBOLS[i].group, ex: SYMBOLS[i].ex || '', error: true});
   const ok = quotes.some(q => !q.error);
-  res.setHeader('Cache-Control', ok ? 'public, s-maxage=300, stale-while-revalidate=1800' : 'no-store');
+  res.setHeader('Cache-Control', ok ? 'public, s-maxage=120, stale-while-revalidate=900' : 'no-store');
   res.status(ok ? 200 : 502).json({updated: Date.now(), source: 'Yahoo Finance (delayed)', quotes});
 };
