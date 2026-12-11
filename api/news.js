@@ -11,7 +11,7 @@ const FEEDS = {
     {topic: 'opec', url: gn('OPEC+ oil output')},
     {topic: 'gulf', url: gn('Saudi Aramco')},
     {topic: 'gulf', url: gn('UAE oil gas energy')},
-    {topic: 'adnoc', url: gn('ADNOC')},
+    {topic: 'adnoc', url: gn('ADNOC -league -marathon')},
     {topic: 'policy', url: gn('oil sanctions OR "price cap" OR "energy policy" OR "oil tariffs"')},
     {topic: 'shipping', url: gn('Strait of Hormuz tanker oil shipping')}
   ],
@@ -22,13 +22,13 @@ const FEEDS = {
     {topic: 'opec', url: gn('أوبك+ إنتاج النفط', 1)},
     {topic: 'gulf', url: gn('أرامكو السعودية', 1)},
     {topic: 'gulf', url: gn('الإمارات النفط والغاز', 1)},
-    {topic: 'adnoc', url: gn('أدنوك', 1)},
+    {topic: 'adnoc', url: gn('أدنوك -دوري -ماراثون -أبطال', 1)},
     {topic: 'policy', url: gn('عقوبات النفط', 1)},
     {topic: 'shipping', url: gn('مضيق هرمز ناقلات النفط', 1)}
   ]
 };
 // Stories that match the search words but are not about energy (sponsorships, sport, fact checks).
-const OFF = /\b(stadium|football|soccer|asian cup|world cup|league|fact.?check|partly false|britannica|quiz)\b|ملعب|كرة القدم|الدوري|كأس العالم/i;
+const OFF = /\b(stadium|football|soccer|asian cup|world cup|league|fact.?check|partly false|britannica|quiz|marathon|pro league)\b|ملعب|كرة القدم|دوري|كأس العالم|ماراثون|أبطال آسيا|الجولة|حركة السعر|التحليل الأساسي/i;
 const cleanSource = s => s.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '').replace(/^.*\|\s*/, '').trim();
 const ENT = {amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' '};
 const decode = s => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
