@@ -27,14 +27,35 @@
   const passport = g => [['UNS', g.uns], ['EN', g.en], ['DIN', g.din], ['ASTM', g.astm]].filter(([, v]) => v);
 
   /* Put a line into the enquiry form and take the reader there. */
-  const toEnquiry = text => {
+  const toEnquiry = (text, family) => {
     if (!config) return;
+    const type = config.querySelector('#type');
+    if (type && family && Array.from(type.options).some(o => o.value === family)) {
+      type.value = family;
+      config.dataset.fromFinder = family; config.elements.note.dataset.lastType=family;
+    }
     config.elements.note.value = text;
     syncReq();
     config.scrollIntoView({block: 'center', behavior: reduced ? 'auto' : 'smooth'});
     config.elements.quantity.focus({preventScroll: true});
     config.classList.remove('cx-flash'); void config.offsetWidth; config.classList.add('cx-flash');
   };
+  config?.querySelector('#type')?.addEventListener('change', e => {
+    if (!config.dataset.fromFinder || config.dataset.fromFinder === e.target.value) return;
+    delete config.dataset.fromFinder;
+    const field=config.elements.note;
+    const previous=field.value;
+    field.value=''; syncReq();
+    const message=config.querySelector('.added-message');
+    if (message) {
+      message.replaceChildren(document.createTextNode(T('Type changed. Please check the specification.')+' '));
+      const undo=el('button','textlink',T('Restore selection'));
+      undo.type='button';
+      const prior=field.dataset.lastType;
+      undo.onclick=()=>{e.target.value=prior;config.dataset.fromFinder=prior;field.value=previous;syncReq();message.replaceChildren();};
+      message.append(undo);
+    }
+  });
   window.cxToEnquiry = toEnquiry;
 
   /* ---------- Size gauge ---------- */
@@ -276,7 +297,7 @@
     C.flangeTypes.forEach(([name, std], i) => {
       const b = el('button', 'cx-t'); b.type = 'button';
       b.append(el('span', 'cx-t-n', String(i + 1).padStart(2, '0')), el('b', null, T(name)), el('small', null, iso(std.split(' · ').map(T).join(' · '))));
-      b.onclick = () => toEnquiry(name + ' flange · ' + std.split(' · ')[0] + ' · ' + T('size, class and grade to confirm'));
+      b.onclick = () => toEnquiry(name + ' flange · ' + std.split(' · ')[0] + ' · ' + T('size, class and grade to confirm'), Array.from(config.querySelector('#type').options).find(o=>o.value.toLowerCase()===name.toLowerCase())?.value || 'Special');
       grid.append(b);
     });
     const std = el('p', 'cx-stds');

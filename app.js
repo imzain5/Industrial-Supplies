@@ -72,6 +72,14 @@ function normalizeQuery(value) {
     .replace(/\b([abfpst])\s+(?=\d)/g,'$1').replace(/\bgrade\b/g,'gr')
     .replace(/\b(asm[e]|astm|api)(?=[a-z0-9])/g,'$1 ').replace(/\s+/g,' ').trim();
 }
+// Match the family first. A size or schedule is an enquiry detail, never proof of stock.
+function materialQuery(raw) {
+  const normalized=normalizeQuery(raw).replace(/([٠-٩])/g,c=>String(c.charCodeAt(0)-1632));
+  const base=normalized.replace(/\b(?:sch(?:edule)?\.?|dn|nps)\s*\d+(?:[./]\d+)?s?\b/g,' ')
+    .replace(/\d+(?:[./]\d+)?\s*(?:inches\b|inch\b|in\b|["″]|بوصة|بوصات)/g,' ')
+    .replace(/\bgr\.\s*/g,'gr ').replace(/\s+/g,' ').trim();
+  return base && /[a-zء-ي]/i.test(base)?base:normalized;
+}
 function productIndexForCard(card) {
   return card.dataset.search.split(/\. /).map(tr).join(' ');
 }
@@ -80,7 +88,7 @@ if (catalogSearch) {
   const indexed = cards.map(card => normalizeQuery(card.textContent + ' ' + card.dataset.search + ' ' + (isArabic ? productIndexForCard(card) : '')));
   let category = 'all';
   function refresh() {
-    const terms = normalizeQuery(catalogSearch.value).split(' ').filter(Boolean);
+    const terms = materialQuery(catalogSearch.value).split(' ').filter(Boolean);
     let count = 0;
     cards.forEach((card, index) => {
       const matches = (category === 'all' || card.dataset.group === category) && terms.every(term => indexed[index].includes(term));

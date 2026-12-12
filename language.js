@@ -4,6 +4,8 @@ window.isArabic = document.documentElement.lang==='ar';
 window.tr = function tr(value){
   if(!isArabic||typeof value!=='string')return value;
   const k=value.trim().replace(/\s+/g,' ');
+  const count=k.match(/^(\d+) projects?$/);
+  if(count){const n=Number(count[1]);return n===1?'مشروع واحد':n===2?'مشروعان':n+(n>=3&&n<=10?' مشاريع':' مشروعًا');}
   if(Object.hasOwn(AR,k))return AR[k];
   if(k.includes(' · ') && !k.startsWith('Pipe · ') && !k.startsWith('Tube · '))return k.split(' · ').map(tr).join(' · ');
   return k.replace(/^Message too long for an email link. Copy your message to /,'الرسالة طويلة. انسخها إلى بريد إلكتروني وأرسلها إلى ').replace(/^(\d+) of (\d+) projects$/,'$1 من $2 مشروعاً')
@@ -52,7 +54,7 @@ window.localize = function localize(root){
   document.querySelectorAll('.specs td:first-child').forEach(n=>n.dataset.family=n.textContent.split(' · ')[0]);
   localize(document.documentElement);
   document.documentElement.classList.remove('translating');
-  const map=document.querySelector('.sharjah img');if(map)map.src='uae-ar.svg';
+  const map=document.querySelector('.sharjah img[src="uae.svg"]');if(map)map.src='uae-ar.svg';
   document.querySelectorAll('meta[name=description],meta[property="og:description"]').forEach(n=>n.content=document.querySelector('main h1')?.textContent+' — '+(document.querySelector('.productcopy h1+p,.lead,.lede')?.textContent||'توريد المواد الصناعية من الشارقة منذ عام 1993.'));
   document.querySelectorAll('meta[property="og:title"]').forEach(n=>n.content=document.title);
   new MutationObserver(records=>{

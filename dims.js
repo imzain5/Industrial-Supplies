@@ -15,7 +15,7 @@
   const nps = s => s.replace(/(\d+) (\d\/\d)/, (_, a, b) => a + (FR[b] || ' ' + b)).replace(/^(\d\/\d)$/, m => FR[m] || m) + '″';
   const f1 = n => n == null ? '–' : (Math.round(n * 10) / 10).toLocaleString('en-US', {maximumFractionDigits: 1});
   const f2 = n => n == null ? '–' : n.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-  const send = text => window.cxToEnquiry ? window.cxToEnquiry(text) : null;
+  const send = (text, family) => window.cxToEnquiry ? window.cxToEnquiry(text, family) : null;
   const NS = 'http://www.w3.org/2000/svg';
   const svgEl = (vb, cls) => { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', vb); s.setAttribute('aria-hidden', 'true'); if (cls) s.setAttribute('class', cls); return s; };
   const chipRow = (label, items, cur, pick, dis = () => false) => {
@@ -50,6 +50,7 @@
     const ctrl = el('div', 'dx-ctrl'), body = el('div', 'dx-body');
     const stage = el('div', 'dx-stage'), info = el('div', 'dx-info');
     body.append(stage, info);
+    const studio=window.flangeStudio?.(stage);
     const ptBox = el('div', 'dx-pt');
     box.append(ctrl, body);
     host.append(box, ptBox);
@@ -70,20 +71,22 @@
       const r = row();
       // Face view, to scale inside the frame (frame = this flange's OD).
       const R = r.od / 2, s = svgEl(`${-R * 1.12} ${-R * 1.12} ${R * 2.24} ${R * 2.24}`, 'dx-face');
-      const pipeOd = r.f.find(f => D.labels[f[0]] === 'Pipe OD');
+      const reference = Object.values(D.flanges['weld-neck']).flat().find(v => v.s === r.s);
+      const pipeOd = r.f.find(f => D.labels[f[0]] === 'STD bore') || reference?.f.find(f => D.labels[f[0]] === 'Pipe OD');
       const bore = S.type === 'blind' ? 0 : (pipeOd ? parseFloat(pipeOd[1]) / 2 : 0);
       let h = `<defs><radialGradient id="dxm" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#eef1f6"/><stop offset=".55" stop-color="#b9c2cf"/><stop offset="1" stop-color="#6b778a"/></radialGradient></defs>`;
       h += `<circle r="${R}" class="dx-body-c"/>`;
       if (r.rf) h += `<circle r="${r.rf / 2}" class="dx-rf"/>`;
       if (r.bc) h += `<circle r="${r.bc / 2}" class="dx-bc"/>`;
-      const holeR = (r.hole || (r.n ? r.od * .03 : 0)) / 2;
-      for (let i = 0; i < (r.n || 0); i++) { const a = Math.PI * 2 * i / r.n - Math.PI / 2 + Math.PI / r.n; h += `<circle cx="${Math.cos(a) * r.bc / 2}" cy="${Math.sin(a) * r.bc / 2}" r="${holeR}" class="dx-hole"/>`; }
+      const holeR = (r.hole || 0) / 2;
+      for (let i = 0; i < (r.n || 0); i++) { const a = Math.PI * 2 * i / r.n - Math.PI / 2 + Math.PI / r.n; h += `<circle cx="${Math.cos(a) * r.bc / 2}" cy="${Math.sin(a) * r.bc / 2}" r="${holeR || R*.008}" class="dx-hole"/>`; }
       if (bore) h += `<circle r="${bore}" class="dx-bore"/>`;
       h += `<line x1="${-R}" y1="${R * 1.07}" x2="${R}" y2="${R * 1.07}" class="dx-dim"/><line x1="${-R}" y1="${R * 1.03}" x2="${-R}" y2="${R * 1.11}" class="dx-dim"/><line x1="${R}" y1="${R * 1.03}" x2="${R}" y2="${R * 1.11}" class="dx-dim"/>`;
       s.innerHTML = h;
       const read = el('div', 'dx-read'); read.append(el('b', null, iso('NPS ' + nps(r.s))), el('small', null, T(FT.find(t => t[0] === S.type)[1]) + ' · ' + T('Class') + ' ' + S.cls));
       const od = el('span', 'dx-od', iso('OD ' + (S.unit === 'mm' ? f1(r.od) + ' mm' : (r.f.find(f => D.labels[f[0]] === 'Flange OD')?.[2] || f1(r.od / 25.4)) + ' in')));
       stage.replaceChildren(s, read, od);
+      studio?.update(r,S);
 
       // Values
       const units = el('div', 'dx-units');
@@ -97,9 +100,12 @@
       });
       const add = el('button', 'button dx-add'); add.type = 'button';
       add.textContent = T('Add this flange to my enquiry');
-      add.onclick = () => send(T(FT.find(t => t[0] === S.type)[1]) + ' flange · NPS ' + r.s + ' · Class ' + S.cls + ' · ' + (S.type === 'large-a' ? 'ASME B16.47 Series A' : 'ASME B16.5') + ' · ' + T('grade and facing to confirm'));
+      add.onclick = () => {
+        const family=FT.find(t=>t[0]===S.type)[1];
+        send([family+' flange','NPS '+r.s,'Class '+S.cls,S.type==='large-a'?'ASME B16.47 Series A':'ASME B16.5',studio?.spec() || T('grade and facing to confirm')].join(' · '), ['large-a','lap-joint'].includes(S.type)?'Special':family);
+      };
       const head = el('div', 'dx-info-h'); head.append(el('h3', null, T('Dimensions')), units);
-      info.replaceChildren(head, dl, add, el('p', 'dx-note', T('Nominal values to ASME B16.5 and B16.47. Final dimensions follow the approved drawing on your order.')));
+      info.replaceChildren(head, dl, ...(studio?[studio.fields]:[]), add, el('p', 'dx-note', T('Nominal values to ASME B16.5 and B16.47. Final dimensions follow the approved drawing on your order.')));
       renderPT();
     };
 
@@ -258,7 +264,7 @@
     body.append(stage, info); box.append(ctrl, body); host.append(box);
     return {box, ctrl, stage, info};
   };
-  const addBtn = (label, text) => { const b = el('button', 'button dx-add', T(label)); b.type = 'button'; b.onclick = () => send(text); return b; };
+  const addBtn = (label, text, family) => { const b = el('button', 'button dx-add', T(label)); b.type = 'button'; b.onclick = () => send(text, family); return b; };
   const head = (title, S, render) => { const h = el('div', 'dx-info-h'); h.append(el('h3', null, T(title))); if (S) h.append(units(S, render)); return h; };
   const npsNum = t => t.split(' ').reduce((a, p) => a + (p.includes('/') ? p.split('/')[0] / p.split('/')[1] : +p), 0);
   const pickSize = (rows, want) => (rows.find(r => r[0] === want) || rows.find(r => npsNum(r[0]) >= npsNum(want)) || rows[rows.length - 1])[0];
@@ -287,7 +293,8 @@
   const BF = [['A', 'Category A'], ['B150', 'Category B · 150'], ['B300', 'Category B · 300']];
   $$('.dx-valve').forEach(host => {
     const V = D.valves, B = D.butterfly; if (!V) return;
-    const S = {type: 'Gate', cls: '150', size: '4', unit: 'mm'};
+    const initial=$('#type')?.value;
+    const S = {type: VT.find(([key,label])=>label.startsWith(initial==='Check'?'Swing':initial))?.[0] || 'Gate', cls: '150', size: '4', unit: 'mm'};
     const {box, ctrl, stage, info} = shell(host);
     const isBf = () => S.type === 'butterfly';
     const rowsOf = (t, c) => t === 'butterfly' ? (B[c] || []).map(r => [r[0], r[1], r[2] * 25.4, r[2]]) : (V[t] && V[t][c]) || [];
@@ -347,7 +354,7 @@
       });
       const big = el('div', 'dx-big'); big.append(el('b', null, iso(len(S, r[2], r[3]))), el('span', null, T(isBf() ? 'Face-to-face, API 609' : 'Face-to-face, raised face, ASME B16.10')));
       info.replaceChildren(head('Face-to-face', S, render), big, cmp,
-        addBtn('Add this valve to my enquiry', (isBf() ? 'Butterfly valve · ' + BF.find(b => b[0] === S.cls)[1] + ' · API 609' : name + ' valve · Class ' + S.cls + ' · RF flanged') + ' · NPS ' + r[0] + ' · face-to-face ' + f1(r[2]) + ' mm · ' + T('material and trim to confirm')),
+        addBtn('Add this valve to my enquiry', (isBf() ? 'Butterfly valve · ' + BF.find(b => b[0] === S.cls)[1] + ' · API 609' : name + ' valve · Class ' + S.cls + ' · RF flanged') + ' · NPS ' + r[0] + ' · face-to-face ' + f1(r[2]) + ' mm · ' + T('material and trim to confirm'), isBf()?'Butterfly':name.startsWith('Swing')?'Check':name.split(/[ ,]/)[0]),
         el('p', 'dx-note', T(isBf() ? 'Reference widths to API 609 for lug and wafer valves. Confirmed against the valve drawing on your quotation.' : 'Reference lengths to ASME B16.10 for raised-face flanged ends. Confirmed against the valve drawing on your quotation.')));
     };
     render();

@@ -132,7 +132,7 @@
     const status=el('p','ex-note');status.setAttribute('role','status');
     function match(){
       results.replaceChildren();const keys=options[+select.value][1]?.split(' ');
-      const terms=normalizeQuery(input.value).split(' ');
+      const terms=materialQuery(input.value).split(' ');
       productIndex.filter(p=>(!keys||keys.includes(p.key))&&terms.every(t=>normalizeQuery([p.name,p.sub,...p.rows,...p.types,p.intro].flatMap(v=>[v,tr(v)]).join(' ')).includes(t))).forEach(p=>{
         const b=btn(p.name,()=>quick(p),'found-item');b.prepend(photo(p));results.append(b);
       });

@@ -295,7 +295,7 @@
       cancelAnimationFrame(anim);
       const from = {...shown}, t0 = performance.now(), dur = reduced ? 0 : 750;
       const tick = now => {
-        const t = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - Math.pow(1 - t, 4);
+        const t = dur ? Math.min(1, Math.max(0, now - t0) / dur) : 1, e = 1 - Math.pow(1 - t, 4);
         for (const k in target) shown[k] = from[k] + (target[k] - from[k]) * e;
         geom(shown.R, shown.r);
         readout.od.firstChild.nodeValue = fmt(shown.od, 1);

@@ -29,3 +29,7 @@ Illustrative industry photography from [Unsplash](https://unsplash.com/license).
 | dunes.webp | https://unsplash.com/photos/golden-sand-dunes-illuminated-by-the-setting-sun-XEDCS6v1hqc |
 | arches.webp | https://unsplash.com/photos/a-large-building-with-arches-and-columns-with-sheikh-zayed-mosque-in-the-background-CvLOSqHJdO8 |
 | skyline.webp | https://unsplash.com/photos/dubai-skyline-at-low-sun-6oUsyeYXgTg |
+
+## Dubai at dawn
+
+`media/dubai-dawn.webp` — Dubai skyline, [Unsplash image source](https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=2400&q=88). Used for the UAE panorama on Home and About. The office is in Sharjah.
