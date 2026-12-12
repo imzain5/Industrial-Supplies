@@ -119,18 +119,18 @@
 }
 
 /* Keep the full wheel and flange visible above the controls. */
-.studio.multi:is([data-key="valves"],[data-key="pipes"],[data-key="flanges"],[data-key="butt-weld"],[data-key="blinds"],[data-key="strainers"],[data-key="gaskets"]){aspect-ratio:auto;width:100%;background:transparent;overflow:visible;box-shadow:none;min-width:0}
-.multi:is([data-key="valves"],[data-key="pipes"],[data-key="flanges"],[data-key="butt-weld"],[data-key="blinds"],[data-key="strainers"],[data-key="gaskets"]) .photo{height:auto;aspect-ratio:1;border-radius:var(--r-md);background:#dedddb}
-.multi:is([data-key="valves"],[data-key="pipes"],[data-key="flanges"],[data-key="butt-weld"],[data-key="blinds"],[data-key="strainers"],[data-key="gaskets"]) .views{position:static;transform:none;width:fit-content;margin:10px auto 0;background:#fff}
-.multi:is([data-key="valves"],[data-key="pipes"],[data-key="flanges"],[data-key="butt-weld"],[data-key="blinds"],[data-key="strainers"],[data-key="gaskets"]) figcaption{top:10px;left:10px;font-size:10px}
-.multi:is([data-key="valves"],[data-key="pipes"],[data-key="flanges"],[data-key="butt-weld"],[data-key="blinds"],[data-key="strainers"],[data-key="gaskets"]) .gallery-counter{top:10px;right:10px}
+.studio.multi:is([data-key="valves"],[data-key="pipes"],[data-key="flanges"],[data-key="butt-weld"],[data-key="blinds"],[data-key="strainers"],[data-key="gaskets"],[data-key="fasteners"],[data-key="compression"],[data-key="steel"]){aspect-ratio:auto;width:100%;background:transparent;overflow:visible;box-shadow:none;min-width:0}
+.multi:is([data-key="valves"],[data-key="pipes"],[data-key="flanges"],[data-key="butt-weld"],[data-key="blinds"],[data-key="strainers"],[data-key="gaskets"],[data-key="fasteners"],[data-key="compression"],[data-key="steel"]) .photo{height:auto;aspect-ratio:1;border-radius:var(--r-md);background:#dedddb}
+.multi:is([data-key="valves"],[data-key="pipes"],[data-key="flanges"],[data-key="butt-weld"],[data-key="blinds"],[data-key="strainers"],[data-key="gaskets"],[data-key="fasteners"],[data-key="compression"],[data-key="steel"]) .views{position:static;transform:none;width:fit-content;margin:10px auto 0;background:#fff}
+.multi:is([data-key="valves"],[data-key="pipes"],[data-key="flanges"],[data-key="butt-weld"],[data-key="blinds"],[data-key="strainers"],[data-key="gaskets"],[data-key="fasteners"],[data-key="compression"],[data-key="steel"]) figcaption{top:10px;left:10px;font-size:10px}
+.multi:is([data-key="valves"],[data-key="pipes"],[data-key="flanges"],[data-key="butt-weld"],[data-key="blinds"],[data-key="strainers"],[data-key="gaskets"],[data-key="fasteners"],[data-key="compression"],[data-key="steel"]) .gallery-counter{top:10px;right:10px}
 .q-stage.extended-views .q-views{position:static;margin-top:12px;direction:ltr}
 .q-stage.extended-views .tool{padding-inline:10px}
 @media(max-width:600px){
-  .multi:is([data-key="valves"],[data-key="pipes"],[data-key="flanges"],[data-key="butt-weld"],[data-key="blinds"],[data-key="strainers"],[data-key="gaskets"]) figcaption{position:static;background:none;display:block;padding:6px 0 0;text-align:center}
-  .multi:is([data-key="valves"],[data-key="pipes"],[data-key="flanges"],[data-key="butt-weld"],[data-key="blinds"],[data-key="strainers"],[data-key="gaskets"]) .views{margin-top:4px}
+  .multi:is([data-key="valves"],[data-key="pipes"],[data-key="flanges"],[data-key="butt-weld"],[data-key="blinds"],[data-key="strainers"],[data-key="gaskets"],[data-key="fasteners"],[data-key="compression"],[data-key="steel"]) figcaption{position:static;background:none;display:block;padding:6px 0 0;text-align:center}
+  .multi:is([data-key="valves"],[data-key="pipes"],[data-key="flanges"],[data-key="butt-weld"],[data-key="blinds"],[data-key="strainers"],[data-key="gaskets"],[data-key="fasteners"],[data-key="compression"],[data-key="steel"]) .views{margin-top:4px}
 }
-@media(max-width:400px){.multi:is([data-key="valves"],[data-key="pipes"],[data-key="flanges"],[data-key="butt-weld"],[data-key="blinds"],[data-key="strainers"],[data-key="gaskets"]) .gallery-counter{right:5px;padding:5px;font-size:10px}}
+@media(max-width:400px){.multi:is([data-key="valves"],[data-key="pipes"],[data-key="flanges"],[data-key="butt-weld"],[data-key="blinds"],[data-key="strainers"],[data-key="gaskets"],[data-key="fasteners"],[data-key="compression"],[data-key="steel"]) .gallery-counter{right:5px;padding:5px;font-size:10px}}
 
 .multi[data-key="pipes"] .photo,.q-stage.extended-views img{background:#fafafa}
 .multi[data-key="pipes"] #portrait,.q-stage.extended-views img{object-fit:contain;aspect-ratio:1}
@@ -138,6 +138,6 @@
 .q-stage.extended-views .q-views{gap:4px}
 .q-stage.extended-views .tool{padding-inline:0;width:calc((100% - 16px)/5);max-width:44px;min-width:0;justify-content:center}
 @media(max-width:360px){.multi[data-key="pipes"] .views{gap:3px;padding:4px}}
-.multi:is([data-key="pipes"],[data-key="flanges"],[data-key="butt-weld"],[data-key="blinds"],[data-key="strainers"],[data-key="gaskets"]) .gallery-step{top:auto;bottom:12px;left:12px;right:auto;gap:5px;transform:none}
+.multi:is([data-key="pipes"],[data-key="flanges"],[data-key="butt-weld"],[data-key="blinds"],[data-key="strainers"],[data-key="gaskets"],[data-key="fasteners"],[data-key="compression"],[data-key="steel"]) .gallery-step{top:auto;bottom:12px;left:12px;right:auto;gap:5px;transform:none}
 .multi[data-key="pipes"] .zoom{bottom:10px;right:8px}
 .multi[data-key="pipes"] img[src$="pipes-4.webp"],.q-stage img[src$="pipes-4.webp"]{clip-path:inset(0 0 0 .45%)}

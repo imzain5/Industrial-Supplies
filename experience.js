@@ -110,7 +110,7 @@
     panel(p.name);
     const layout=el('div','quick-layout'),left=el('div','q-stage'),right=el('div','q-info'),img=photo(p);
     const controls=el('div','q-views');
-    const viewCount=({pipes:5,valves:4,flanges:4,'butt-weld':4,bars:4,forged:5,blinds:4,strainers:4,gaskets:4})[p.key]||3;
+    const viewCount=({pipes:5,valves:4,flanges:4,'butt-weld':4,bars:4,forged:5,blinds:4,strainers:4,gaskets:4,fasteners:4,compression:4,steel:4})[p.key]||3;
     if(viewCount>3)left.classList.add('extended-views');
     for(let i=1;i<=viewCount;i++){
       const v=btn('0'+i,()=>{img.src=photo(p,i).src;all('button',controls).forEach(b=>b.setAttribute('aria-pressed',String(b===v)));});
