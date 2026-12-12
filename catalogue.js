@@ -27,14 +27,35 @@
   const passport = g => [['UNS', g.uns], ['EN', g.en], ['DIN', g.din], ['ASTM', g.astm]].filter(([, v]) => v);
 
   /* Put a line into the enquiry form and take the reader there. */
-  const toEnquiry = text => {
+  const toEnquiry = (text, family) => {
     if (!config) return;
+    const type = config.querySelector('#type');
+    if (type && family && Array.from(type.options).some(o => o.value === family)) {
+      type.value = family;
+      config.dataset.fromFinder = family; config.elements.note.dataset.lastType=family;
+    }
     config.elements.note.value = text;
     syncReq();
     config.scrollIntoView({block: 'center', behavior: reduced ? 'auto' : 'smooth'});
     config.elements.quantity.focus({preventScroll: true});
     config.classList.remove('cx-flash'); void config.offsetWidth; config.classList.add('cx-flash');
   };
+  config?.querySelector('#type')?.addEventListener('change', e => {
+    if (!config.dataset.fromFinder || config.dataset.fromFinder === e.target.value) return;
+    delete config.dataset.fromFinder;
+    const field=config.elements.note;
+    const previous=field.value;
+    field.value=''; syncReq();
+    const message=config.querySelector('.added-message');
+    if (message) {
+      message.replaceChildren(document.createTextNode(T('Type changed. Please check the specification.')+' '));
+      const undo=el('button','textlink',T('Restore selection'));
+      undo.type='button';
+      const prior=field.dataset.lastType;
+      undo.onclick=()=>{e.target.value=prior;config.dataset.fromFinder=prior;field.value=previous;syncReq();message.replaceChildren();};
+      message.append(undo);
+    }
+  });
   window.cxToEnquiry = toEnquiry;
 
   /* ---------- Size gauge ---------- */
@@ -94,6 +115,12 @@
     readout.append(big, sub);
     const scale = el('span', 'cx-scale', bars ? T('Drawn to scale · frame 600 mm') : T('Drawn to scale · frame 100 mm'));
     stage.append(svg, readout, scale);
+    const model=bars&&window.engineeringViewer?engineeringViewer(stage,'bar'):null;
+    const length=el('input');
+    length.type='number';length.min='1';length.step='1';length.placeholder='mm';
+    const cut=el('label','eng-cut',T('Cut length (mm)'));
+    const volume=el('small');
+    cut.append(length,volume);
 
     // Card + chips
     const side = el('div', 'cx-side');
@@ -102,6 +129,8 @@
     const use = el('button', 'button cx-use'); use.type = 'button';
     const note = el('p', 'cx-note');
     side.append(card, chips, use, note);
+    if(model)side.insertBefore(cut,use);
+    length.oninput=()=>draw();
 
     const body = el('div', 'cx-body'); body.append(stage, side);
     shell.append(top, body);
@@ -130,6 +159,13 @@
         pick.innerHTML = size != null ? (() => { const i = s.indexOf(size); return `<line x1="0" y1="${100 - size}" x2="100" y2="${100 - size}" class="cx-dim"/><rect x="${i * w + w * .08}" y="${100 - size}" width="${w * .84}" height="${size}" class="cx-face"/>`; })() : '';
       }
       const show = hover ?? size;
+      if(model){
+        const mm=length.valueAsNumber,valid=length.value&&length.validity.valid;
+        const ratio=valid&&show?Math.min(6,mm/show):3;
+        const radius=.98/Math.sqrt(1+ratio*ratio);
+        model.update({od:show,inner:0,radius,half:radius*ratio,measure:show?'Ø '+show+' mm':''},{type:'bar'});
+        volume.textContent=valid&&show?T('Volume')+' · '+(Math.PI*show*show*mm/4000).toLocaleString('en-US',{maximumFractionDigits:1})+' cm³':'';
+      }
       big.textContent = show != null ? iso(label(show)) : (s.length ? iso((bars ? 'Ø ' : '') + num(s[0]) + '–' + num(s[s.length - 1]) + ' mm') : T('On enquiry'));
       sub.textContent = show != null ? T(grade.name) : (s.length ? s.length + ' ' + T(bars ? 'diameters' : 'thicknesses') : T(bars ? 'Diameters on enquiry' : 'Thicknesses on enquiry'));
     };
@@ -183,6 +219,7 @@
     };
     const setGrade = (g, user) => {
       if (grade !== g) size = null;
+      if(model&&size==null&&g.bars.length)size=g.bars[Math.floor(g.bars.length/2)];
       grade = g;
       $$('.cx-g', rail).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === g.id)));
       if (user) $(`.cx-g[data-id="${g.id}"]`, rail)?.scrollIntoView({block: 'nearest', inline: 'nearest', behavior: reduced ? 'auto' : 'smooth'});
@@ -195,7 +232,10 @@
       history.replaceState(null, '', u);
     };
 
-    use.onclick = () => toEnquiry(line());
+    use.onclick = () => {
+      if(model&&!length.reportValidity())return;
+      toEnquiry(line()+(model&&length.value?' · L '+length.value+' mm':''));
+    };
     input.addEventListener('input', () => {
       const v = input.value.trim(); if (!v) { said.textContent = ''; return; }
       const g = resolve(v);
@@ -276,7 +316,7 @@
     C.flangeTypes.forEach(([name, std], i) => {
       const b = el('button', 'cx-t'); b.type = 'button';
       b.append(el('span', 'cx-t-n', String(i + 1).padStart(2, '0')), el('b', null, T(name)), el('small', null, iso(std.split(' · ').map(T).join(' · '))));
-      b.onclick = () => toEnquiry(name + ' flange · ' + std.split(' · ')[0] + ' · ' + T('size, class and grade to confirm'));
+      b.onclick = () => toEnquiry(name + ' flange · ' + std.split(' · ')[0] + ' · ' + T('size, class and grade to confirm'), Array.from(config.querySelector('#type').options).find(o=>o.value.toLowerCase()===name.toLowerCase())?.value || 'Special');
       grid.append(b);
     });
     const std = el('p', 'cx-stds');

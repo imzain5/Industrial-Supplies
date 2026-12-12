@@ -110,7 +110,7 @@
     panel(p.name);
     const layout=el('div','quick-layout'),left=el('div','q-stage'),right=el('div','q-info'),img=photo(p);
     const controls=el('div','q-views');
-    const viewCount=({pipes:5,valves:4,flanges:4,'butt-weld':4,bars:4,forged:5})[p.key]||3;
+    const viewCount=({pipes:5,valves:4,flanges:4,'butt-weld':4,bars:4,forged:5,blinds:4,strainers:4,gaskets:4,fasteners:4,compression:4,steel:4})[p.key]||3;
     if(viewCount>3)left.classList.add('extended-views');
     for(let i=1;i<=viewCount;i++){
       const v=btn('0'+i,()=>{img.src=photo(p,i).src;all('button',controls).forEach(b=>b.setAttribute('aria-pressed',String(b===v)));});
@@ -132,7 +132,7 @@
     const status=el('p','ex-note');status.setAttribute('role','status');
     function match(){
       results.replaceChildren();const keys=options[+select.value][1]?.split(' ');
-      const terms=normalizeQuery(input.value).split(' ');
+      const terms=materialQuery(input.value).split(' ');
       productIndex.filter(p=>(!keys||keys.includes(p.key))&&terms.every(t=>normalizeQuery([p.name,p.sub,...p.rows,...p.types,p.intro].flatMap(v=>[v,tr(v)]).join(' ')).includes(t))).forEach(p=>{
         const b=btn(p.name,()=>quick(p),'found-item');b.prepend(photo(p));results.append(b);
       });

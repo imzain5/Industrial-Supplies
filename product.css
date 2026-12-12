@@ -307,3 +307,9 @@ html[dir=rtl] .pd-flow:after{transform-origin:100% 50%}
 @media (hover:none),(pointer:coarse){.pd-lens-btn{display:none}}
 /* Technical file on its own (products without the studio) */
 .pd-file-solo{padding-top:clamp(80px,9vw,150px)}
+
+/* Allow longer section names to wrap on narrow product pages. */
+@media screen and (max-width:1100px){
+ .product-nav,.product-nav>div{flex-wrap:wrap;row-gap:14px}
+ .product-nav>div{min-width:0}
+}
