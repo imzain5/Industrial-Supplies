@@ -269,6 +269,9 @@
 
     // Cross-section drawing
     const svg = $('.pd-svg', studio);
+    const frame=document.createElement('div');
+    svg.before(frame);frame.append(svg);
+    const model=window.engineeringViewer?.(frame,'pipe');
     const ring = $('#pd-ring', svg), bore = $('#pd-bore', svg), shine = $('#pd-shine', svg);
     const odLine = $('#pd-od', svg), odTxt = $('#pd-od-t', svg), idLine = $('#pd-id', svg), idTxt = $('#pd-id-t', svg);
     const wtLead = $('#pd-wt', svg), wtTxt = $('#pd-wt-t', svg), wtDot = $('#pd-wt-dot', svg);
@@ -295,7 +298,7 @@
       cancelAnimationFrame(anim);
       const from = {...shown}, t0 = performance.now(), dur = reduced ? 0 : 750;
       const tick = now => {
-        const t = dur ? Math.min(1, (now - t0) / dur) : 1, e = 1 - Math.pow(1 - t, 4);
+        const t = dur ? Math.min(1, Math.max(0, now - t0) / dur) : 1, e = 1 - Math.pow(1 - t, 4);
         for (const k in target) shown[k] = from[k] + (target[k] - from[k]) * e;
         geom(shown.R, shown.r);
         readout.od.firstChild.nodeValue = fmt(shown.od, 1);
@@ -381,6 +384,7 @@
       const lo = pipe ? OD[0] : TUBE_OD[0], hi = pipe ? OD[OD.length - 1] : TUBE_OD[TUBE_OD.length - 1];
       const R = 108 + 108 * Math.sqrt((od - lo) / (hi - lo));
       const r = Math.max(R - Math.max(R * wt / od * 2, 4), 6) ;
+      model?.update({od,inner:id,radius:.23+.19*Math.sqrt(od/hi),half:.99,measure:'Ø '+od+' × '+wt+' mm'}, {type:S.form});
       tween({R, r: Math.min(r, R - 4), od, wt, id, kg});
       readout.odi.textContent = fmt(od / 25.4, 3) + '″';
       readout.sch.textContent = schLabel;
