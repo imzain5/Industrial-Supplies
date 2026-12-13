@@ -4,16 +4,19 @@ const crypto = require('crypto');
 const store = require('./_store');
 const COOKIE = 'is_admin', TTL = 12 * 3600;
 const sha = s => crypto.createHash('sha256').update(String(s)).digest();
-const key = () => sha('is-admin:' + (process.env.ADMIN_SECRET || '') + ':' + (process.env.ADMIN_PASSWORD || ''));
-const sign = exp => exp + '.' + crypto.createHmac('sha256', key()).update(String(exp)).digest('base64url');
-function authed(req) {
+// The signing key mixes the password with a secret the browser never sees (ADMIN_SECRET, or a random one kept in
+// the store), so a stolen cookie cannot be used to test password guesses offline.
+const key = async () => sha('is-admin:' + (process.env.ADMIN_SECRET || await store.signingSecret()) + ':' + process.env.ADMIN_PASSWORD);
+const sign = async exp => exp + '.' + crypto.createHmac('sha256', await key()).update(String(exp)).digest('base64url');
+async function authed(req) {
   const m = (req.headers.cookie || '').match(/(?:^|;\s*)is_admin=([^;]+)/);
   if (!m || !process.env.ADMIN_PASSWORD) return false;
   const [exp] = m[1].split('.');
-  if (!/^\d+$/.test(exp) || +exp < Date.now() / 1000) return false;
-  const a = Buffer.from(m[1]), b = Buffer.from(sign(exp));
+  if (!/^\d+$/.test(exp) || +exp < Date.now() / 1000 || +exp > Date.now() / 1000 + TTL + 60) return false;
+  const a = Buffer.from(m[1]), b = Buffer.from(await sign(exp));
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
+const clientIp = req => String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
 const cookie = (v, age) => `${COOKIE}=${v}; Path=/api/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=${age}`;
 
 module.exports = async function admin(req, res) {
@@ -29,23 +32,26 @@ module.exports = async function admin(req, res) {
   const body = req.body || {};
   try {
     if (a === 'login' && req.method === 'POST') {
-      const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
-      if (!(await store.hit('login:' + ip, 8, 900))) return end(429, 'Too many attempts. Try again in 15 minutes.');
+      // Per connection, plus a ceiling across all connections against guessing spread over many addresses.
+      if (!(await store.hit('login:' + clientIp(req), 8, 900)) || !(await store.hit('login:all', 60, 900)))
+        return end(429, 'Too many attempts. Try again in 15 minutes.');
+      if (typeof body.password !== 'string' || body.password.length > 200) return end(401, 'That password is not right.');
       const ok = crypto.timingSafeEqual(sha(body.password || ''), sha(process.env.ADMIN_PASSWORD));
       if (!ok) return end(401, 'That password is not right.');
-      res.setHeader('Set-Cookie', cookie(sign(Math.floor(Date.now() / 1000) + TTL), TTL));
+      res.setHeader('Set-Cookie', cookie(await sign(Math.floor(Date.now() / 1000) + TTL), TTL));
       return end(200, {ok: true});
     }
     if (a === 'logout') { res.setHeader('Set-Cookie', cookie('', 0)); return end(200, {ok: true}); }
-    if (!authed(req)) return end(401, {auth: false, message: 'Sign in to continue.'});
+    if (!(await authed(req))) return end(401, {auth: false, message: 'Sign in to continue.'});
 
     if (a === 'me') return end(200, {ok: true});
     if (a === 'list' && req.method === 'GET') return end(200, {items: await store.list()});
     if (a === 'file' && req.method === 'GET') {
       const e = await store.get(req.query.id), n = +req.query.n;
       if (!e || !Number.isInteger(n) || !e.files[n]) return end(404, 'Not found.');
-      const data = await store.file(e.id, n);
-      if (!data) return end(404, 'Not found.');
+      const data = e.files[n].dropped ? null : await store.file(e.id, n);
+      if (!data) return end(404, e.files[n].dropped ? 'This file was not stored. Ask the customer to email it.'
+        : 'This file is no longer stored. Attachments are kept for ' + store.FILE_DAYS + ' days.');
       res.setHeader('Content-Type', 'application/octet-stream');
       res.setHeader('X-Content-Type-Options', 'nosniff');
       res.setHeader('Content-Disposition', 'attachment; filename="' + e.files[n].name.replace(/[^\w.-]/g, '_') + '"');

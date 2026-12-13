@@ -78,6 +78,8 @@
   const ACTIONS=[
     {label:'Open your RFQ list',desc:()=>project.lines.length+' '+(project.lines.length===1?'item':'items'),end:'Enquiry',icon:'list',run:()=>showList()},
     {label:'Ask on WhatsApp',desc:()=>'+971 55 689 2085',end:'Chat',icon:'chat',run:()=>window.open((window.waLink||(t=>'https://wa.me/971556892085?text='+encodeURIComponent(t)))(query.value.trim()?'Hello, I am looking for: '+query.value.trim():'Hello, I have a material enquiry.'),'_blank','noopener')},
+    {label:'HF alkylation service',desc:()=>'Low-residual steel and Alloy 400',end:'Service',icon:'go',href:'hf-alkylation.html',kw:'hf alkylation alky hydrofluoric monel alloy 400 residual'},
+    {label:'Shutdowns and turnarounds',desc:()=>'Rush supply for planned and found work',end:'Service',icon:'go',href:'shutdowns.html',kw:'shutdown turnaround rush emergency urgent'},
     {label:'Download company profile',desc:()=>'PDF',end:'Download',icon:'file',href:'company-profile.pdf'},
     {label:'Talk to our team',desc:()=>'+971 6 557 9646',end:'Contact',icon:'phone',href:'contact.html'},
     {label:isArabic?'English':'العربية',desc:()=>isArabic?'Switch language':'Switch language',end:'Language',icon:'globe',href:altLang}
@@ -196,7 +198,7 @@
       row.append(link,add);target.append(row);items.push(link);
       link.addEventListener('mouseenter',()=>setActive(items.indexOf(link)));link.addEventListener('focus',()=>setActive(items.indexOf(link)));
     });
-    const qa=q?ACTIONS.filter(a=>words(a.label+' '+tr(a.label)+' '+a.end).some(t=>words(q).some(w=>t.startsWith(w)))):[];
+    const qa=q?ACTIONS.filter(a=>words(a.label+' '+tr(a.label)+' '+a.end+' '+(a.kw||'')).some(t=>words(q).some(w=>t.startsWith(w)))):[];
     if(qa.length){acts.append(node('h4',tr('Actions')));qa.forEach((a,i)=>{const el=actionRow(a,i);acts.append(el);items.push(el);el.addEventListener('mouseenter',()=>setActive(items.indexOf(el)));});}
     const status=$('#search-status');
     if(hits.length){status.textContent=suggested?tr('Suggested for')+' '+tr(H[1]).toLowerCase():hits.length+' matching '+(hits.length===1?'range':'ranges');setActive(0);}

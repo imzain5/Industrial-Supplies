@@ -34,7 +34,7 @@ module.exports = async function enquiry(req, res) {
   }
   let saved = null;
   if (store.ready) {
-    const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
+    const ip = String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
     try { if (!(await store.hit('enq:' + ip, 12, 3600))) return end(429,'Too many enquiries from this connection. Please email us instead.'); } catch {}
     try { saved = await store.save({name,email,topic,message,company,phone,lines,date,location}, attachments); }
     catch { /* Fall through to email, if configured. */ }

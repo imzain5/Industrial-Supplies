@@ -71,7 +71,9 @@ The site only states facts taken from `company-profile.pdf`. Please confirm or c
 - [ ] **Headline figures:** 60+ / 63 major projects, 7 countries, 100+ stockists, 21 product ranges, 37 operators & EPC contractors (the logo count). Update if newer figures exist.
 - [ ] **Project dates:** two entries in the profile look out of order and appear on the site as printed. "Sadara Mixed Feed Cracker" and "Saudi Elastomers" are both dated 2005–2006. Confirm or correct.
 - [ ] **Projects after 2014:** the profile stops around 2014. Newer projects would make the register far stronger.
-- [ ] **Leadership:** names, titles and portraits if you want a Leadership section on About (not built yet; we won't invent people).
+- [ ] **Leadership:** the section on About is built and waiting for names, titles, one-line focus and portraits (`leadership-data.js`). Roles without a name stay hidden on the live site.
+- [ ] **HF alkylation page:** confirm the documentation we promise (EN 10204 3.1 certificates listing every residual element, carbon equivalent, hardness results for B7M and 2HM, PMI and third-party inspection on request), and that “it is the first thing we look at on a certificate for HF service” is accurate.
+- [ ] **Shutdowns page:** confirm the turnaround-clock wording, in particular delivering with documentation and heat numbers matched, and staying with an enquiry until the last line item is closed.
 - [ ] **Office hours** for the Contact page (left out until confirmed).
 - [ ] **LinkedIn / social links** for the footer.
 
