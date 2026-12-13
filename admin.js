@@ -496,7 +496,12 @@
     const files = e.files.map((f, n) => ({
       name: f.name, art: true,
       meta: (f.name.split('.').pop() || '').toUpperCase().slice(0, 4) + ' · ' + (f.size > 1e6 ? (f.size / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(f.size / 1024)) + ' KB'),
-      onSelect: () => { if (e.demo) toast('Sample file. Real attachments download from here.'); else location.href = '/api/admin?a=file&id=' + encodeURIComponent(e.id) + '&n=' + n; }
+      onSelect: () => {
+        if (e.demo) return toast('Sample file. Real attachments download from here.');
+        if (e.files[n] && e.files[n].dropped) return toast('This file was not stored. Ask the customer to email it.');
+        if (e.filesUntil && Date.now() > e.filesUntil) return toast('Attachments are kept for 180 days. Ask the customer for a new copy.');
+        location.href = '/api/admin?a=file&id=' + encodeURIComponent(e.id) + '&n=' + n;
+      }
     }));
     files.push({name: 'Materials list', meta: (e.lines.length || 'No') + (e.lines.length === 1 ? ' line' : ' lines'), onSelect: () => download(e)});
     let seed = 0; for (const c of e.id) seed = (seed * 31 + c.charCodeAt(0)) % 97;

@@ -5,6 +5,9 @@ const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 const ready = Boolean(URL_ && TOKEN);
 const STAGES = ['new', 'quoting', 'quoted', 'won', 'lost'];
+// Attachments expire so the free database (about 256 MB) cannot fill up and start refusing new enquiries.
+const FILE_DAYS = 180;
+const ID = /^IS-\d{6}-[0-9A-F]{4}(?:[0-9A-F]{2})?$/;
 
 async function call(path, body) {
   const r = await fetch(URL_ + path, {method: 'POST', signal: AbortSignal.timeout(10000),
@@ -19,7 +22,7 @@ const pipe = async cmds => (await call('/pipeline', cmds)).map(x => { if (x.erro
 const clip = (v, n) => typeof v === 'string' ? v.trim().slice(0, n) : '';
 function newRef() {
   const d = new Date(), p = n => String(n).padStart(2, '0');
-  const tail = crypto.randomBytes(3).toString('hex').toUpperCase().slice(0, 4);
+  const tail = crypto.randomBytes(3).toString('hex').toUpperCase();
   return 'IS-' + String(d.getUTCFullYear()).slice(2) + p(d.getUTCMonth() + 1) + p(d.getUTCDate()) + '-' + tail;
 }
 function cleanLines(lines) {
@@ -42,13 +45,21 @@ async function save(input, files = []) {
     files: files.map(f => ({name: f.filename, size: Math.round(f.content.length * 3 / 4)})),
     status: 'new', unread: input.source !== 'manual', notes: [], history: [{at, status: 'new'}]
   };
+  if (files.length) e.filesUntil = at + FILE_DAYS * 864e5;
   const cmds = [['SET', 'is:e:' + id, JSON.stringify(e)], ['ZADD', 'is:idx', at, id]];
-  files.forEach((f, n) => cmds.push(['SET', 'is:f:' + id + ':' + n, f.content]));
-  await pipe(cmds);
+  files.forEach((f, n) => cmds.push(['SET', 'is:f:' + id + ':' + n, f.content, 'EX', FILE_DAYS * 86400]));
+  try { await pipe(cmds); }
+  catch (err) {
+    // If the attachments were the problem (size or storage), keep the enquiry itself and say the files were not kept.
+    if (!files.length) throw err;
+    e.files = e.files.map(f => ({...f, dropped: true})); delete e.filesUntil;
+    e.notes.push({at, text: 'The attached files could not be stored. Ask the customer to email them.'});
+    await pipe([['SET', 'is:e:' + id, JSON.stringify(e)], ['ZADD', 'is:idx', at, id]]);
+  }
   return e;
 }
 async function get(id) {
-  if (!/^IS-\d{6}-[0-9A-F]{4}$/.test(id || '')) return null;
+  if (!ID.test(id || '')) return null;
   const v = await cmd('GET', 'is:e:' + id);
   return v ? JSON.parse(v) : null;
 }
@@ -70,4 +81,12 @@ async function hit(key, limit, seconds) {
   const [n] = await pipe([['INCR', 'is:rl:' + key], ['EXPIRE', 'is:rl:' + key, seconds, 'NX']]);
   return n <= limit;
 }
-module.exports = {ready, STAGES, save, get, list, put, remove, file, hit, clip, cleanLines};
+// Random signing secret kept in the store, used when ADMIN_SECRET is not set, so a session cookie can never be
+// used to guess the password offline. Created once; deleting it signs everyone out.
+let secret = '';
+async function signingSecret() {
+  if (secret) return secret;
+  await cmd('SET', 'is:secret', crypto.randomBytes(32).toString('hex'), 'NX');
+  return (secret = await cmd('GET', 'is:secret'));
+}
+module.exports = {ready, STAGES, FILE_DAYS, signingSecret, save, get, list, put, remove, file, hit, clip, cleanLines};
