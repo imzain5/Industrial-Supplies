@@ -103,14 +103,14 @@
     $('#search-status').textContent=tr('Added to your RFQ list')+' · '+tr(p.name);
   }
   // Import only catalogue keys and explicit quantities. Never infer a size or grade.
-  window.addAssemblyDraft = entries => {
+  window.addAssemblyDraft = (entries,hf=false) => {
     if(!Array.isArray(entries)||!entries.length||entries.length>5)return false;
     const lines=[];
     for(const {key,qty} of entries){
       const p=productIndex.find(item=>item.key===key);
       if(!p||!Number.isInteger(qty)||qty<1||qty>99999)return false;
       lines.push({key,name:p.name,type:'',qty,unit:key==='pipes'?'m':'pcs',
-        note:isArabic?'مجموعة توضيحية · يرجى تأكيد المواصفات والتوافق':'Illustrative assembly · confirm specification and compatibility'});
+        note:hf?tr('HF alkylation service'):isArabic?'مجموعة توضيحية · يرجى تأكيد المواصفات والتوافق':'Illustrative assembly · confirm specification and compatibility'});
     }
     restore();
     if(project.lines.length+lines.length>100)return false;

@@ -29,7 +29,7 @@ window.hfModel = (canvas, plant) => {
   shader(gl.FRAGMENT_SHADER,`
     in vec3 n, local;
     flat in float surface, zone;
-    uniform float dye, focus, tone;
+    uniform float dye, focus, tone, blueprint, hover;
     out vec4 color;
     void main(){
       float radius=length(local.xy);
@@ -51,7 +51,14 @@ window.hfModel = (canvas, plant) => {
       vec3 rgb=steel*shine;
       if(surface==5.)rgb=mix(vec3(1.,.7,.15),vec3(.95,.18,.065),dye)*(.8+.25*key);
       if(zone>0.){
-        rgb*=zone==focus?1.22:.73;
+        float edge=1.-smoothstep(.04,.50,abs(N.z));
+        rgb*=zone==focus?1.22:.84;
+        rgb+=vec3(.18,.27,.4)*edge;
+        if(blueprint>.5){
+          float contour=smoothstep(.09,.45,length(fwidth(N)));
+          rgb=mix(vec3(.047,.16,.285)+.09*key,vec3(.62,.89,1.),max(edge,contour));
+        }
+        if(zone==hover)rgb+=vec3(.45,.32,.14);
         if(zone==focus)rgb+=vec3(.32,.155,.03);
         if(surface==6.)rgb=vec3(.95,.62,.21)*(.9+key*.2);
       }
@@ -78,7 +85,7 @@ window.hfModel = (canvas, plant) => {
   function build(cut){
     const data=[];
     // A segment of a surface of revolution around the chosen axis.
-    function band(center,axis,r1,h1,r2,h2,kind=0,shift=0,half=false,count=plant?24:144){
+    function band(center,axis,r1,h1,r2,h2,kind=0,shift=0,half=false,count=plant?(Math.max(r1,r2)<.06?6:Math.max(r1,r2)<.2?12:28):144){
       const dy=h2-h1,dr=r1-r2,d=Math.hypot(dy,dr);
       const orient=(x,y,z)=>axis===1?[x,z,y]:axis===0?[z,x,y]:[x,y,z];
       function point(a,r,h){
@@ -199,7 +206,7 @@ window.hfModel = (canvas, plant) => {
     return data.length/9;
   }
   let cut=false,count=build(false);
-  return state=>{
+  const draw=state=>{
     if (!!state.cut!==cut){cut=!!state.cut;count=build(cut);}
     const {yaw,pitch,scale}=state;
     const w=canvas.clientWidth,h=canvas.clientHeight;
@@ -212,14 +219,16 @@ window.hfModel = (canvas, plant) => {
     const m=[c,s*b,-s*a,0,a,b,s,-c*b,c*a];
     const project=([x,y,z])=>[c*x+s*z,s*b*x+a*y-c*b*z];
     const [cx,cy]=project(state.center||[0,0,0]);
-    const fit=plant?Math.min(scale,0.203*w/h):scale;
+    const fit=plant?Math.min(scale,0.203*w/h)*(state.zoom||1):scale;
     const sx=fit*Math.min(1,h/w),sy=fit*Math.min(1,w/h);
     gl.viewport(0,0,canvas.width,canvas.height);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.uniformMatrix3fv(u('rotation'),false,m);
     gl.uniform4f(u('lens'),cx,cy,sx,sy);
-    for(const k of ['spread','tone','dye','focus'])gl.uniform1f(u(k),state[k]||0);
+    for(const k of ['spread','tone','dye','focus','blueprint','hover'])gl.uniform1f(u(k),state[k]||0);
     gl.drawArrays(gl.TRIANGLES,0,count);
     return points.map(p=>{const [x,y]=project(p);return [(1+(x-cx)*sx)*50,(1-(y-cy)*sy)*50]});
   };
+  draw.sites=points.map(([x,y,z])=>[x,(y-.65)*.55,z]);
+  return draw;
 };
