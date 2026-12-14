@@ -89,7 +89,19 @@
     const SAMPLES = {good: [.2, .95, .06, .04, .05, .01, .002, .001], bad: [.17, 1.05, .14, .09, .08, .02, .02, .015]};
     const inp = Object.fromEntries(F.map(k => [k, $('[name=' + k + ']', cert)]));
     const out = $('.chk-rows'), verdict = $('.chk-verdict');
-    const v = k => { const n = parseFloat(String(inp[k].value).replace(',', '.')); return Number.isFinite(n) && n >= 0 ? n : 0; };
+    const parse = input => {
+      const raw = input.value.trim().replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632)
+        .replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776).replace(/[,٫]/, '.');
+      return /^(?:[0-9]+(?:[.][0-9]+)?|[.][0-9]+)$/.test(raw) && Number(raw) <= 100
+        ? Number(raw) : null;
+    };
+    const values = {};
+    const v = k => values[k];
+    const status = el('p', 'heat-mode');
+    $('.chk-grid', cert).before(status);
+    verdict.setAttribute('role', 'status');
+    verdict.setAttribute('aria-atomic', 'true');
+    let example = false;
     const fmt = n => n.toFixed(n > 0 && n < .1 ? 3 : 2);
     const RULES = [
       ['Copper + nickel', 'The limit most HF specifications start from', () => v('Cu') + v('Ni'), .15, 'max', '%'],
@@ -105,6 +117,27 @@
       return {val, fill, mark};
     });
     const run = () => {
+      const missing = [];
+      for (const key of F) {
+        values[key] = parse(inp[key]);
+        if (values[key] === null) missing.push(key);
+        inp[key].setAttribute('aria-invalid', String(!!inp[key].value && values[key] === null));
+      }
+      status.textContent = example
+        ? (isAr ? 'مثال توضيحي · امسح المثال لإدخال بيانات الشهادة' : 'Example data · Clear to enter your certificate')
+        : (isAr ? 'أدخل القيم الثماني كما وردت في الشهادة' : 'Enter all eight reported values');
+      const impossible = F.reduce((sum, k) => sum + values[k], 0) > 100 + 1e-9;
+      const incomplete = missing.length > 0 || impossible;
+      out.hidden = incomplete;
+      verdict.classList.toggle('incomplete', incomplete);
+      if (incomplete) {
+        verdict.classList.remove('bad');
+        verdict.textContent = impossible
+          ? (isAr ? 'مجموع النسب يتجاوز ١٠٠٪. راجع القيم.' : 'Total exceeds 100%. Check the entries.')
+          : (isAr ? 'الفحص غير مكتمل. أدخل نسبة صحيحة لكل عنصر من العناصر التالية ' :
+            'Screening incomplete. Enter a valid percentage for ') + missing.join(', ');
+        return;
+      }
       let fails = 0;
       RULES.forEach(([, , calc, lim, kind, unit], i) => {
         const x = calc(), ok = kind === 'max' ? x <= lim + 1e-9 : x >= lim - 1e-9, {val, fill, mark} = rows[i];
@@ -125,11 +158,20 @@
         : fails === 1 ? 'Outside 1 common HF limit. Check it against your specification.' : 'Outside ' + fails + ' common HF limits. Check them against your specification.';
       verdict.append(ic, el('span', null, msg));
     };
-    const fill = s => { F.forEach((k, i) => { inp[k].value = SAMPLES[s][i]; }); run(); };
+    const clear = el('button', '', isAr ? 'مسح القيم' : 'Clear values');
+    clear.type = 'button';
+    $('.row', cert).append(clear);
+    clear.onclick = () => {
+      example = false;
+      F.forEach(k => inp[k].value = '');
+      run();
+      inp.C.focus();
+    };
+    const fill = s => { example = true; F.forEach((k, i) => { inp[k].value = SAMPLES[s][i]; }); run(); };
     F.forEach(k => inp[k].addEventListener('input', run));
     cert.addEventListener('submit', e => e.preventDefault());
     $$('[data-sample]', cert).forEach(b => b.addEventListener('click', () => fill(b.dataset.sample)));
-    fill('good');
+    run();
   }
 
   /* ── case on record: wall thinning ─────── */
@@ -183,9 +225,15 @@
       const ul = el('ul'); p.list.forEach(t => ul.append(el('li', null, t)));
       us.replaceChildren(el('h4', null, 'Industrial Supplies'), el('p', null, p.us), ul);
     };
-    range.addEventListener('input', () => draw(false));
+    let selected = false;
+    clock.addEventListener('click', e => {
+      if (e.target.closest('.tc-labels button')) selected = true;
+    });
+    range.addEventListener('input', () => { selected = true; draw(false); });
     range.addEventListener('change', () => draw(true));
     range.value = 0; draw(true);
+    clock.stageLabel = () => selected ? tr(P[cur].name) : '';
+
   }
 
   /* ── leadership (About) ────────────────── */
@@ -209,6 +257,26 @@
       if (p.focus) body.append(el('p', null, p.focus));
       if (p.linkedin && /^https:\/\/([a-z]+\.)?linkedin\.com\//.test(p.linkedin)) { const a = el('a', null, 'LinkedIn'); a.href = p.linkedin; a.target = '_blank'; a.rel = 'noopener'; body.append(a); }
       card.append(ph, body); lead.append(card);
+    });
+  }
+  // Include service context only for the specialist actions. Keep existing notes editable.
+  if (clock || cert) {
+    const prefix = clock ? (isAr ? 'الصيانة الدورية' : 'Turnaround') : tr('HF alkylation service');
+    const key = clock ? 'turnaround-context' : 'hf-context';
+    let previous = '';
+    try { previous = sessionStorage.getItem(key) || ''; } catch {}
+    document.addEventListener('click', e => {
+      if (!e.target.closest('.sv-btns .rfq')) return;
+      const field = document.querySelector('dialog[open] #rfq-form textarea[name="materials"]');
+      if (!field) return;
+      const context = [prefix, clock?.stageLabel()].filter(Boolean).join(' · ');
+      const lines = field.value.split('\n');
+      if (lines.includes(context)) return;
+      if (previous && lines[0] === previous) lines.shift();
+      field.value = context + '\n' + lines.join('\n');
+      previous = context;
+      try { sessionStorage.setItem(key, context); } catch {}
+      field.dispatchEvent(new Event('input', {bubbles: true}));
     });
   }
 })();
