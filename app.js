@@ -278,12 +278,18 @@ document.addEventListener('DOMContentLoaded', () => {
   if (!home) return;
   const grid = home.querySelector('#materials .productgrid');
   const cards = [...grid.querySelectorAll('.pcard')];
+  const viewer = make('section','material-closeup');
+  const heading = make('h2','',say('Materials up close','المواد عن قرب'));
+  heading.id = 'closeup-title';
+  viewer.setAttribute('aria-labelledby', heading.id);
+  viewer.append(heading, make('p','',say('Select a product to inspect its finish, edges and machining.',
+    'اختر منتجًا لمعاينة سطحه وحوافه وتفاصيل تصنيعه.')));
   // Keep the floating chat shortcut clear of the product controls.
   const chat = document.querySelector('.wa-float');
   if (chat && 'IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
       chat.classList.toggle('over-selector', entry.isIntersecting);
-    }, {rootMargin:'-10% 0px 0px'}).observe(grid.parentElement);
+    }, {rootMargin:'-10% 0px 0px'}).observe(viewer);
   }
   const showcase = make('div','range-studio');
   const controls = make('div','rs-controls');
@@ -324,7 +330,8 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   swap.onclick = () => {detail=!detail;render();};
   showcase.append(controls,frame);
-  grid.replaceWith(showcase);
+  viewer.append(showcase);
+  grid.closest("#materials").after(viewer);
   render();
   const wall = home.querySelector('.pt-grid');
   const more = make('button','partner-more');
@@ -341,8 +348,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (wasOpen) wall.closest('.pt-board').scrollIntoView({block:'start'});
   };
   home.querySelector('.pt-tabs').addEventListener('click', e => {
-    if (e.target.closest('button')) collapse(true);
+    if (e.target.closest('button')) collapse(false);
   });
   wall.after(more);
-  collapse(true);
+  collapse(false);
 });

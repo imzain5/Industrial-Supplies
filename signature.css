@@ -184,15 +184,8 @@ body header.mast.range-open{background:#091325}
  body header .mobileNav.open{padding-inline:12px}
  body header .mobileNav .rm-trigger a{padding-inline:8px 0}
 }
-/* Homepage, filmed introduction and material selector */
+/* Homepage material selector */
 .home-flow :is(#engineering,#materials,.pt-board){scroll-margin-top:94px}
-.home-flow .hero .heroInner .label{display:flex;align-items:center;gap:14px}
-.home-flow .hero .heroInner .label:before{content:"";height:1px;width:42px;background:#ff9564}
-.home-flow .hero .heroInner .lead{max-width:54ch;font-size:clamp(17px,1.26vw,23px)}
-.home-flow #materials{padding:clamp(40px,5vw,96px) var(--side);background:#f6f7f8;color:#101b2c}
-.home-flow #materials .secHead{display:flex;align-items:end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:clamp(24px,3vw,46px)}
-.home-flow #materials .secHead h2{margin:12px 0 0;font-size:clamp(42px,5.35vw,102px);font-weight:500;letter-spacing:-.06em;line-height:1.05}
-[dir=rtl] .home-flow #materials .secHead h2{letter-spacing:0;line-height:1.35}
 .range-studio{display:grid;grid-template-columns:1fr 1.18fr;align-items:center;gap:6vw}
 .rs-controls{border-top:1px solid #11274535}
 .rs-choice{display:grid;grid-template-columns:auto 1fr auto;gap:1.5vw;align-items:center;text-align:start;width:100%;padding:clamp(15px,1.6vw,32px) 0;border-bottom:1px solid #11274535;color:#475569}
@@ -216,15 +209,7 @@ body header.mast.range-open{background:#091325}
 .home-flow .pt-grid.folded>.pt-cell:nth-child(n+13 of :not([hidden])){display:none}
 .partner-more{display:block;padding:15px 26px;margin:24px auto 0;border:1px solid currentColor;border-radius:40px;font-weight:600}
 .partner-more:hover{color:#ffad83}
-.home-flow .split2{display:flex;align-items:center;justify-content:center;padding:30px var(--side);margin:0}
-.home-flow .split2>figure,.home-flow .split2>div>p:not(:last-child){display:none}
-.home-flow .split2>div>p:last-child{margin:0!important}
-.home-flow .split2>div{display:flex;align-items:center;justify-content:space-between;gap:20px;width:100%;padding:0}
-.home-flow .split2 h2{font-size:clamp(25px,2.8vw,48px);margin:0}
-.home-flow .split2 h2 br{display:none}
-.home-flow .split2 h2 em{margin-inline-start:.2em}
 @media(max-width:800px){
- .home-flow .hero .heroInner .lead{font-size:16px;line-height:1.55}
  .range-studio{display:flex;flex-direction:column;gap:16px}
  .rs-frame{width:100%;order:-1}
  .rs-controls{display:grid;width:100%;grid-template-columns:1fr 1fr;gap:0 12px}
@@ -238,12 +223,6 @@ body header.mast.range-open{background:#091325}
  .rs-arrow{width:40px;padding:0}
  .rs-counter,.rs-title{inset-inline-start:10px}.rs-swap,.rs-arrow{inset-inline-end:10px}
  .home-flow .pt-grid.folded>.pt-cell:nth-child(n+7 of :not([hidden])){display:none}
- .home-flow :is(.pt,.bento,.sectors,.rail,.statement,.footprint,.sv){padding-block:44px}
- .home-flow :is(.sectorrow,.bentogrid){display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;align-items:stretch;padding:0 0 12px}
- .home-flow :is(.sectorrow .sector,.bentogrid .bcard){flex:0 0 85%;min-height:295px;scroll-snap-align:start}
- .home-flow .split2>div{align-items:start;flex-direction:column}
- .home-flow .split2 h2 br{display:block}
- .home-flow .split2 h2 em{margin:0}
 }
 @media(prefers-reduced-motion:no-preference){
  @keyframes rm-show{from{opacity:0;transform:translateY(-10px)}}
@@ -253,39 +232,17 @@ body header.mast.range-open{background:#091325}
  @view-transition{navigation:auto}
  ::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
 }
-.home-flow .hero .film-routes{display:flex;align-items:center;gap:clamp(18px,3vw,60px);margin-inline-start:auto}
-.home-flow .hero .film-routes a{display:flex;align-items:center;gap:10px;margin:0;padding:12px 0;font:500 clamp(14px,1.1vw,20px)/1.4 'Instrument Sans',sans-serif;text-transform:none;letter-spacing:0}
-.home-flow .hero .film-routes a:after{content:'↓';color:#ff996c;transition:transform .2s}
-.home-flow .hero .film-routes a:hover:after{transform:translateY(4px)}
-[dir=rtl] .home-flow .hero .film-routes a{font-family:PlexArabic,sans-serif}
 body:has(.mobileNav.open) .wa-float,.wa-float.over-selector{visibility:hidden}
-.home-flow .countries li{padding-block:12px}
-.home-flow .statement .widepic{max-height:42svh}
-.home-flow .statement{padding-block:clamp(44px,6vw,104px)}
 .home-flow .rs-controls .rs-choice:focus-visible{outline-offset:-3px}
 @media(max-width:1100px){
  body header .buyer-nav{margin-inline-start:auto}
  body header .menu{color:inherit;font-size:22px;border:none;background:none}
 }
 @media(max-width:800px){
- .home-flow .hero #shot,.home-flow .hero .filmbar .track{display:none}
- .home-flow .hero .filmbar{gap:8px}
- .home-flow .hero .film-routes{flex:1;justify-content:space-evenly;gap:8px}
- .home-flow .hero .film-routes a{font-size:14px;gap:4px}
- .home-flow .hero .film-routes a:first-child{display:none}
- .home-flow .countries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 15px}
- .home-flow .countries li{display:flex;align-items:start;flex-direction:column;gap:4px;padding:12px 0}
- .home-flow .countries .bar{width:100%;margin-top:auto}
- .home-flow .countries strong{font-size:16px}
- .home-flow .countries span{font-size:12px}
- .home-flow .footprint .lede{font-size:17px}
- .home-flow .pt-stats{gap:0}
- .home-flow .split2>div>p:last-child .button{margin:0}
  footer.mega .fcols{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px;overflow-wrap:anywhere}
  footer.mega .fcols>div:last-child{grid-column:1/-1}
 }
-@media(max-width:385px){
- .home-flow .hero .film-routes a{font-size:12px}
- .home-flow .hero .heroInner .label:before{display:none}
- .home-flow .hero .film-routes a:after{display:none}
-}
+.material-closeup{margin:0 var(--side) clamp(64px,8vw,132px);padding-top:clamp(36px,4vw,80px);border-top:1px solid #12244130}
+.material-closeup h2{font:500 clamp(40px,5vw,98px)/1.08 'Instrument Sans',sans-serif;letter-spacing:-.06em;margin:0 0 12px}
+.material-closeup p{font-size:clamp(16px,1.25vw,21px);line-height:1.55;color:#49556a;margin:0 0 clamp(24px,3vw,50px)}
+[dir=rtl] .material-closeup h2{font-family:PlexArabic,sans-serif;line-height:1.4;letter-spacing:0}
