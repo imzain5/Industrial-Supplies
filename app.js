@@ -74,7 +74,13 @@ function normalizeQuery(value) {
 }
 // Match the family first. A size or schedule is an enquiry detail, never proof of stock.
 function materialQuery(raw) {
-  const normalized=normalizeQuery(raw).replace(/([٠-٩])/g,c=>String(c.charCodeAt(0)-1632));
+  const normalized=normalizeQuery(raw)
+    .replace(/\bss\s*(?=\d{3})/g,'stainless ')
+    .replace(/\b(?:wnrf|wn)\b/g,'weld neck').replace(/\bbw\b/g,'butt weld')
+    .replace(/\b(?:gr|grade)\.?(?=\d)/g,'gr ')
+    .replace(/\buns\s+(?=[a-z]\d{5})/g,'')
+    .replace(/\b(?:s31803|s32205)\s*\/\s*s32205/g,'s32205')
+    .replace(/([٠-٩])/g,c=>String(c.charCodeAt(0)-1632));
   const base=normalized.replace(/\b(?:sch(?:edule)?\.?|dn|nps)\s*\d+(?:[./]\d+)?s?\b/g,' ')
     .replace(/\d+(?:[./]\d+)?\s*(?:inches\b|inch\b|in\b|["″]|بوصة|بوصات)/g,' ')
     .replace(/\bgr\.\s*/g,'gr ').replace(/\s+/g,' ').trim();
@@ -85,13 +91,15 @@ function productIndexForCard(card) {
 }
 if (catalogSearch) {
   const cards = [...document.querySelectorAll('.fullcatalogue .pcard')];
+  const synonyms = new Map(Object.entries({ss:'stainless',cs:'carbon',sw:'socket',npt:'threaded',2205:'s31803',2507:'s32750'}));
   const indexed = cards.map(card => normalizeQuery(card.textContent + ' ' + card.dataset.search + ' ' + (isArabic ? productIndexForCard(card) : '')));
   let category = 'all';
   function refresh() {
     const terms = materialQuery(catalogSearch.value).split(' ').filter(Boolean);
     let count = 0;
     cards.forEach((card, index) => {
-      const matches = (category === 'all' || card.dataset.group === category) && terms.every(term => indexed[index].includes(term));
+      const matches = (category === 'all' || card.dataset.group === category) && terms.every(term => indexed[index].includes(term) ||
+        (synonyms.has(term) && indexed[index].includes(synonyms.get(term))));
       card.hidden = !matches;
       if (matches) count++;
     });
