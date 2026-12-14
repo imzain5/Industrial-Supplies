@@ -29,7 +29,7 @@ const crossLabel=t('Section','مقطع');
 const drawingLabel=t('Drawing','رسم');
 const keyStore='is-material-shelf-v1';
 
-export function mount({hf,grid,gallery,current,tools,quick,facts,byKey,panel,modal,update,pick}){
+export function mount({turnaround,hf,grid,gallery,current,tools,quick,facts,byKey,panel,modal,update,pick}){
   const saved=new Set();
   try{for(const k of JSON.parse(localStorage.getItem(keyStore)||'[]'))if(byKey(k))saved.add(k)}catch{}
   if(isArabic){
@@ -321,7 +321,7 @@ export function mount({hf,grid,gallery,current,tools,quick,facts,byKey,panel,mod
         e.preventDefault();
         const items=stack.filter(id=>selection.get(id).use).map(id=>({key:id,qty:selection.get(id).qty}));
         if(!window.addAssemblyDraft(items,!!hf)){err.textContent=t('Select at least one item. Maximum 100 enquiry lines.','اختر بنداً واحداً على الأقل. الحد الأقصى ١٠٠ بند.');return}
-        stop();q(hf?'.sv-btns .rfq':'.open-list').click();
+        stop();q(hf||turnaround?'.sv-btns .rfq':'.open-list').click();
       };
     }else{
       const dim=dimensions[key];
@@ -339,6 +339,12 @@ export function mount({hf,grid,gallery,current,tools,quick,facts,byKey,panel,mod
       link(aside,t('Configure enquiry','إعداد طلب التسعير'),key+'.html#configure');
       button(aside,assembleLabel,()=>open('assembly'));
     }
+  }
+  if(turnaround){
+    // Wait for the deferred service script even on a warm module cache.
+    const connect=()=>turnaround.dispatchEvent(new CustomEvent('inspection-ready',{detail:{tools,open,pick,bookmark,update}}));
+    if(turnaround.querySelector('#materials'))connect();
+    else document.addEventListener('DOMContentLoaded',connect,{once:true});
   }
   if(hf){
     for(const a of all('.sv-card',hf)){

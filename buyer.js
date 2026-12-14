@@ -118,6 +118,22 @@
     save();
     return true;
   };
+  if(document.querySelector('.turnaround')){
+    window.addTurnaroundDraft = entries=>{
+      if(!Array.isArray(entries)||!entries.length)return false;
+      const lines=[];
+      for(const {key,qty,unit,note} of entries){
+        const p=productIndex.find(item=>item.key===key);
+        if(!p||!Number.isFinite(qty)||qty<.001||qty>999999||!['pcs','m','kg','sets','m²'].includes(unit)||typeof note!=='string'||note.length>300)return false;
+        lines.push({key,name:p.name,type:'',qty,unit,note});
+      }
+      restore();
+      if(project.lines.length+lines.length>100)return false;
+      project.lines.push(...lines);
+      save();
+      return true;
+    };
+  }
   function compute(text=query.value){
     const terms=words(materialQuery(text)),filter=MATS.find(m=>m[0]===mat)[2];
     const hits=[];

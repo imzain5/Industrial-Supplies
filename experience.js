@@ -26,7 +26,8 @@
   if(day==='02/12' && $('.heroInner .label a'))$('.heroInner .label a').append(' · '+tr('Eid Al Etihad'));
   const grid=$('.fullcatalogue'), gallery=$('.multi');
   const hf=$('.hf-page #range .sv-grid');
-  if(!grid&&!gallery&&!hf)return;
+  const turnaround=$('.turnaround');
+  if(!grid&&!gallery&&!hf&&!turnaround)return;
   const current=gallery && byKey(gallery.dataset.key);
   const modal=el('dialog','inspector');modal.setAttribute('aria-labelledby','tool-title');document.body.append(modal);
   const notice=el('div','notice');notice.setAttribute('role','status');document.body.append(notice);
@@ -198,7 +199,7 @@
     field.setAttribute('list',list.id);field.after(list);
   }
   const recent=read('recent').filter(k=>k!==current?.key).slice(0,4);
-  if(recent.length&&!hf){
+  if(recent.length&&!hf&&!turnaround){
     const section=el('section','recent');section.append(el('h2','','Recently viewed'));
     const strip=el('div','recent-strip');
     recent.forEach(key=>{const p=byKey(key),b=btn(p.name,()=>quick(p),'found-item');b.prepend(photo(p));strip.append(b);});
@@ -254,6 +255,6 @@
   }
   update();
   const style=el('link');style.rel='stylesheet';style.href='workspace.css';document.head.append(style);
-  import('./workspace.js').then(({mount})=>mount({hf,grid,gallery,current,tools,quick,facts,byKey,panel,modal,update,pick}))
+  import('./workspace.js').then(({mount})=>mount({turnaround,hf,grid,gallery,current,tools,quick,facts,byKey,panel,modal,update,pick}))
     .catch(err=>console.error('Product workspace',err));
 })();
