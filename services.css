@@ -292,3 +292,9 @@
   .xlink{grid-template-columns:1fr}
   .unit-map .zone text{font-size:15px}
 }
+
+.chk .chk-rows[hidden]{display:none}
+.chk .chk-verdict.incomplete{background:#eef2f6;color:#344866;line-height:1.55}
+.chk .heat-mode{font-size:14px;font-weight:600;margin:12px 0;color:#775113}
+.chk-grid input[aria-invalid=true]{border-color:#b03c2c}
+.chk-cert .row{flex-wrap:wrap}

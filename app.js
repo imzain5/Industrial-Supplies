@@ -74,7 +74,13 @@ function normalizeQuery(value) {
 }
 // Match the family first. A size or schedule is an enquiry detail, never proof of stock.
 function materialQuery(raw) {
-  const normalized=normalizeQuery(raw).replace(/([٠-٩])/g,c=>String(c.charCodeAt(0)-1632));
+  const normalized=normalizeQuery(raw)
+    .replace(/\bss\s*(?=\d{3})/g,'stainless ')
+    .replace(/\b(?:wnrf|wn)\b/g,'weld neck').replace(/\bbw\b/g,'butt weld')
+    .replace(/\b(?:gr|grade)\.?(?=\d)/g,'gr ')
+    .replace(/\buns\s+(?=[a-z]\d{5})/g,'')
+    .replace(/\b(?:s31803|s32205)\s*\/\s*s32205/g,'s32205')
+    .replace(/([٠-٩])/g,c=>String(c.charCodeAt(0)-1632));
   const base=normalized.replace(/\b(?:sch(?:edule)?\.?|dn|nps)\s*\d+(?:[./]\d+)?s?\b/g,' ')
     .replace(/\d+(?:[./]\d+)?\s*(?:inches\b|inch\b|in\b|["″]|بوصة|بوصات)/g,' ')
     .replace(/\bgr\.\s*/g,'gr ').replace(/\s+/g,' ').trim();
@@ -85,13 +91,15 @@ function productIndexForCard(card) {
 }
 if (catalogSearch) {
   const cards = [...document.querySelectorAll('.fullcatalogue .pcard')];
+  const synonyms = new Map(Object.entries({ss:'stainless',cs:'carbon',sw:'socket',npt:'threaded',2205:'s31803',2507:'s32750'}));
   const indexed = cards.map(card => normalizeQuery(card.textContent + ' ' + card.dataset.search + ' ' + (isArabic ? productIndexForCard(card) : '')));
   let category = 'all';
   function refresh() {
     const terms = materialQuery(catalogSearch.value).split(' ').filter(Boolean);
     let count = 0;
     cards.forEach((card, index) => {
-      const matches = (category === 'all' || card.dataset.group === category) && terms.every(term => indexed[index].includes(term));
+      const matches = (category === 'all' || card.dataset.group === category) && terms.every(term => indexed[index].includes(term) ||
+        (synonyms.has(term) && indexed[index].includes(synonyms.get(term))));
       card.hidden = !matches;
       if (matches) count++;
     });
@@ -143,3 +151,213 @@ if (brandBand) {
   motion.addEventListener('change', event => setSlidesPaused(event.matches));
   button.addEventListener('click', () => setSlidesPaused(!brandBand.classList.contains('paused')));
 }
+
+// The shared product index loads after this file.
+document.addEventListener('DOMContentLoaded', () => {
+  const say = (en, ar) => isArabic ? ar : en;
+  const make = (tag, cls, text) => {
+    const n = document.createElement(tag);
+    n.className = cls;
+    if (text) n.textContent = text;
+    if (tag === 'button') n.type = 'button';
+    return n;
+  };
+  const link = (href, text, cls = '') => {
+    const n = make('a', cls, text);
+    n.href = href;
+    return n;
+  };
+  const ranges = new Map(productIndex.map(p => [p.key, tr(p.name)]));
+  const catalogue = 'collection.html';
+  const allLabel = say('All 21 product ranges', 'جميع فئات المنتجات الـ٢١');
+  const drawMenu = () => {
+    const mast = document.querySelector('header .brand')?.parentElement;
+    if (!mast || !('showPopover' in HTMLElement.prototype)) return;
+    const panel = make('div','range-menu');
+    panel.id = 'range-menu';
+    panel.setAttribute('popover','auto');
+    panel.setAttribute('role','navigation');
+    panel.setAttribute('aria-label', tr('Products'));
+    const top = make('div','rm-top');
+    const dismiss = make('button','rm-close','×');
+    dismiss.setAttribute('aria-label', tr('Close'));
+    top.append(link(catalogue, allLabel + (isArabic ? ' ←' : ' →')), dismiss);
+    const layout = make('div','rm-layout');
+    const art = make('div','rm-photo');
+    const picture = make('img','');
+    picture.alt = '';
+    art.append(picture);
+    const preview = key => {
+      if (picture.dataset.key === key || matchMedia('(max-width:1100px)').matches) return;
+      picture.dataset.key = key;
+      picture.src = 'studio/' + key + '-1.webp';
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        picture.animate([{opacity:.45,transform:'scale(1.04)'},{opacity:1,transform:'scale(1)'}],{duration:250});
+    };
+    const groups = [
+      [say('Piping & flow','الأنابيب والتحكم بالتدفق'), 'pipes butt-weld flanges forged valves compression strainers'],
+      [say('Materials & sealing','المواد وموانع التسرب'), 'steel bars fasteners gaskets insulation blinds mesh'],
+      [say('Plant equipment','معدات المنشآت'), 'boiler exchanger demisters fire cooling solar forklift']
+    ];
+    for (const [name,keys] of groups) {
+      const group = make('div','rm-group');
+      group.append(make('b','',name));
+      for (const key of keys.split(' ')) {
+        const item = link(key+'.html',ranges.get(key));
+        item.onpointerenter = item.onfocus = () => preview(key);
+        group.append(item);
+      }
+      layout.append(group);
+    }
+    layout.append(art);
+    const foot = make('div','rm-foot');
+    foot.append(link('index.html#engineering',tr('Engineering Studio')),
+      link('shutdowns.html',tr('Shutdowns and turnarounds')),
+      link('hf-alkylation.html',tr('HF alkylation service')));
+    panel.append(top,layout,foot);
+    document.body.append(panel);
+    let opener, timer;
+    const close = () => {clearTimeout(timer); panel.hidePopover();};
+    const focusBack = () => {close(); opener?.focus();};
+    dismiss.onclick = focusBack;
+    panel.addEventListener('click',e => {if (e.target.closest('a')) {close();closeMenu();}});
+    const triggers = [];
+    for (const anchor of mast.querySelectorAll('nav a[href^="collection.html"]')) {
+      const mobile = !!anchor.closest('.mobileNav');
+      const wrap = make('div','rm-trigger');
+      const toggle = make('button','rm-down');
+      toggle.setAttribute('aria-label',say('Browse product categories','تصفح فئات المنتجات'));
+      toggle.setAttribute('aria-controls',panel.id);
+      toggle.setAttribute('aria-expanded','false');
+      triggers.push(toggle);
+      anchor.replaceWith(wrap);
+      wrap.append(anchor,toggle);
+      const open = focus => {
+        clearTimeout(timer);
+        opener = toggle;
+        if (!panel.matches(':popover-open')) {
+          panel.style.top = mast.getBoundingClientRect().bottom+'px';
+          panel.showPopover({source:toggle});
+          panel.scrollTop = 0;
+          if (!mobile) preview('valves');
+        }
+        if (focus) top.firstChild.focus();
+      };
+      toggle.onclick = e => {
+        e.stopPropagation();
+        if (panel.matches(':popover-open')) close(); else open(true);
+      };
+      anchor.onkeydown = e => {if (e.key === 'ArrowDown') {e.preventDefault();open(true);}};
+      if (!mobile) {
+        wrap.onpointerenter = e => {
+          if (e.pointerType === 'mouse') {clearTimeout(timer);timer = setTimeout(()=>open(false),140);}
+        };
+        wrap.onpointerleave = () => {clearTimeout(timer);timer = setTimeout(close,250);};
+      }
+    }
+    panel.addEventListener('keydown', e => {
+      if (e.key !== 'Tab') return;
+      if (e.shiftKey && e.target === top.firstChild) {e.preventDefault();focusBack();}
+      if (!e.shiftKey && e.target === foot.lastChild) {e.preventDefault();focusBack();}
+    });
+    panel.onpointerenter = () => clearTimeout(timer);
+    panel.onpointerleave = e => {
+      if (e.pointerType === 'mouse' && !panel.contains(document.activeElement)) timer = setTimeout(close,300);
+    };
+    panel.addEventListener('toggle', () => {
+      const active = panel.matches(':popover-open');
+      triggers.forEach(b => b.setAttribute('aria-expanded',String(active && b===opener)));
+      mast.classList.toggle('range-open',active);
+    });
+    document.addEventListener('focusin',e=>{
+      if (panel.matches(':popover-open') && !panel.contains(e.target) && !e.target.closest('.rm-trigger')) close();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && panel.matches(':popover-open')) {
+        e.preventDefault();e.stopPropagation();focusBack();
+      }
+    },true);
+    const breakpoint = matchMedia('(max-width:1100px)');
+    breakpoint.addEventListener('change', () => {close();closeMenu();});
+  };
+  drawMenu();
+
+  const home = document.querySelector('.home-flow');
+  if (!home) return;
+  const grid = home.querySelector('#materials .productgrid');
+  const cards = [...grid.querySelectorAll('.pcard')];
+  const viewer = make('section','material-closeup');
+  const heading = make('h2','',say('Materials up close','المواد عن قرب'));
+  heading.id = 'closeup-title';
+  viewer.setAttribute('aria-labelledby', heading.id);
+  viewer.append(heading, make('p','',say('Select a product to inspect its finish, edges and machining.',
+    'اختر منتجًا لمعاينة سطحه وحوافه وتفاصيل تصنيعه.')));
+  // Keep the floating chat shortcut clear of the product controls.
+  const chat = document.querySelector('.wa-float');
+  if (chat && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      chat.classList.toggle('over-selector', entry.isIntersecting);
+    }, {rootMargin:'-10% 0px 0px'}).observe(viewer);
+  }
+  const showcase = make('div','range-studio');
+  const controls = make('div','rs-controls');
+  const frame = make('div','rs-frame');
+  const open = link('', '', 'rs-open');
+  const photo = make('img','rs-photo');
+  photo.loading = 'lazy';
+  photo.alt = '';
+  const title = make('span','rs-title');
+  title.setAttribute('aria-live','polite');
+  const corner = make('span','rs-arrow',isArabic?'↖':'↗');
+  corner.setAttribute('aria-hidden','true');
+  open.append(photo,title,corner);
+  const swap = make('button','rs-swap');
+  const counter = make('span','rs-counter');
+  counter.dir = 'ltr';
+  frame.append(open,counter,swap);
+  let current = 0, detail = false;
+  const render = () => {
+    const card = cards[current];
+    const name = card.querySelector('h3').textContent;
+    open.href = card.href;
+    title.textContent = name;
+    counter.textContent = '0'+(current+1)+'  /  0'+cards.length;
+    const key = card.getAttribute('href').split('.')[0];
+    photo.src = 'studio/'+key+'-'+(detail ? 3 : 1)+'.webp';
+    swap.textContent = detail ? say('−  Full view','−  عرض كامل') : say('+  Detail','+  التفاصيل');
+    swap.setAttribute('aria-pressed',String(detail));
+    [...controls.children].forEach((n,i)=>n.setAttribute('aria-pressed',String(i===current)));
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      photo.animate([{opacity:.3,transform:'scale(1.055)'},{opacity:1,transform:'scale(1)'}],{duration:380,easing:'ease-out'});
+  };
+  cards.forEach((card,i)=>{
+    const b = make('button','rs-choice');
+    b.append(make('small','','0'+(i+1)),make('span','',card.querySelector('h3').textContent),make('i','',isArabic?'←':'→'));
+    b.onclick = () => {current=i;detail=false;render();};
+    controls.append(b);
+  });
+  swap.onclick = () => {detail=!detail;render();};
+  showcase.append(controls,frame);
+  viewer.append(showcase);
+  grid.closest("#materials").after(viewer);
+  render();
+  const wall = home.querySelector('.pt-grid');
+  const more = make('button','partner-more');
+  wall.id = 'partner-grid';
+  more.setAttribute('aria-controls',wall.id);
+  const collapse = folded => {
+    wall.classList.toggle('folded',folded);
+    more.setAttribute('aria-expanded',String(!folded));
+    more.textContent = folded ? say('Show all partners  +','عرض جميع الشركاء  +') : say('Show fewer  −','عرض أقل  −');
+  };
+  more.onclick = () => {
+    const wasOpen = !wall.classList.contains('folded');
+    collapse(wasOpen);
+    if (wasOpen) wall.closest('.pt-board').scrollIntoView({block:'start'});
+  };
+  home.querySelector('.pt-tabs').addEventListener('click', e => {
+    if (e.target.closest('button')) collapse(false);
+  });
+  wall.after(more);
+  collapse(false);
+});
