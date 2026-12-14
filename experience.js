@@ -104,6 +104,22 @@
       };
       filter.onchange();box.append(filter,open,detail);return box;
     }));
+    if(ps.length>1){
+      const rows=[...table.rows].slice(1);
+      function mark(){
+        for(const r of rows){
+          const values=[...r.cells].slice(1).map(c=>c.textContent.trim());
+          const differs=new Set(values).size>1;
+          r.classList.toggle('ws-diff',differs);
+          r.hidden=diff.getAttribute('aria-pressed')==='true'&&!differs;
+        }
+      }
+      const diff=btn(isArabic?'الفروق فقط':'Differences only',()=>{
+        diff.setAttribute('aria-pressed',String(diff.getAttribute('aria-pressed')!=='true'));mark();
+      });
+      diff.setAttribute('aria-pressed','false');bar.append(diff);
+      table.addEventListener('change',mark);mark();
+    }
     scroll.append(table);modal.append(scroll);
   }
   function quick(p){
@@ -235,4 +251,7 @@
     }
   }
   update();
+  const style=el('link');style.rel='stylesheet';style.href='workspace.css';document.head.append(style);
+  import('./workspace.js').then(({mount})=>mount({grid,gallery,current,tools,quick,facts,byKey,panel,modal,update,pick}))
+    .catch(err=>console.error('Product workspace',err));
 })();
