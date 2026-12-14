@@ -102,6 +102,22 @@
     if(!reducedMotion())document.querySelectorAll('.rfq-count').forEach(n=>n.animate([{transform:'scale(1)'},{transform:'scale(1.45)'},{transform:'scale(1)'}],{duration:380}));
     $('#search-status').textContent=tr('Added to your RFQ list')+' · '+tr(p.name);
   }
+  // Import only catalogue keys and explicit quantities. Never infer a size or grade.
+  window.addAssemblyDraft = entries => {
+    if(!Array.isArray(entries)||!entries.length||entries.length>5)return false;
+    const lines=[];
+    for(const {key,qty} of entries){
+      const p=productIndex.find(item=>item.key===key);
+      if(!p||!Number.isInteger(qty)||qty<1||qty>99999)return false;
+      lines.push({key,name:p.name,type:'',qty,unit:key==='pipes'?'m':'pcs',
+        note:isArabic?'مجموعة توضيحية · يرجى تأكيد المواصفات والتوافق':'Illustrative assembly · confirm specification and compatibility'});
+    }
+    restore();
+    if(project.lines.length+lines.length>100)return false;
+    project.lines.push(...lines);
+    save();
+    return true;
+  };
   function compute(text=query.value){
     const terms=words(materialQuery(text)),filter=MATS.find(m=>m[0]===mat)[2];
     const hits=[];
