@@ -361,3 +361,87 @@ document.addEventListener('DOMContentLoaded', () => {
   wall.after(more);
   collapse(false);
 });
+
+// Amethyst preview. Keep the current catalogue, film, service pages and RFQ flow.
+;(()=>{
+  const html=document.documentElement,ar=html.lang==='ar',t=(en,arabic)=>ar?arabic:en;
+  html.classList.add('amethyst');
+  if(!document.querySelector('link[href="amethyst.css"]')){
+    const style=document.createElement('link');style.rel='stylesheet';style.href='amethyst.css';document.head.append(style);
+  }
+  const el=(name,cls='',text='')=>{const n=document.createElement(name);n.className=cls;n.textContent=text;return n};
+  const path=(page,hash='')=>page+'.html'+(ar?'?lang=ar':'')+hash;
+  const link=(parent,href,label)=>{const a=el('a','',label);a.href=href;parent.append(a);return a};
+  const icons={
+    find:'M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 1 1 0 15ZM16 16l5 5',
+    studio:'M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5M12 12v10',
+    rfq:'M6 3h9l4 4v14H5V3h1Zm8 0v5h5M9 12h6m-6 4h4',
+    arrow:'M4 12h16m-6-6 6 6-6 6',
+    compass:'M12 2a10 10 0 1 0 0 20 10 10 0 1 0 0-20Zm4 6-2.5 5.5L8 16l2.5-5.5L16 8Z'
+  };
+  function icon(id){
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+    const line=document.createElementNS(svg.namespaceURI,'path');line.setAttribute('d',icons[id]);svg.append(line);return svg;
+  }
+  const titles=[t('Find materials','البحث عن المواد'),t('Engineering Studio','الاستوديو الهندسي'),t('My enquiry','طلب التسعير')];
+  const hero=document.querySelector('.home-flow .hero'),campaign=document.querySelector('.campaign');
+  function silk(target){
+    const silk=el('div','am-silk');
+    silk.setAttribute('aria-hidden','true');
+    silk.innerHTML='<svg viewBox="0 0 920 800" preserveAspectRatio="none"><defs><linearGradient id="am-light" x1="0%" y1="90%" x2="100%" y2="12%"><stop stop-color="#271252" stop-opacity="0"/><stop offset=".52" stop-color="#8b63eb" stop-opacity=".53"/><stop offset="1" stop-color="#efdfff" stop-opacity=".84"/></linearGradient><linearGradient id="am-dark" x1="0%" y1="100%" x2="85%" y2="10%"><stop stop-color="#130633" stop-opacity="0"/><stop offset=".75" stop-color="#482181" stop-opacity=".54"/><stop offset="1" stop-color="#220d54" stop-opacity=".12"/></linearGradient></defs><path fill="url(#am-light)" d="M-20 800C470 650 710 520 955 -60L955 325C700 605 475 715 -20 800Z"/><path fill="url(#am-dark)" d="M-20 800C540 674 655 437 955 223V800Z"/><path fill="url(#am-light)" opacity=".53" d="M95 810C712 615 810 410 947 45V190C811 422 661 664 95 810Z"/><path fill="none" stroke="url(#am-light)" stroke-width="1.4" d="M0 800C497 663 742 489 950 28"/></svg>';
+    target.append(silk);
+  }
+  if(hero){
+    silk(hero);
+    const inner=hero.querySelector('.heroInner'),proof=inner.querySelector('.heroPill'),film=hero.querySelector('.filmbar');
+    const consoleBox=el('section','am-desk'),tabs=el('div','am-tabs'),body=el('div','am-body');
+    consoleBox.id='material-desk';consoleBox.setAttribute('aria-label',t('Material services','خدمات المواد'));
+    hero.after(consoleBox);consoleBox.append(tabs,body);
+    const panels=titles.map(()=>el('div','am-pane'));
+    const choices=titles.map((name,i)=>{
+      const b=el('button','am-tab',name);b.type='button';b.prepend(icon(['find','studio','rfq'][i]));
+      b.setAttribute('aria-controls','desk-'+i);panels[i].id='desk-'+i;
+      b.onclick=()=>show(i);tabs.append(b);body.append(panels[i]);return b;
+    });
+    choices[2].append(el('span','rfq-count','0'));
+    function show(i){
+      panels.forEach((panel,j)=>{panel.hidden=i!==j;choices[j].setAttribute('aria-pressed',String(i===j))});
+    }
+    show(0);
+    const region=link(tabs,'#footprint',t('Explore our network','استكشف شبكتنا'));region.prepend(icon('compass'));
+    const form=el('form','am-finder');
+    const query=el('input'),family=el('select'),submit=el('button','am-submit',t('Search products','بحث عن المنتجات'));
+    query.type='search';query.placeholder=t('Product, grade or standard','المنتج أو الدرجة أو المواصفة');
+    query.autocomplete='off';query.maxLength=140;
+    [t('All 21 ranges','جميع الفئات الـ21'),t('Piping & connections','الأنابيب والوصلات'),t('Process materials','مواد العمليات'),t('Plant equipment','معدات المصانع')].forEach((s,i)=>family.add(new Option(s,String(i-1))));
+    const inputLabel=el('label','',t('What do you need?','ما الذي تحتاجه؟')),selectLabel=el('label','',t('Product category','فئة المنتج'));
+    inputLabel.append(query);selectLabel.append(family);submit.append(icon('arrow'));form.append(inputLabel,selectLabel,submit);panels[0].append(form);
+    form.onsubmit=e=>{
+      e.preventDefault();
+      const url=new URL(path('collection','#browse'),location.href);
+      if(query.value.trim())url.searchParams.set('find',query.value.trim());
+      if(family.value!=='-1')url.searchParams.set('category',family.value);
+      location.assign(url);
+    };
+    const studios=el('div','am-models');panels[1].append(studios);
+    for(const [key,name,hash] of [['pipes',t('Pipes & tubes','الأنابيب والمواسير'),'studio'],['flanges',t('Flanges','الفلنجات'),'dimensions'],['valves',t('Valves','الصمامات'),'dimensions'],['bars',t('Round bars','القضبان المستديرة'),'sizes']]){
+      const a=link(studios,path(key,'#'+hash),name);const im=el('img');im.alt='';im.src='studio/'+key+'-1.webp';im.loading='lazy';a.prepend(im);a.append(icon('arrow'));
+    }
+    const draft=el('div','am-request'),caption=el('div');
+    caption.append(el('strong','',t('Ready for a quotation?','هل أنت جاهز لطلب عرض سعر؟')),el('span','',t('Review your list, import an Excel file or attach a specification.','راجع قائمتك أو استورد ملف إكسل أو أرفق المواصفات.')));
+    const open=el('button','am-submit',t('Open enquiry','فتح الطلب'));open.type='button';open.append(icon('arrow'));
+    open.onclick=()=>document.querySelector('header .open-list').click();
+    draft.append(caption,open);panels[2].append(draft);
+    film.append(proof);
+    const explore=inner.querySelector('.heroCtas a');explore.append(icon('arrow'));
+  }
+  if(campaign)silk(campaign);
+  document.addEventListener('DOMContentLoaded',()=>{
+    document.title='Amethyst · '+document.title;
+    const first=document.querySelector('#materials .secHead');
+    if(first){
+      const jump=link(first,path('collection','#browse'),t('Browse by specification','تصفّح حسب المواصفات'));jump.className='am-spec';jump.append(icon('arrow'));
+    }
+  });
+})();
