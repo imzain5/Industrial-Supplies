@@ -361,3 +361,90 @@ document.addEventListener('DOMContentLoaded', () => {
   wall.after(more);
   collapse(false);
 });
+
+// Preview identity and shortcuts. Each branch loads only its own design.
+;(()=>{
+ const number='04',name='Industrial Titanium',slug='industrial-titanium';
+ const html=document.documentElement,ar=html.lang==='ar',t=(a,b)=>ar?b:a;
+ html.dataset.concept=number;
+ const sheet=document.createElement('link');sheet.rel='stylesheet';sheet.href='concept.css';document.head.append(sheet);
+ const make=(tag,cls,text='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=text;return el};
+ const bar=make('div','design-bar'),badge=make('b','design-name','Preview '+number+'  /  '+name);
+ badge.dir='ltr';badge.dataset.original='';
+ const shortcuts=make('div','design-shortcuts');
+ bar.append(badge,shortcuts);
+ const route=file=>file+'.html?preview='+number+'-'+slug+(ar?'&lang=ar':'');
+ function link(root,href,title){
+   const a=make('a','',title);a.href=href;root.append(a);return a;
+ }
+ link(shortcuts,route('index'),t('Home','الرئيسية'));
+ link(shortcuts,route('collection'),t('Catalogue','الكتالوج'));
+ link(shortcuts,route('pipes'),t('Pipes','الأنابيب'));
+ const quote=make('button','',t('RFQ','طلب سعر'));quote.type='button';quote.onclick=()=>document.querySelector('header .open-list')?.click();shortcuts.append(quote);
+ const language=link(shortcuts,'index.html?lang='+(ar?'en':'ar')+'&preview='+number+'-'+slug,ar?'EN':'العربية');
+ language.lang=ar?'en':'ar';
+ document.body.append(bar);
+ const headline=document.querySelector('.heroInner h1'),hero=document.querySelector('.hero');
+ const phrases={
+  '01':[t('Industrial supply.','توريدات صناعية.'),t('Since 1993.','منذ 1993.')],
+  '02':[t('From the Emirates.','من الإمارات.'),t('Since 1993.','منذ 1993.')],
+  '03':[t('Piping and alloys','أنابيب وسبائك'),t('for energy.','لقطاع الطاقة.')],
+  '04':[t('Industrial','توريدات'),t('supply.','صناعية.')]
+ };
+ if(headline){
+   const [first,second]=phrases[number];
+   headline.replaceChildren(first,document.createElement('br'),make('em','',second));
+   const copy=document.querySelector('.heroInner'),proof=copy.querySelector('.heroPill');
+   const block=make('div','design-feature');
+   if(number==='01'){
+     const list=make('div','design-links');
+     list.append(make('small','',t('Specialist supply','توريدات متخصصة')));
+     for(const [path,label] of [['pipes',t('Pipes & tubes','الأنابيب والمواسير')],['flanges',t('Industrial flanges','الفلنجات الصناعية')],['valves',t('Industrial valves','الصمامات الصناعية')]]){
+       const a=link(list,route(path),label);a.append(make('span','','↗'));
+     }
+     block.append(list);hero.append(block);
+   }
+   if(number==='02'){
+     proof.before(copy.querySelector('.label'));copy.append(proof);
+   }
+   if(number==='03'){
+     const search=make('button','design-search',t('Search by product, grade or standard','ابحث عن منتج أو درجة أو مواصفة'));
+     search.type='button';search.onclick=()=>document.querySelector('header .open-search').click();
+     search.append(make('span','','↗'));copy.querySelector('.lead').after(search);
+     block.append(proof);hero.append(block);
+   }
+   if(number==='04'){
+     const summary=make('div','design-spec');
+     summary.append(copy.querySelector('.lead'),copy.querySelector('.heroCtas'));
+     copy.append(summary);
+   }
+ }
+ const campaign=document.querySelector('.campaign-copy');
+ if(campaign&&number!=='02'){
+   const direct=make('div','design-index');
+   for(const [id,label] of [['pipes',t('Pipes','أنابيب')],['valves',t('Valves','صمامات')],['flanges',t('Flanges','فلنجات')]]){
+     const a=link(direct,route(id),label);a.append(make('span','','↗'));
+   }
+   campaign.append(direct);
+ }
+ const tag=()=>{document.title='['+number+' · '+name+'] '+document.title};
+ document.addEventListener('DOMContentLoaded',()=>{
+   tag();
+   const modal=document.querySelector('#rfq-panel .rfq-side-top');
+   if(modal){const mini=badge.cloneNode(true);mini.className='design-mini';modal.before(mini)}
+   const grid=document.querySelector('.fullcatalogue');
+   if(grid){
+     [...grid.querySelectorAll('.range-card')].forEach((row,i)=>{
+       const tile=row.querySelector('.stage');
+       if(!tile)return;
+       if(number==='04'||number==='01')tile.append(make('small','design-id',(number==='04'?'IS / ':'')+String(i+1).padStart(2,'0')));
+       if(number==='02'||number==='03'){
+         const bar=row.querySelector('.card-tools'),more=make('button','design-more',t('More tools +','أدوات إضافية +'));
+         more.type='button';more.setAttribute('aria-expanded','false');
+         more.onclick=()=>{const on=row.classList.toggle('tools-open');more.setAttribute('aria-expanded',String(on));more.textContent=on?t('Fewer tools −','إخفاء الأدوات −'):t('More tools +','أدوات إضافية +')};
+         bar.append(more);
+       }
+     });
+   }
+ });
+})();

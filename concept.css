@@ -1,0 +1,225 @@
+/* Scope this art direction to the preview. */
+html[data-concept]{--paper:var(--surface);--ink:var(--deep);--orange:var(--signal);--navy:var(--deep);--gold:var(--metal);--gold-ink:var(--tone);--band:32px;scroll-padding-top:114px}
+html[data-concept] body{padding-top:var(--band);background:var(--surface);--pd-ink:var(--deep);--pd-line:color-mix(in srgb,var(--metal) 38%,transparent)}
+html[data-concept] body>header:is(.mast,.solid){top:var(--band);border-radius:0}
+.design-bar{position:fixed;inset:0 0 auto;z-index:89;display:flex;align-items:center;justify-content:space-between;gap:8px;height:var(--band);padding-inline:3vw;background:var(--bar);color:var(--bartext);font:600 12px/1 'Instrument Sans',PlexArabic,sans-serif}
+.design-name,.design-mini{font:600 11px/1.4 'Instrument Sans',sans-serif;letter-spacing:.13em;text-transform:uppercase;white-space:pre}
+.design-name:before{content:"";display:inline-block;width:6px;height:6px;background:currentColor;margin-inline-end:10px;vertical-align:2px}
+.design-shortcuts{display:flex;gap:20px;align-items:center}
+.design-shortcuts :is(button,a){display:inline-block;cursor:pointer;color:inherit;background:none;border:none;padding:6px 0;font:inherit}
+.design-shortcuts :is(button,a):hover{text-decoration:underline;text-underline-offset:3px}
+.design-mini{color:var(--metal);text-align:center;margin-bottom:0}
+html[data-concept] .pd-progress{top:var(--band)}
+html[data-concept] body header nav:not(.mobileNav) a:after{background:var(--signal)}
+html[data-concept] body header.mast:is(.scrolled,:focus-within,:hover),html[data-concept] header .mobileNav.open{background:var(--deep);color:white}
+html[data-concept] .range-menu{background:var(--surface);color:var(--deep);max-height:calc(100dvh - 116px)}
+html[data-concept] .rm-top{background:inherit}
+html[data-concept] :is(.rm-group b,.range-menu a:hover,.kicker,.pd-kicker,.label,.card-spec span){color:var(--tone)}
+html[data-concept] #main .hero .label,html[data-concept] #main .campaign .label,html[data-concept] .dark .kicker{color:var(--metal)}
+html[data-concept] #main .hero h1,html[data-concept] #main .hero h1 em{font-family:var(--display);font-weight:var(--weight);font-style:normal;letter-spacing:var(--tracking);text-shadow:none}
+html[data-concept] #main .hero h1 em{background:none;color:var(--highlight);-webkit-text-fill-color:currentColor;padding:0}
+html[data-concept] #main .heroPill b{color:var(--highlight)}
+html[data-concept] #main .heroInner .lead{font-weight:400;max-width:48ch;font-size:clamp(16px,1.24vw,21px)}
+html[data-concept] #main .hero{background:var(--deep)}
+html[data-concept] #main .hero video{filter:var(--grade)}
+html[data-concept] #main .hero .filmbar{bottom:18px;height:62px;border-color:#ffffff4d}
+html[data-concept] #main .hero .track i{background:var(--signal)}
+html[data-concept] body header:is(.mast,.solid) .buyer-nav button.open-list,html[data-concept] body header.mast:not(.scrolled):not(:focus-within):not(:hover) .buyer-nav .open-list,html[data-concept] #main .button:not(:disabled),html[data-concept] #rfq-panel.eq .eq-footer :is(.eq-next,.button){background:var(--signal)!important;color:var(--on)!important;border-radius:var(--curve)!important;box-shadow:none!important}
+html[data-concept] #main :is(.button,.ghost),html[data-concept] #main .heroCtas a{border-radius:var(--curve);transition:transform .3s ease,filter .3s ease}
+html[data-concept] #main :is(.button,.ghost):hover{transform:translateY(-2px);filter:brightness(1.07)}
+html[data-concept] #main :is(.metrics,.rail,.studio-invite,.studio-band,.pt,.bento),html[data-concept] .mega{background:var(--deep);color:white}
+html[data-concept] #main :is(.statement,.sectors,.collection,.footprint,.producttop,.split2,.product-nav){background-color:var(--surface);color:var(--deep)}
+html[data-concept] #main :is(.sector,.pcase,.widepic,.stage,.multi .photo,.pt-cell,.svc-card,.rm-photo),html[data-concept] .range-menu .rm-photo{border-radius:var(--curve)}
+html[data-concept] #main :is(.sector,.pcase,.widepic) img{filter:var(--grade)}
+html[data-concept] #main :is(.collection h2,.h2,.productcopy h1,.campaign h1,.caption h3,.studio-invite h2,.bento h2){font-family:var(--display);font-weight:var(--weight);letter-spacing:var(--tracking)}
+html[data-concept] #main :is(.studio-band span,.studio-invite .atelier-label,.rail .kicker,.pt em,.bento em,.metrics strong){color:var(--metal)}
+html[data-concept] #main :is(.statement,.sectors,.bento,.rail,.collection,.pt,.split2,.footprint,.studio-invite) em{font:inherit;letter-spacing:inherit}
+html[data-concept] #main .campaign-copy>h1{font-family:var(--display)}
+html[data-concept] #main .campaign-copy>h1 em{font:inherit;letter-spacing:inherit;color:var(--highlight)}
+.design-index{display:flex;flex-wrap:wrap;gap:20px;margin:20px 0 0;color:white}
+.design-index a{display:inline-flex;align-items:center;gap:12px;font-size:15px;padding:8px 0;border-bottom:1px solid #ffffff90}
+.design-index a:hover,.design-feature a:hover{color:var(--highlight)}
+html[data-concept] #main .producttop{background:var(--surface)}
+html[data-concept] #main .producttop .productcopy h1{line-height:1.02}
+html[data-concept] #main .productcopy .config{border-radius:var(--curve)}
+html[data-concept] #main .stage{position:relative}
+.design-id{position:absolute;top:15px;inset-inline-start:15px;z-index:2;font:600 12px var(--mono);color:var(--deep);background:#ffffffec;padding:6px 9px}
+html[data-concept] #main .range-card:not(.tools-open) .card-tools:has(.design-more)~.ws-card{display:none}
+html[data-concept] #main .ws-engineering .range-card .card-tools:has(.design-more)~.ws-card{display:flex}
+html[data-concept] #main .ws-engineering .design-more{display:none}
+html[data-concept] #main .card-tools{flex-wrap:wrap}
+html[data-concept] #main :is(.card-tools,.ws-card,.filters,.ws-toggle,.tools) button,html[data-concept] #main .ws-toggle{border-radius:var(--curve)}
+html[data-concept] #main :is(.filters button[aria-pressed=true],.ws-toggle button[aria-pressed=true],.tools .featured){background:var(--deep);color:white}
+html[data-concept] #rfq-panel.eq{--paper:var(--surface);--ink:var(--deep);--gold:var(--metal);--bronze:var(--tone);border-radius:var(--curve)}
+html[data-concept] #rfq-panel.eq .rfq-side{background:linear-gradient(155deg,var(--second),var(--deep) 75%)}
+html[data-concept] #rfq-panel.eq .eq-frame{background:var(--surface)}
+html[data-concept] #rfq-panel.eq :is(.eq-btn,.eq-document,.rfq-line,.eq-drop,input,select,textarea){border-radius:var(--curve)}
+html[data-concept] #rfq-panel.eq .eq-step[aria-current=step]{border-color:var(--tone)}
+html[data-concept] #rfq-panel.eq .panel-heading h2{font-family:var(--display);letter-spacing:var(--tracking);font-weight:var(--weight);font-size:clamp(34px,3.6vw,56px)}
+html[data-concept] #rfq-panel.eq .eq-btn[aria-pressed=true]{background:var(--deep);color:white}
+html[data-concept] #rfq-panel.eq .eq-pager button{border-radius:50%}
+html[data-concept] #rfq-panel.eq .rfq-tag .rfq-card{border-radius:max(5px,var(--curve))}
+html[data-concept] .wa-float{background:var(--deep)}
+html[data-concept][dir=rtl]{--display:PlexArabic,sans-serif;--tracking:0}
+html[data-concept][dir=rtl] #main :is(h1,h2,.h2,.productcopy h1,.hero h1,.campaign h1,.caption h3){line-height:1.32;letter-spacing:0}
+@media(max-width:760px){
+ .design-shortcuts a:not([lang]){display:none}
+ .design-shortcuts{gap:12px}
+ .design-name,.design-mini{font-size:10px;letter-spacing:.065em;white-space:nowrap}
+ .design-mini{display:none}
+ html[data-concept] #main .hero .heroInner{padding:106px 6vw 122px}
+ html[data-concept] #main .hero .heroInner h1{font-size:clamp(39px,11vw,76px);line-height:1.05}
+ html[data-concept] #main .hero .lead{font-size:16px}
+ html[data-concept] #main .hero .heroCtas{gap:10px}
+ html[data-concept] #main .hero .heroCtas>*{font-size:14px;padding-inline:13px;flex:0 1 auto}
+ html[data-concept] #main .hero .filmbar{height:52px;bottom:18px}
+ html[data-concept] #main .campaign-copy{max-width:100%}
+ html[data-concept] #main .campaign h1{font-size:clamp(47px,12vw,76px)}
+ html[data-concept] #main .producttop .productcopy h1{font-size:clamp(39px,9.5vw,62px)}
+ html[data-concept] #rfq-panel.eq .panel-heading h2{font-size:clamp(26px,7vw,37px)}
+}
+@media(prefers-reduced-motion:reduce){html[data-concept] #main :is(.heroInner,.hero h1,.design-feature,.hero video,.heroCtas,.stage,.campaign-copy){animation:none!important;transition:none!important}}
+/* 04 · Industrial Titanium */
+html[data-concept]{--deep:#101315;--second:#343a3e;--tone:#964014;--signal:#ff722f;--metal:#e1e6e8;--highlight:#ff834b;--surface:#f2f3f3;--bar:#272c2f;--bartext:#f8f8f8;--on:#101315;--display:'Instrument Sans',Arial,sans-serif;--weight:700;--tracking:-.06em;--curve:0px;--grade:grayscale(.7) contrast(1.12)}
+.design-name:before{background:var(--signal)}
+html[data-concept] body>header:is(.mast,.solid){background:#101315;color:white;border-bottom:1px solid #ffffff32}
+html[data-concept] body>header :is(.open-search,.lang-switch,.menu){color:#fff!important}
+html[data-concept] body>header .mark{color:#ff722f}
+html[data-concept] body>header nav:not(.mobileNav) a{font:600 12px var(--mono);letter-spacing:.025em}
+#main section.hero{display:flex;flex-direction:column;align-items:stretch;justify-content:end;padding-top:82px;min-height:calc(100svh - 32px)}
+#main section.hero video{position:absolute;top:82px;bottom:auto;width:100%;height:calc(100% - 82px);object-position:center 56%}
+#main section.hero:after{background:linear-gradient(0deg,#080b0d 0%,#080b0d78 46%,transparent 76%);z-index:-1}
+#main section.hero .heroInner{display:grid;align-items:end;grid-template-columns:1.2fr 1fr;gap:30px 6vw;padding-block:clamp(220px,32vh,560px) 128px}
+#main section.hero .heroInner .label{grid-area:1/1;margin:0}
+#main section.hero .heroInner .heroPill{grid-area:1/2;align-self:end;margin:0}
+#main section.hero .heroInner h1{grid-area:2/1;font-size:clamp(62px,7.8vw,145px);line-height:.86;text-transform:uppercase;margin:0}
+#main .design-spec{grid-area:2/2;border-inline-start:3px solid var(--signal);padding-inline-start:25px;align-self:center}
+#main section.hero .design-spec .lead{font-size:clamp(17px,1.6vw,26px);line-height:1.3;max-width:35ch}
+#main .design-spec .heroCtas{gap:12px;margin-top:24px}
+#main .design-spec .heroCtas>*{font-size:14px;padding-inline:16px}
+html[data-concept] #main .metrics{background:#272c2f;margin:0;gap:1px;border-radius:0}
+#main .metric{border-top:1px solid #a9b0b6;padding-top:16px}
+#main .metric p,#main .kicker,#main .pd-kicker{text-transform:uppercase;font-family:var(--mono)}
+#main :is(.collection h2,.h2,.productcopy h1,.studio-invite h2,.pt h2,.bento h2){text-transform:uppercase}
+#main .campaign{min-height:clamp(370px,34vw,650px);padding-block:56px;align-items:center;background:#131719}
+#main .campaign .dunes{inset-inline-start:48%;filter:grayscale(1) contrast(1.12)}
+#main .campaign:after{background:linear-gradient(90deg,#121619 48%,transparent 48%)}
+#main .campaign h1{font-size:clamp(46px,5.7vw,110px);text-transform:uppercase;line-height:.91}
+#main .campaign-copy{max-width:45%}
+#main .campaign-copy .label{font-family:var(--mono)}
+#main .campaign-copy>p{max-width:42ch}
+#main .fullcatalogue:not(.ws-engineering){gap:1px;background:#b4babd;border:1px solid #b4babd}
+#main .fullcatalogue:not(.ws-engineering) .range-card{background:#f7f8f9;padding:16px;transition:box-shadow .25s}
+#main .fullcatalogue .range-card:hover{box-shadow:inset 0 3px 0 var(--signal)}
+#main .fullcatalogue .stage{filter:grayscale(1)}
+#main .design-id{color:#fff;background:#171a1b;border-inline-start:3px solid var(--signal)}
+#main .fullcatalogue .caption h3{text-transform:uppercase;letter-spacing:-.03em}
+#main .producttop .facts{font-family:var(--mono)}
+#main .producttop .facts>div{border-color:#989c9f}
+#main .producttop .multi .views{border-radius:0;background:#191c1e}
+#main .producttop .views button{border-radius:0}
+#main .producttop .views button[aria-pressed=true]{border-color:var(--signal)}
+#main .producttop .ws-toggle{margin-inline:0}
+#main .producttop .ws-entry{border-top:3px solid #161b1f;padding-top:14px}
+html[data-concept] .range-menu .rm-group{padding-inline-start:14px;border-inline-start:1px solid #ababab}
+html[data-concept] .range-menu .rm-group b{color:var(--deep)}
+html[data-concept] #rfq-panel.eq .rfq-side{background:linear-gradient(110deg,#272c2f,#121517 78%)}
+html[data-concept] #rfq-panel.eq .eq-step,html[data-concept] #rfq-panel.eq .eq-progress{font-family:var(--mono);text-transform:uppercase}
+html[data-concept] #rfq-panel.eq .rfq-line{box-shadow:none;border-bottom:1px solid #bbbbbb}
+html[data-concept] #rfq-panel.eq .panel-heading h2{text-transform:uppercase;font-size:clamp(30px,3vw,48px)}
+html[data-concept] #rfq-panel.eq .rfq-sum dd{font-family:var(--mono)}
+@media(min-width:1100px){
+ #main .producttop{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}
+ #main .producttop .productcopy{padding-inline-start:3vw;border-inline-start:1px solid #abb0b4}
+}
+@media(max-width:960px){
+ #main section.hero .heroInner{display:flex;flex-direction:column;align-items:flex-start;gap:20px;padding:160px 6vw 108px}
+ #main section.hero .heroInner h1{font-size:clamp(46px,12vw,88px)}
+ #main section.hero .design-spec{align-self:start;padding-inline-start:12px}
+ #main .campaign .dunes{inset:0}
+ #main .campaign:after{background:linear-gradient(90deg,#171a1ad9,#171a1a77)}
+ #main .campaign-copy{max-width:100%}
+}
+@media(prefers-reduced-motion:no-preference){
+ #main .design-spec{animation:precision .65s ease-out both}
+ @keyframes precision{from{opacity:0;transform:translateX(30px)}}
+}
+html[data-concept] #main .campaign-copy{position:relative;z-index:7}
+html[data-concept] #main .campaign-copy h1{z-index:7}
+html[data-concept] #main .campaign:after{z-index:6}
+html[data-concept] #main .campaign-caption{z-index:8}
+html[data-concept] #main .metrics{margin-top:0;border-radius:var(--curve)}
+html[data-concept] #main .hero .filmbar{inset-inline-end:max(104px,var(--side))}
+html[data-concept] #main .productcopy h1{background:none;color:var(--deep);-webkit-text-fill-color:currentColor}
+html[data-concept] body .quote-dock{background:var(--deep);border-radius:var(--curve);box-shadow:0 12px 28px #0002}
+html[data-concept] body .quote-dock .button{background:var(--signal);color:var(--on);border-radius:var(--curve)}
+html[data-concept] #main .design-more{background:none;color:var(--tone);font-size:13px;font-weight:600;border:1px solid transparent;padding:9px 6px}
+html[data-concept] #main .design-more:hover{border-color:currentColor}
+html[data-concept] #main .card-tools button{font-size:13px}
+html[data-concept] #main .productcopy .pd-ctas a:first-child{background:var(--deep);color:white;border-radius:var(--curve)}
+html[data-concept] #main .productcopy .pd-ctas a{border-radius:var(--curve)}
+html[data-concept] #main :is(.ws-card,.card-tools) button:hover{background:var(--deep);color:white}
+html[data-concept] .rfq-x.eq .rfq-side .design-mini{display:block;letter-spacing:.1em;font-size:11px;color:var(--metal);direction:ltr}
+html[data-concept="03"] body>header.mast:is(.scrolled,:focus-within,:hover,:has(.open)){background:white!important;color:var(--deep)!important}
+html[data-concept="03"] body>header.mast .mobileNav.open{color:white}
+html[data-concept="02"] #main .campaign:after{background:linear-gradient(#06132791,#0718327a,#09193490)}
+html[data-concept="02"] #main .hero:before{z-index:0}
+html[data-concept="02"] #main .hero .heroInner{z-index:1}
+html[data-concept="02"] #main .hero .filmbar{z-index:2}
+html[data-concept="04"] #main .design-spec a{background:#161a1e9e}
+html[data-concept="04"] #main .campaign-copy .design-index a{font-family:var(--mono)}
+html[data-concept][dir=rtl] #main .hero h1 em{font-style:normal;letter-spacing:0}
+html[data-concept][dir=rtl] #main :is(.hero h1,.hero .heroInner h1,.campaign-copy h1,.producttop .productcopy h1,.h2){line-height:1.3}
+html[data-concept][dir=rtl] #main .campaign-copy h1{font-size:clamp(42px,5.3vw,86px)}
+html[data-concept][dir=rtl] #main :is(.kicker,.rm-group b,.design-links small,.display,.hero .label,.hero h1,.h2 em,.pt h2 em,.bento h2 em){letter-spacing:0;font-family:PlexArabic,sans-serif;font-style:normal}
+html[data-concept][dir=rtl] #main .campaign:after{transform:scaleX(-1)}
+html[data-concept][dir=rtl] .range-menu .rm-group b{font-family:PlexArabic,sans-serif;letter-spacing:0;font-size:16px}
+html[data-concept][dir=rtl] header nav:not(.mobileNav) a{font-family:PlexArabic,sans-serif;letter-spacing:0}
+html[data-concept] #main .hero .heroInner .heroPill{line-height:1.4}
+html[data-concept] #main .hero .heroInner .label{line-height:1.4}
+html[data-concept] #main .hero .lead .rt-w{color:inherit}
+@media(max-width:960px){
+ html[data-concept] #rfq-panel.eq .rfq-side{gap:5px}
+ html[data-concept] #rfq-panel.eq .design-mini{font-size:10px}
+ html[data-concept] #main .hero .filmbar{inset-inline-end:86px}
+ html[data-concept] #main .campaign-copy p{max-width:42ch}
+ html[data-concept] #main .hero .heroCtas{gap:10px}
+ html[data-concept] .range-menu{max-height:calc(100dvh - 104px)}
+ html[data-concept] #main .hero .heroInner h1{font-size:clamp(37px,10.5vw,75px)}
+ html[data-concept="02"] #main .hero .heroInner h1{font-size:clamp(42px,12vw,76px)}
+ html[data-concept="04"] #main .hero .heroInner h1{font-size:clamp(43px,12vw,81px)}
+ html[data-concept] #main .hero .heroInner .lead{font-size:16px}
+ html[data-concept] #main .hero .heroInner .label{letter-spacing:0}
+}
+@media(max-width:380px){
+ .design-bar{padding-inline:8px}
+ .design-name{font-size:9px;letter-spacing:.025em}
+ .design-shortcuts{font-size:11px;gap:8px}
+ html[data-concept] #main .hero .heroCtas>*{font-size:13px;padding-inline:10px}
+}
+@media(min-width:961px) and (max-width:1190px){
+ html[data-concept] body>header nav:not(.mobileNav) a{font-size:11px}
+ html[data-concept] body>header nav:not(.mobileNav){gap:10px}
+ html[data-concept] body>header .buyer-nav{gap:7px}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-concept] #main .hero:before,html[data-concept] #main .hero:after,.design-links a,#main .design-spec{animation:none!important}
+}
+html[data-concept] #main .campaign .campaign-caption{inset-inline-end:max(105px,var(--side));inset-inline-start:auto}
+html[data-concept="04"] #main .hero .heroPill{text-shadow:0 2px 6px #000}
+html[data-concept="04"] #main .hero .heroPill b{color:#fff}
+html[data-concept="04"] #main .hero .design-spec{background:linear-gradient(90deg,#0d121764,transparent)}
+html[data-concept="03"] body header .rm-trigger .rm-down{color:inherit}
+html[data-concept] #main .hero :is(a,button):focus-visible{outline:2px solid #fff;outline-offset:5px}
+@media(max-width:760px){
+ html[data-concept] #main .campaign .campaign-caption{inset-inline-end:var(--side);max-width:75%}
+ html[data-concept="01"] .design-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:9px}
+ html[data-concept="01"] .design-links a{align-items:start;font-size:12px;line-height:1.4}
+ html[data-concept="04"] #main .hero .heroCtas>*{padding-inline:10px;font-size:13px}
+ html[data-concept="04"] #main .hero .heroCtas{gap:7px}
+}
+@media(min-width:961px) and (max-height:790px){
+ html[data-concept] #main .hero .heroInner{padding-top:126px;padding-bottom:114px}
+ html[data-concept="04"] #main .hero .heroInner{padding-top:205px}
+ html[data-concept="02"] #main .hero .heroInner h1{font-size:clamp(65px,7vw,95px)}
+}
