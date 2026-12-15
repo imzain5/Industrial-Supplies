@@ -1,6 +1,6 @@
 /* Energy desk. Live prices (/api/markets) and headlines (/api/news), drawn as charts, a range gauge,
    sparklines and a news wire; a weekly report calendar in Dubai time; barrel converters; source folders.
-   Reuses the site's motion: the curved tilted grid hero (tilted-grid.js), the scroll word reveal
+   Reuses the site's motion: the edge blur marquee hero (edge-marquee.js), the scroll word reveal
    (words.js), the magnifying dock and critically damped springs from the enquiry desk, and the glass
    folders (admin-folder.js). Everything degrades to plain text when a feed is down. */
 (() => {
@@ -43,17 +43,17 @@
   const clock = () => { const c = $('.en-clock'); if (c) c.textContent = dubai(Date.now(), {weekday: 'short', hour: '2-digit', minute: '2-digit'}) + T(' Dubai', ' بتوقيت دبي'); };
   clock(); setInterval(clock, 20000);
   const band = $('.en-band');
-  if (band && window.TiltedGrid) {
-    // Unsplash photographs mixed with the site's own project photos. A photo that fails to load
-    // is swapped for one of ours, so the band never shows an empty tile.
+  if (band && window.EdgeMarquee) {
+    // Three rows of Unsplash photographs mixed with the site's own project photos, melting at the
+    // sides (edge-marquee.js). A photo that fails to load is swapped for one of ours.
     const U = id => `https://images.unsplash.com/photo-${id}?w=900&q=70&auto=format&fit=crop`;
     const pics = [U('1516937941344-00b4e0337589'), 'media/project-raslaffan.jpg', U('1512453979798-5ea266f8880c'), 'media/roots/tanker.webp',
       U('1513828583688-c52646db42da'), 'media/project-habshan.jpg', U('1611273426858-450d8e3c9fce'), 'media/about-refinery.webp',
       U('1612892483236-52d32a0e0ac1'), 'media/project-shaybah.jpg', U('1605745341112-85968b19335b'), 'media/sector-oil-gas.jpg',
       U('1473341304170-971dccb5ac1e'), 'media/project-borouge.jpg', U('1621905252507-b35492cc74b4'), 'media/project-sadara.jpg'];
     const ours = pics.filter(p => p.startsWith('media/'));
-    TiltedGrid(band, {images: pics.map(src => ({src})), speed: 4.2, tileHeight: 30, axis: 64, curve: 78, fade: 14, gap: 7});
-    band.addEventListener('error', e => { const i = e.target; if (i.tagName === 'IMG' && !i.src.includes('/media/')) i.src = ours[Math.floor(Math.random() * ours.length)]; }, true);
+    EdgeMarquee(band, {images: pics.map(src => ({src})), fallbacks: ours, dragHost: $('.en-hero'), dragIgnore: 'a,button,input,.en-hero-copy,.en-heads',
+      cardWidth: 300, cardHeight: 212, phoneCardWidth: 150, phoneCardHeight: 106, cardGap: 24, rowGap: 24, radius: 18, speed: 30, edgeFade: 4});
   }
 
   /* ── small charts ───────────────────────────────────────── */

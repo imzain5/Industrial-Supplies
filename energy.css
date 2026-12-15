@@ -23,11 +23,19 @@
 
 /* Hero */
 .en-hero{background:#070b16;position:relative;min-height:min(100svh,940px);display:grid;grid-template-rows:1fr auto;padding:clamp(120px,16vh,170px) var(--side,5vw) 40px;overflow:hidden}
-.en-band{position:absolute;inset:0;z-index:0}
-.en-band:after{content:"";position:absolute;inset:0;background:linear-gradient(#070b16 0%,#070b16cc 22%,transparent 46%,transparent 74%,#070b16 100%);pointer-events:none}
-.en-band .tg-slice{background:#13203d}
-.en-band .tg-slice.tg-l{border-radius:12px 0 0 12px}.en-band .tg-slice.tg-r{border-radius:0 12px 12px 0}
-.en-band img{filter:saturate(.55) contrast(1.06) brightness(.82)}
+.en-band{position:absolute;inset:0;z-index:0;opacity:0;transition:opacity 1.2s ease}
+.en-band.em-ready{opacity:1}
+.en-band .em-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.en-band .em-flat{position:absolute;inset:0;pointer-events:none;-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.en-band .em-row{position:absolute;left:0;width:1px}
+.en-band .em-row img{position:absolute;top:0;max-width:none;object-fit:cover}
+/* Soft navy panel behind the headline so it stays readable over the photos. */
+.en-band:after{content:"";position:absolute;left:50%;top:44%;width:min(980px,100%);height:62%;transform:translate(-50%,-50%);pointer-events:none;
+  background:radial-gradient(closest-side,#070b16f2 0%,#070b16d9 55%,#070b1600 100%);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  -webkit-mask:radial-gradient(closest-side,#000 60%,transparent);mask:radial-gradient(closest-side,#000 60%,transparent)}
+.en-band canvas,.en-band .em-flat img{filter:saturate(.7) brightness(.86)}
+.en-hero.em-drag{cursor:grab}.en-hero.em-grabbing{cursor:grabbing}
+.en-hero.em-drag :is(.en-hero-copy,.en-heads){cursor:auto}
 .en-hero-copy{position:relative;z-index:1;max-width:920px;margin:0 auto;text-align:center}
 .en-status{display:inline-flex;align-items:center;gap:10px;margin:0 0 22px;padding:7px 14px;border:1px solid var(--hair);border-radius:99px;background:#0c152bb3;backdrop-filter:blur(10px);
   font:500 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;color:var(--t2)}
