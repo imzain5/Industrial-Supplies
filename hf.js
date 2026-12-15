@@ -126,6 +126,7 @@
     function render(){
       if(flat)return;
       draw(view).forEach(([x,y],i)=>{
+        marks[i].hidden=x<3||x>97||y<4||y>91;
         marks[i].style.left=x+'%';marks[i].style.top=y+'%';
       });
     }
@@ -141,7 +142,14 @@
         strip.scrollBy({left:active.getBoundingClientRect().left-strip.getBoundingClientRect().left+(active.offsetWidth-strip.clientWidth)/2,behavior:reduced.matches?'instant':'smooth'});
       }
       const from=view.yaw, to=-.42+(current-3)*.047;
-      stop();stop=tween(520,f=>{view.yaw=from+(to-from)*f;render()});
+      const origin=view.center,zoom=view.zoom||1;
+      const dest=closeUp?draw.sites[current]:[0,1.35,0];
+      stop();stop=tween(740,f=>{
+        view.yaw=from+(to-from)*f;
+        view.center=origin.map((v,i)=>v+(dest[i]-v)*f);
+        view.zoom=zoom+((closeUp?1.72:1)-zoom)*f;
+        render();
+      });
     }
     function visit(i){
       chips[(i+7)%7].click();
@@ -149,20 +157,52 @@
     button(nav,t('Previous area','المنطقة السابقة'),()=>visit(current-1),ar?'→':'←');
     nav.append(label);
     button(nav,t('Next area','المنطقة التالية'),()=>visit(current+1),ar?'←':'→');
-    const mode=button(tools,t('3D model','نموذج ثلاثي الأبعاد'),()=>switchView(false));
+    const mode=button(tools,t('Cinematic','سينمائي'),()=>switchView(false));
+    const blue=button(tools,t('Blueprint','مخطط هندسي'),()=>switchView(false,true));
     const scheme=button(tools,t('Flow diagram','مخطط التدفق'),()=>switchView(true));
-    function switchView(isFlat){
+    function switchView(isFlat,ink=false){
+      view.blueprint=Number(ink);
+      pane.classList.toggle('blueprint',ink);
+      pressed(blue,ink);
       flat=isFlat;overview.textContent=flat?original:tourCopy;
-      pane.hidden=flat;map.hidden=!flat;
-      pressed(mode,!flat);pressed(scheme,flat);
+      pane.hidden=flat;map.hidden=!flat;focus.hidden=flat;
+      pressed(mode,!flat&&!ink);pressed(scheme,flat);
       render();
     }
     const overview=$('#unit .lede');
     const original=overview.textContent;
     const tourCopy=t('Choose a numbered area or use the arrows to explore the seven areas and see the materials we supply. Switch to the flow diagram to trace the gold acid loop.',
       'اختر رقمًا أو استخدم الأسهم لاستكشاف المناطق السبع والمواد التي نورّدها. انتقل إلى مخطط التدفق لتتبّع مسار الحمض باللون الذهبي.');
+    let closeUp=false,last;
+    const focus=button(tools,t('Detail','تفاصيل'),()=>{closeUp=!closeUp;pressed(focus,closeUp);update()});
+    const deck=map.parentElement;
+    const full=button(nav,t('Expand view','توسيع العرض'),()=>{
+      if(document.fullscreenElement)document.exitFullscreen();
+      else deck.requestFullscreen().catch(()=>{full.hidden=true});
+    },'⛶');
+    full.hidden=!deck.requestFullscreen;
+    document.addEventListener('fullscreenchange',()=>{pressed(full,document.fullscreenElement===deck);render()});
+    canvas.tabIndex=0;
+    canvas.setAttribute('aria-label',t('Drag or use arrow keys to orbit','اسحب أو استخدم الأسهم للتدوير'));
+    function orbit(dx,dy){
+      stop();view.yaw+=dx;view.pitch=Math.min(1.3,Math.max(.05,view.pitch+dy));render();
+    }
+    canvas.onpointerdown=e=>{last=e;canvas.setPointerCapture(e.pointerId)};
+    canvas.onpointermove=e=>{
+      if(!last)return;
+      orbit((e.clientX-last.clientX)*.006,(e.clientY-last.clientY)*.005);last=e;
+    };
+    canvas.onlostpointercapture=()=>last=null;
+    canvas.onkeydown=e=>{
+      const key={ArrowUp:[0,.12],ArrowDown:[0,-.12],ArrowLeft:[-.18,0],ArrowRight:[.18,0]}[e.key];
+      if(key){e.preventDefault();orbit(...key)}
+    };
+    marks.forEach((b,i)=>{
+      b.onpointerenter=()=>{view.hover=i+1;render()};
+      b.onpointerleave=()=>{view.hover=0;render()};
+    });
     if(!draw)tools.hidden=true;
-    canvas.addEventListener('webglcontextlost',()=>{switchView(true);tools.hidden=true});
+    canvas.addEventListener('webglcontextlost',()=>{closeUp=false;switchView(true);tools.hidden=true});
     new MutationObserver(update).observe($('.unit-panel'),{childList:true});
     new ResizeObserver(render).observe(canvas);
     switchView(flat);update();
@@ -177,7 +217,7 @@
         t('Values by weight (%)','القيم كنسبة مئوية بالوزن'),
         ...[...form.querySelectorAll('input')].map(v=>v.name+' = '+v.value.trim()),
         '',...[...document.querySelectorAll('.chk-r')].map(r=>$('.lab',r).firstChild.textContent+'  '+$('.val',r).textContent),
-        '',status.textContent,$('.chk-out .sv-note').textContent];
+        '',status.textContent,$('.chk-out .sv-note').textContent,...passportLines()];
       const a=el('a','');
       a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/plain;charset=utf-8'}));
       a.download='Industrial-Supplies-HF-screening.txt';a.click();
@@ -201,7 +241,7 @@
       download.disabled=status.classList.contains('incomplete');
       for(const [item,field] of parts)item.textContent=field.name+'  '+field.value.trim()+'%';
     };
-    new MutationObserver(sync).observe(status,{attributes:true,attributeFilter:['class']});sync();
+    new MutationObserver(sync).observe(status,{childList:true,attributes:true,attributeFilter:['class']});sync();
   }
   function record(){
     const box=$('.case').parentElement;
@@ -236,5 +276,167 @@
       a.prepend(image);
     });
   }
-  inspector();tour();report();record();gallery();
+  function exhibit(){
+    const main=$('.hf-page');
+    const list=(s,n=main)=>[...n.querySelectorAll(s)];
+    const link=(root,label,href)=>{
+      const a=el('a','',label);a.href=href;root.append(a);return a;
+    };
+    const ranges=list('#range .sv-card');
+    const card=id=>ranges.find(a=>a.getAttribute('href')===id+'.html');
+    const title=id=>$('b',card(id)).textContent;
+    const header=(root,key,name)=>{
+      root.append(el('p','kicker',key),el('h2','h2',name));
+    };
+    const assembly=el('section','sv-sec hx-assembly');
+    assembly.id='assembly';
+    $('#check').before(assembly);
+    const intro=el('div','hx-intro'),scene=el('div','hx-scene'),controls=el('div','hx-control');
+    assembly.append(intro,scene,controls);
+    header(intro,t('Assembly study','دراسة التجميع'),t('Inside the joint.','داخل الوصلة.'));
+    button(intro,t('Build an assembly','تكوين مجموعة'),()=>{
+      const b=$('#range .ws-builder');
+      if(b)b.click();else location.hash='range';
+    });
+    const canvas=el('canvas','');
+    const fallback=el('img','');
+    fallback.src='studio/flanges-1.webp';fallback.loading='lazy';fallback.alt=title('flanges');
+    scene.append(fallback,canvas);
+    const slider=el('input','');slider.type='range';slider.min=0;slider.max=100;slider.value=0;
+    slider.setAttribute('aria-label',t('Separate components','فصل المكونات'));
+    controls.append(el('span','',t('Assembled','مجمّعة')),slider,el('span','',t('Exploded','مفكّكة')));
+    const parts=el('div','hx-parts');assembly.append(parts);
+    const keys=['pipes','flanges','gaskets','fasteners','valves'];
+    const state={yaw:-.3,pitch:.25,zoom:1.2,gap:0,tint:[.96,.99,1.04],selected:0};
+    const leader=el('span','hx-leader');
+    leader.hidden=true;scene.append(leader);
+    keys.forEach((id,i)=>{
+      const a=link(parts,'0'+(i+1)+'  '+title(id),id+'.html');
+      const highlight=n=>{state.selected=n;paint()};
+      a.onpointerenter=a.onfocus=()=>highlight(i+1);
+      a.onpointerleave=a.onblur=()=>highlight(0);
+    });
+    assembly.append(el('small','',t('Illustrative assembly · Confirm dimensions and compatibility against your specification.','مجموعة توضيحية · تحقّق من الأبعاد والتوافق وفق مواصفات المشروع.')));
+    let draw,manual=false;
+    function paint(){
+      if(!draw)return;
+      state.gap=slider.value/100;
+      state.zoom=1.24-.25*state.gap;state.yaw=-.35+.24*state.gap;
+      const points=draw('assembly',state);
+      const pin=points[state.selected-1];
+      leader.hidden=!pin;
+      if(pin){
+        leader.style.left=pin.x+'%';leader.style.top=pin.y+'%';
+        leader.textContent='0'+state.selected;
+      }
+    }
+    slider.oninput=()=>{manual=true;paint()};
+    controls.hidden=true;canvas.hidden=true;
+    const observer=new IntersectionObserver(async entries=>{
+      if(!entries[0].isIntersecting)return;
+      observer.disconnect();
+      try{
+        draw=(await import('./component-model.js')).renderer(canvas);
+        if(!draw)return;
+        canvas.hidden=controls.hidden=false;fallback.hidden=true;
+        new ResizeObserver(paint).observe(canvas);
+        paint();
+      }catch{canvas.hidden=controls.hidden=true;fallback.hidden=false;draw=null}
+    },{rootMargin:'550px'});
+    observer.observe(assembly);
+    canvas.addEventListener('webglcontextlost',()=>{draw=null;canvas.hidden=controls.hidden=true;fallback.hidden=false});
+
+    const library=el('section','sv-sec hx-library');library.id='materials';assembly.after(library);
+    const figure=el('div','hx-surface'),photo=el('img',''),info=el('div','hx-info');
+    photo.alt='';photo.loading='lazy';figure.append(photo);library.append(figure,info);
+    header(info,t('Material library','مكتبة المواد'),t('Explore the finishes.','استكشف الأسطح.'));
+    const tabs=el('div','hx-tabs'),desc=el('p','lede'),options=el('div','hx-options');
+    info.append(tabs,desc,options,el('small','',t('Studio finishes are illustrative. Verify the grade using the mill certificate.','الصور توضيحية. تحقّق من الدرجة بالرجوع إلى شهادة المصنع.')));
+    const families=[
+      [t('Carbon steel','الفولاذ الكربوني'),'flanges',['pipes','butt-weld','flanges','forged'],t('Review the specified residual limits for each product form.','راجع حدود العناصر المتبقية المحددة لكل شكل من أشكال المنتج.')],
+      [t('Alloy 400','سبيكة 400'),'bars',['bars','steel','flanges','exchanger'],t('Explore the available product forms and their catalogue references.','استكشف أشكال المنتجات المتاحة ومراجعها في الكتالوج.')],
+      [t('Stainless steel','الفولاذ المقاوم للصدأ'),'pipes',['pipes','bars','steel'],t('General catalogue only. This selection does not imply suitability for HF service.','من الكتالوج العام فقط. لا يعني هذا الاختيار ملاءمة المادة لخدمة HF.')]
+    ];
+    const choices=families.map(([label,id,items,copy],i)=>button(tabs,label,()=>{
+      choices.forEach((b,j)=>pressed(b,i===j));
+      photo.src='studio/'+id+'-3.webp';desc.textContent=copy;options.replaceChildren();
+      if(!reduced.matches)photo.animate([{opacity:.4,transform:'scale(1.05)'},{opacity:1,transform:'scale(1)'}],{duration:520});
+      items.forEach(k=>link(options,title(k)+' ↗',k+'.html'));
+    }));
+    choices[0].click();
+    figure.onpointermove=e=>{
+      if(!reduced.matches)figure.style.setProperty('--light',100*e.offsetX/figure.clientWidth+'%');
+    };
+    const hero=$('.sv-hero'),chem=$('.rx').closest('section'),docs=$('.docs').closest('section');
+    hero.id='overview';chem.id='chemistry';docs.id='documentation';
+    const sections=[hero,chem,$('#unit'),assembly,library,$('#check'),$('#record'),$('#range'),docs];
+    const names=ar?['نظرة عامة','الكيمياء','الوحدة','التجميع','المواد','الشهادات','دراسة حالة','المنتجات','الوثائق']:['Overview','Chemistry','Unit tour','Assembly','Materials','Certificates','Case study','Products','Documents'];
+    const rail=el('div','hx-rail'),menu=el('details',''),summary=el('summary',''),chapters=el('div','');
+    menu.append(summary,chapters);rail.append(menu);main.append(rail);
+    const jumps=sections.map((n,i)=>{
+      const a=link(chapters,'0'+(i+1)+'   '+names[i],'#'+n.id);
+      a.onclick=()=>menu.open=false;return a;
+    });
+    button(rail,t('Enquire','استفسر'),()=>{menu.open=false;$('.sv-btns .rfq').click()});
+    document.addEventListener('pointerdown',e=>{if(!rail.contains(e.target))menu.open=false});
+    rail.onkeydown=e=>{if(e.key==='Escape'){menu.open=false;summary.focus()}};
+    let frame=0,index=-1;
+    const backdrop=$('.ps-sea img',hero);
+    function refresh(){
+      frame=0;
+      const top=assembly.getBoundingClientRect(),vh=innerHeight;
+      if(!manual&&!reduced.matches&&top.bottom>0&&top.top<vh){
+        const val=Math.round(100*Math.min(1,Math.max(0,(vh*.74-top.top)/(vh*.47))));
+        if(+slider.value!==val){slider.value=val;paint()}
+      }
+      if(!reduced.matches&&scrollY<vh)backdrop.style.transform='scale('+(1.02+.1*scrollY/vh)+')';
+      const active=Math.max(0,sections.filter(n=>n.getBoundingClientRect().top<vh*.36).length-1);
+      if(index!==active){
+        index=active;summary.textContent='0'+(index+1)+'   '+names[index];
+        jumps.forEach((a,i)=>a.setAttribute('aria-current',i===active?'location':'false'));
+      }
+      rail.hidden=main.getBoundingClientRect().bottom<vh*.92;
+      rail.style.setProperty('--done',Math.min(100,100*scrollY/Math.max(1,main.offsetHeight-vh))+'%');
+    }
+    const request=()=>{if(!frame)frame=requestAnimationFrame(refresh)};
+    addEventListener('scroll',request,{passive:true});addEventListener('resize',request);refresh();
+  }
+  function passport(){
+    const form=$('.chk-cert'),fields=[...form.querySelectorAll('input')];
+    const shelf=el('div','hx-pass'),ref=el('input',''),compare=el('div','hx-compare');
+    ref.placeholder=t('Heat number (optional)','رقم الصهرة (اختياري)');ref.maxLength=48;
+    ref.setAttribute('aria-label',ref.placeholder);
+    shelf.append(el('h3','',t('Material passport','جواز المادة')),ref);
+    $('.chk').after(shelf,compare);
+    let baseline=null;
+    const valid=()=>!$('.chk-verdict').classList.contains('incomplete');
+    const snapshot=()=>[ref.value.trim(),$('.heat-mode').textContent,...fields.map(f=>f.value.trim())];
+    const capture=button(shelf,t('Pin for comparison','تثبيت للمقارنة'),()=>{
+      baseline=snapshot();ref.value='';update();
+    });
+    const clear=button(shelf,t('Remove reference','إزالة المرجع'),()=>{baseline=null;update()});
+    const hint=el('small','',t('Pin a complete heat, then change the values above to compare. The reference clears on reload.','ثبّت بيانات صهرة مكتملة ثم عدّل القيم أعلاه للمقارنة. يُحذف المرجع عند إعادة تحميل الصفحة.'));
+    shelf.append(hint);
+    function update(){
+      capture.disabled=!valid();clear.hidden=!baseline;compare.replaceChildren();
+      if(!baseline)return;
+      const current=snapshot(),table=el('table','');
+      const labels=[t('Heat','الصهرة'),t('Source','المصدر'),...fields.map(f=>f.name+' %')];
+      const row=table.insertRow();
+      [t('Field','الحقل'),t('Reference','المرجع'),t('Current','الحالي')].forEach(x=>row.append(el('th','',x)));
+      labels.forEach((label,i)=>{
+        const r=table.insertRow();r.append(el('th','',label));
+        r.insertCell().textContent=baseline[i]||'—';
+        const cell=r.insertCell();cell.textContent=current[i]||'—';
+        if(i>1&&current[i]!==baseline[i])cell.className='changed';
+      });
+      compare.append(table);
+    }
+    ref.oninput=update;
+    new MutationObserver(update).observe($('.chk-verdict'),{childList:true,attributes:true,attributeFilter:['class']});update();
+    return ()=>[ref.value.trim()?t('Heat ','الصهرة ')+ref.value.trim():'',...(baseline?[compare.innerText]:[])].filter(Boolean);
+  }
+  inspector();tour();record();gallery();
+  const passportLines=passport();
+  report();exhibit();
 })();

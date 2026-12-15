@@ -29,7 +29,7 @@ const crossLabel=t('Section','مقطع');
 const drawingLabel=t('Drawing','رسم');
 const keyStore='is-material-shelf-v1';
 
-export function mount({grid,gallery,current,tools,quick,facts,byKey,panel,modal,update,pick}){
+export function mount({turnaround,hf,grid,gallery,current,tools,quick,facts,byKey,panel,modal,update,pick}){
   const saved=new Set();
   try{for(const k of JSON.parse(localStorage.getItem(keyStore)||'[]'))if(byKey(k))saved.add(k)}catch{}
   if(isArabic){
@@ -320,8 +320,8 @@ export function mount({grid,gallery,current,tools,quick,facts,byKey,panel,modal,
       form.onsubmit=e=>{
         e.preventDefault();
         const items=stack.filter(id=>selection.get(id).use).map(id=>({key:id,qty:selection.get(id).qty}));
-        if(!window.addAssemblyDraft(items)){err.textContent=t('Select at least one item. Maximum 100 enquiry lines.','اختر بنداً واحداً على الأقل. الحد الأقصى ١٠٠ بند.');return}
-        stop();q('.open-list').click();
+        if(!window.addAssemblyDraft(items,!!hf)){err.textContent=t('Select at least one item. Maximum 100 enquiry lines.','اختر بنداً واحداً على الأقل. الحد الأقصى ١٠٠ بند.');return}
+        stop();q(hf||turnaround?'.sv-btns .rfq':'.open-list').click();
       };
     }else{
       const dim=dimensions[key];
@@ -339,6 +339,27 @@ export function mount({grid,gallery,current,tools,quick,facts,byKey,panel,modal,
       link(aside,t('Configure enquiry','إعداد طلب التسعير'),key+'.html#configure');
       button(aside,assembleLabel,()=>open('assembly'));
     }
+  }
+  if(turnaround){
+    // Wait for the deferred service script even on a warm module cache.
+    const connect=()=>turnaround.dispatchEvent(new CustomEvent('inspection-ready',{detail:{tools,open,pick,bookmark,update}}));
+    if(turnaround.querySelector('#materials'))connect();
+    else document.addEventListener('DOMContentLoaded',connect,{once:true});
+  }
+  if(hf){
+    for(const a of all('.sv-card',hf)){
+      const p=byKey(a.getAttribute('href').split('.')[0]);
+      if(!p)continue;
+      const item=el('article','hf-product'),actions=el('div','hf-actions');
+      a.before(item);item.append(a,actions);
+      button(actions,t('Inspect 3D','عرض ثلاثي الأبعاد'),()=>open(p.key));
+      bookmark(actions,p);actions.append(pick(p));
+      button(actions,t('+ Enquiry','+ استفسار'),()=>{
+        if(window.addAssemblyDraft([{key:p.key,qty:1}],true))q('.sv-btns .rfq').click();
+        else q('.open-list').click();
+      });
+    }
+    update();
   }
   if(grid){
     const toggle=el('div','ws-toggle');

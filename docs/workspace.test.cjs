@@ -29,3 +29,16 @@ test('Closed, cut and separated meshes have finite triangles and inspection poin
     }
   }
 });
+
+test('HF exhibition links to inspectable ranges and existing surface studies', () => {
+  const keys=[...source('hf-alkylation.html').matchAll(/class="sv-card" href="([\w-]+)\.html"/g)].map(m=>m[1]);
+  for (const k of ['pipes','flanges','gaskets','fasteners','valves','bars','steel','exchanger','butt-weld','forged']) assert.ok(keys.includes(k),k);
+  for(const k of keys) assert.ok(modelKeys.has(k),k);
+  for(const k of ['pipes','flanges','bars']) assert.ok(fs.existsSync(path.join(__dirname,'../studio',k+'-3.webp')));
+});
+
+test('Separated valve bonnet and operator stay aligned with the body', () => {
+  const pins=geometry('assembly',{gap:1,travel:0,cut:false}).pins;
+  assert.equal(pins[4].delta[0],1.45);
+  assert.equal(pins[5].delta[0],pins[4].delta[0]);
+});

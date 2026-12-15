@@ -25,7 +25,9 @@
   const day=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dubai',day:'2-digit',month:'2-digit'}).format(new Date());
   if(day==='02/12' && $('.heroInner .label a'))$('.heroInner .label a').append(' · '+tr('Eid Al Etihad'));
   const grid=$('.fullcatalogue'), gallery=$('.multi');
-  if(!grid&&!gallery)return;
+  const hf=$('.hf-page #range .sv-grid');
+  const turnaround=$('.turnaround');
+  if(!grid&&!gallery&&!hf&&!turnaround)return;
   const current=gallery && byKey(gallery.dataset.key);
   const modal=el('dialog','inspector');modal.setAttribute('aria-labelledby','tool-title');document.body.append(modal);
   const notice=el('div','notice');notice.setAttribute('role','status');document.body.append(notice);
@@ -159,6 +161,7 @@
   const tools=el('div','tools');
   tools.append(btn('Product finder',finder,'tool featured'),compareButton,btn('Bulk RFQ',()=>{$('.open-list').click();$('#paste-lines').open=true;$('#paste-lines textarea').focus();}));
   // Hover zoom on the product photos: off by default, the visitor's choice is remembered.
+  if(hf)hf.before(tools);
   const catalogue=$('.catalogue');
   if(grid&&catalogue){
     let zoom=false;try{zoom=localStorage.getItem('is-hover-zoom')==='on'}catch{}
@@ -196,7 +199,7 @@
     field.setAttribute('list',list.id);field.after(list);
   }
   const recent=read('recent').filter(k=>k!==current?.key).slice(0,4);
-  if(recent.length){
+  if(recent.length&&!hf&&!turnaround){
     const section=el('section','recent');section.append(el('h2','','Recently viewed'));
     const strip=el('div','recent-strip');
     recent.forEach(key=>{const p=byKey(key),b=btn(p.name,()=>quick(p),'found-item');b.prepend(photo(p));strip.append(b);});
@@ -252,6 +255,6 @@
   }
   update();
   const style=el('link');style.rel='stylesheet';style.href='workspace.css';document.head.append(style);
-  import('./workspace.js').then(({mount})=>mount({grid,gallery,current,tools,quick,facts,byKey,panel,modal,update,pick}))
+  import('./workspace.js').then(({mount})=>mount({turnaround,hf,grid,gallery,current,tools,quick,facts,byKey,panel,modal,update,pick}))
     .catch(err=>console.error('Product workspace',err));
 })();

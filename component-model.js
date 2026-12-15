@@ -77,17 +77,19 @@ function geometry(key,s){
     }
   }
   function valve(x){
+    // Keep all valve parts on the same axis when the whole joint separates.
+    const offset=delta[0];
     const lift=s.travel*.22;
     tube([x,0,0],X,.35,.24,1.45);
     for(const side of [-1,1])tube([x+side*.68,0,0],X,.54,.24,.12);
     tube([x,.11,0],Y,.48,.27,.61,0,64,true,.42);
     tube([x,.44,0],Y,.54,.18,.12);
-    delta=[0,.36,0];
+    delta=[offset,.36,0];
     tube([x,.55,0],Y,.54,.1,.095);
     tube([x,.73,0],Y,.38,.09,.28,0,48,true,.15);
     for(const n of [-1,1])box([x+n*.24,1.06,0],.07,.5,.085);
     box([x,1.3,0],.54,.085,.1);
-    delta=[0,.62,0];
+    delta=[offset,.62,0];
     tube([x,.88+lift,0],Y,.055,0,1.33,1,32,false);
     tube([x,.24+lift,0],Y,.23,0,.115,2,48,false);
     const h=1.53+lift;
@@ -98,7 +100,7 @@ function geometry(key,s){
       tube([x+.26*cos(d),h,.26*sin(d)],[cos(d),0,sin(d)],.027,0,.47,0,14,false);
     }
     pin([x,h,0],'Handwheel · operator','عجلة التشغيل');
-    delta=O;pin([x,.44,.35],'Bolted bonnet','غطاء مثبت بالمسامير');
+    delta=[offset,0,0];pin([x,.44,.35],'Bolted bonnet','غطاء مثبت بالمسامير');
   }
   const holes=(n,R,fn)=>{for(let i=0;i<n;i++)fn(R*cos(tau*i/n),R*sin(tau*i/n),i)};
   switch(key){
