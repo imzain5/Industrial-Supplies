@@ -135,16 +135,18 @@
       if(current<0)return;
       label.textContent='0'+(current+1)+' / 07';
       marks.forEach((m,i)=>pressed(m,i===current));
-      view.focus=current+1;
+      view.focus=current+1;products();
       const active=chips[current];
       if(chips[0].parentElement.scrollWidth>chips[0].parentElement.clientWidth){
         const strip=active.parentElement;
         strip.scrollBy({left:active.getBoundingClientRect().left-strip.getBoundingClientRect().left+(active.offsetWidth-strip.clientWidth)/2,behavior:reduced.matches?'instant':'smooth'});
       }
-      const from=view.yaw, to=-.42+(current-3)*.047;
+      const from=view.yaw, to=running?[-.25,-.66,.33,-.58,.42,-.22,.75][current]:-.42+(current-3)*.047;
+      const basePitch=view.pitch;
       const origin=view.center,zoom=view.zoom||1;
       const dest=closeUp?draw.sites[current]:[0,1.35,0];
-      stop();stop=tween(740,f=>{
+      stop();stop=tween(running?1800:740,f=>{
+        if(running)view.pitch=basePitch+([.35,.52,.28,.3,.51,.42,.36][current]-basePitch)*f;
         view.yaw=from+(to-from)*f;
         view.center=origin.map((v,i)=>v+(dest[i]-v)*f);
         view.zoom=zoom+((closeUp?1.72:1)-zoom)*f;
@@ -161,7 +163,10 @@
     const blue=button(tools,t('Blueprint','مخطط هندسي'),()=>switchView(false,true));
     const scheme=button(tools,t('Flow diagram','مخطط التدفق'),()=>switchView(true));
     function switchView(isFlat,ink=false){
+      view.xray=0;pressed(ghost,false);
       view.blueprint=Number(ink);
+      lights.hidden=dock.hidden=isFlat;
+      if(isFlat)pause();
       pane.classList.toggle('blueprint',ink);
       pressed(blue,ink);
       flat=isFlat;overview.textContent=flat?original:tourCopy;
@@ -185,9 +190,9 @@
     canvas.tabIndex=0;
     canvas.setAttribute('aria-label',t('Drag or use arrow keys to orbit','اسحب أو استخدم الأسهم للتدوير'));
     function orbit(dx,dy){
-      stop();view.yaw+=dx;view.pitch=Math.min(1.3,Math.max(.05,view.pitch+dy));render();
+      pause();stop();view.yaw+=dx;view.pitch=Math.min(1.3,Math.max(.05,view.pitch+dy));render();
     }
-    canvas.onpointerdown=e=>{last=e;canvas.setPointerCapture(e.pointerId)};
+    canvas.onpointerdown=e=>{pause();last=e;canvas.setPointerCapture(e.pointerId)};
     canvas.onpointermove=e=>{
       if(!last)return;
       orbit((e.clientX-last.clientX)*.006,(e.clientY-last.clientY)*.005);last=e;
@@ -201,6 +206,101 @@
       b.onpointerenter=()=>{view.hover=i+1;render()};
       b.onpointerleave=()=>{view.hover=0;render()};
     });
+    const lights=el('div','ex-lights'),dock=el('div','ex-dock'),film=el('div','ex-film');
+    const strip=el('div','ex-products'),area=el('strong',''),timeline=el('progress','');
+    timeline.max=7;
+    const modeNames=[t('Day','نهار'),t('Golden hour','الغروب'),t('Night','ليل'),t('Studio','استوديو')];
+    let timer=0,lighting=()=>{},paused=false,running=false;
+    const presets=[[0,0,0],[1,0,0],[0,1,0],[0,0,1]];
+    const options=modeNames.map((s,i)=>button(lights,s,()=>light(i)));
+    function light(i){
+      if(flat||view.blueprint)switchView(false);
+      options.forEach((b,k)=>pressed(b,k===i));
+      const props=['warmth','night','studio'],initial=props.map(p=>view[p]||0);
+      pane.dataset.light=i;
+      lighting();lighting=tween(700,f=>{
+        props.forEach((p,k)=>view[p]=initial[k]+(presets[i][k]-initial[k])*f);
+        render();
+      });
+    }
+    const ghost=button(tools,t('X-ray','أشعة'),()=>{
+      const enable=!view.xray;
+      switchView(false);view.xray=Number(enable);pressed(ghost,enable);
+      pressed(mode,!enable);render();
+    });
+    const tourButton=button(dock,t('Start guided tour','ابدأ الجولة'),()=>{
+      if(running){pause();return}
+      if(flat)switchView(false);
+      running=true;
+      if(!paused){closeUp=true;pressed(focus,true);visit(0)}
+      paused=false;state();schedule();
+    });
+    const exit=button(dock,t('End tour','إنهاء الجولة'),reset);
+    const skip=button(dock,t('Next stop','المحطة التالية'),()=>{
+      if(current===6){reset();return}
+      visit(current+1);if(running)schedule();
+    });
+    button(dock,t('Zoom in','تكبير'),()=>scale(1.2),'+');
+    button(dock,t('Zoom out','تصغير'),()=>scale(.83),'−');
+    button(dock,t('Reset','إعادة ضبط'),reset);
+    button(dock,t('Rotate left','تدوير لليسار'),()=>orbit(-.25,0),'↶');
+    button(dock,t('Rotate right','تدوير لليمين'),()=>orbit(.25,0),'↷');
+    function scale(k){pause();stop();view.zoom=Math.max(.8,Math.min(3.3,(view.zoom||1)*k));render()}
+    function state(){
+      const label=running?t('Pause tour','أوقف الجولة مؤقتاً'):paused?t('Resume tour','متابعة الجولة'):t('Start guided tour','ابدأ الجولة');
+      tourButton.textContent=tourButton.title=label;
+      tourButton.setAttribute('aria-label',label);
+      skip.hidden=exit.hidden=!running&&!paused;
+      film.classList.toggle('playing',running);
+    }
+    function pause(){
+      if(!running)return;
+      clearTimeout(timer);running=false;paused=true;stop();state();
+    }
+    function reset(){
+      clearTimeout(timer);running=paused=closeUp=false;state();pressed(focus,false);
+      view.pitch=.45;view.yaw=-.42;view.zoom=1;view.center=[0,1.35,0];
+      switchView(false);light(0);update();
+    }
+    function schedule(){
+      clearTimeout(timer);
+      timer=setTimeout(()=>{
+        if(!running)return;
+        if(current===6){reset();return}
+        visit(current+1);schedule();
+      },6500);
+    }
+    function products(){
+      area.textContent=chips[current].textContent;timeline.value=current+1;
+      strip.replaceChildren();
+      for(const a of document.querySelectorAll('.unit-panel a')){
+        const key=a.getAttribute('href').split('.')[0];
+        const title=$('b',a).textContent;
+        const choice=button(strip,title,async()=>{
+          pause();
+          if(document.fullscreenElement===deck)await document.exitFullscreen();
+          const event=new CustomEvent('exhibit-inspect',{detail:key,cancelable:true});
+          if(document.dispatchEvent(event))location.href=a.href;
+        });
+        const img=el('img','');img.src='studio/'+key+'-1.webp';img.loading='lazy';img.alt='';
+        choice.prepend(img);choice.append(el('span','','↗'));
+      }
+    }
+    film.append(area,timeline);pane.before(lights);pane.after(film,dock,strip);
+    state();pressed(options[0],true);
+    for(const b of [...chips,...marks,...nav.querySelectorAll('button'),...tools.querySelectorAll('button')]){
+      b.addEventListener('click',e=>{if(e.isTrusted)pause()});
+    }
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+    new IntersectionObserver(([e])=>{if(!e.isIntersecting)pause()}).observe(deck);
+    const viaGlobe=new URLSearchParams(location.search).get('journey')==='1';
+    if(viaGlobe&&draw){
+      const back=el('a','ex-back',t('← Return to globe','العودة إلى الكرة الأرضية →'));
+      back.href='projects.html'+(ar?'?lang=ar':'')+'#footprint';line.prepend(back);
+      pane.classList.add('ex-arrival');
+      light(1);
+      requestAnimationFrame(()=>deck.scrollIntoView({block:'center',behavior:'instant'}));
+    }
     if(!draw)tools.hidden=true;
     canvas.addEventListener('webglcontextlost',()=>{closeUp=false;switchView(true);tools.hidden=true});
     new MutationObserver(update).observe($('.unit-panel'),{childList:true});
@@ -395,7 +495,9 @@
         index=active;summary.textContent='0'+(index+1)+'   '+names[index];
         jumps.forEach((a,i)=>a.setAttribute('aria-current',i===active?'location':'false'));
       }
-      rail.hidden=main.getBoundingClientRect().bottom<vh*.92;
+      const controls=$('.unit>div').getBoundingClientRect();
+      const overlaps=controls.top<vh-12&&controls.bottom>vh-100;
+      rail.hidden=main.getBoundingClientRect().bottom<vh*.92||(!menu.open&&overlaps);
       rail.style.setProperty('--done',Math.min(100,100*scrollY/Math.max(1,main.offsetHeight-vh))+'%');
     }
     const request=()=>{if(!frame)frame=requestAnimationFrame(refresh)};
