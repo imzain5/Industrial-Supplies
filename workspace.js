@@ -336,6 +336,14 @@ export function mount({turnaround,hf,grid,gallery,current,tools,quick,facts,byKe
           if(plan)plan.click();
         };
       }
+      if(hf){
+        button(aside,t('Add to HF enquiry','أضف إلى طلب الألكلة'),()=>{
+          if(window.addAssemblyDraft([{key,qty:1}],true)){stop();q('.sv-btns .rfq').click()}
+          else{stop();q('.open-list').click()}
+        },'ws-primary');
+        const compare=pick(product);aside.append(compare);update();
+        button(aside,t('Review comparison','عرض المقارنة'),()=>{stop();q('.compare-open').click()});
+      }
       link(aside,t('Configure enquiry','إعداد طلب التسعير'),key+'.html#configure');
       button(aside,assembleLabel,()=>open('assembly'));
     }
@@ -347,6 +355,10 @@ export function mount({turnaround,hf,grid,gallery,current,tools,quick,facts,byKe
     else document.addEventListener('DOMContentLoaded',connect,{once:true});
   }
   if(hf){
+    document.addEventListener('exhibit-inspect',e=>{
+      if(!byKey(e.detail))return;
+      e.preventDefault();open(e.detail,'photo');
+    });
     for(const a of all('.sv-card',hf)){
       const p=byKey(a.getAttribute('href').split('.')[0]);
       if(!p)continue;

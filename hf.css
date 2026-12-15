@@ -196,3 +196,61 @@
  .hf-page .hx-rail .hf-btn{padding-inline:12px}
 }
 [dir=rtl] .hf-page .sv-hero .ps-sea:after{transform:none;background:linear-gradient(270deg,#04101ff0,#04122570 59%,#04122326),linear-gradient(0deg,#061320,transparent 57%,#06142380)}
+
+/* Unit exhibition */
+.hf-page #unit .unit{grid-template-columns:minmax(0,1.82fr) minmax(310px,1fr);gap:clamp(18px,2.2vw,38px)}
+.hf-page #unit .unit>div{background:#09182a;color:#f7f3ef;padding:clamp(10px,1.3vw,22px);border-radius:20px;overflow:hidden}
+.hf-page #unit .unit-map{background:#f7fafc;color:#0e1a33}
+.hf-page #unit .hf-tour,.hf-page .ex-lights,.hf-page .ex-dock,.ex-film,.ex-products{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.hf-page #unit .hf-tour{margin-bottom:10px}
+.hf-page #unit .hf-btn{font-size:13px;min-width:36px;min-height:37px;padding:8px 12px;color:#f2f3f8}
+.hf-page #unit .hf-btn:is(:hover,[aria-pressed=true]),.hf-page #unit .ex-dock button:first-child{background:#f1cc92;color:#0a1629}
+.hf-page #unit .hf-steps button{font-size:17px!important}
+.hf-page #unit .hf-plant .hf-btn{padding:0;min-width:32px;min-height:32px}
+.hf-page #unit .hf-plant{border-radius:12px;aspect-ratio:1.65;background:radial-gradient(ellipse at 55% 36%,#44637a,#0b1c31 82%)}
+.hf-page #unit .hf-plant:after{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .72s;background:radial-gradient(ellipse at 52% 35%,#9c6844,#36293a 55%,#0a1423)}
+.hf-page #unit .hf-plant[data-light="1"]:after{opacity:1}
+.hf-page #unit .hf-plant[data-light="2"]:after{opacity:1;background:radial-gradient(ellipse,#102942,#020b16)}
+.hf-page #unit .hf-plant[data-light="3"]:after{opacity:1;background:radial-gradient(#fdfdfa,#b5c6da)}
+.hf-page #unit .hf-plant[data-light="3"]:not(.blueprint) .hf-caption{color:#15243a}
+.hf-page #unit .hf-plant.blueprint:after{opacity:0}
+.hf-page #unit .hf-plant.blueprint{background:#062446}
+.hf-page #unit .hf-plant canvas{filter:drop-shadow(1px 12px 5px #0005)}
+.hf-page #unit .ex-lights{margin-bottom:10px;border-top:1px solid #f6eacc23;padding-top:10px}
+.hf-page #unit .ex-lights .hf-btn{border-radius:6px;border-color:transparent}
+.ex-lights .hf-btn:before{content:'';display:inline-block;height:10px;width:10px;border-radius:50%;margin-inline-end:7px;background:#78b3ea}
+.ex-lights .hf-btn:nth-child(2):before{background:#ed8338}
+.ex-lights .hf-btn:nth-child(3):before{background:#0d2762;border:1px solid #94aeda}
+.ex-lights .hf-btn:last-child:before{background:white}
+.ex-film{justify-content:space-between;margin:18px 0 14px}
+.ex-film strong{font-weight:500;font-size:19px}
+.ex-film progress{height:4px;width:25%;accent-color:var(--brass)}
+.hf-page #unit .ex-products{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:16px 0}
+.hf-page #unit .ex-products .hf-btn{border-radius:9px;display:flex;align-items:center;gap:10px;text-align:start;padding:6px}
+.ex-products img{width:44px;height:44px;object-fit:cover;border-radius:5px}
+.ex-products span{margin-inline-start:auto}
+.hf-page #unit .unit-chips button:not([aria-pressed=true]){background:transparent;color:#e6eaf2;border-color:#ffffff40}
+.hf-page #unit .unit-chips button[aria-pressed=true]{color:#f3d296;border:1px solid currentColor}
+.hf-page #unit :fullscreen .hf-plant{height:55svh}
+@media(prefers-reduced-motion:no-preference){
+ .ex-arrival:before{background:url(media/project-habshan.jpg) center/cover;z-index:3;animation:unit-arrival 1.6s ease-in-out forwards;pointer-events:none}
+ @keyframes unit-arrival{0%,25%{opacity:1}to{opacity:0;transform:scale(1.25)}}
+ .hf-page #unit .ex-products img{transition:transform .4s}
+ .ex-products button:hover img{transform:scale(1.1)}
+}
+@media(max-width:1050px){
+ .hf-page #unit .unit{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:650px){
+ .hf-page #unit .unit>div{margin-inline:-10px}
+ .hf-page #unit .hf-plant{aspect-ratio:1}
+ .hf-page #unit .hf-btn{font-size:12px;padding:8px 10px}
+ .hf-page #unit .hf-plant .hf-btn{min-width:28px;min-height:28px}
+ .hf-page #unit .ex-products{display:flex;flex-wrap:nowrap;overflow:auto}
+ .ex-products .hf-btn{flex:none;max-width:185px}
+}
+.ex-back{font-size:14px;color:#f6d6a8;text-decoration:none;padding:8px}
+.hf-page #unit .hf-btn[hidden]{display:none!important}
+#unit .ex-products{scroll-padding-inline:8px}
+#unit .ex-products button{scroll-snap-align:start}
+#unit .unit>div{scroll-margin-top:88px}

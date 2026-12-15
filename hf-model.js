@@ -17,21 +17,26 @@ window.hfModel = (canvas, plant) => {
     layout(location=2) in vec3 meta;
     uniform mat3 rotation;
     uniform vec4 lens;
-    uniform float spread;
+    uniform float spread,shadow;
     out vec3 n, local;
     flat out float surface, zone;
     void main(){
       local=pos; surface=meta.x; zone=meta.z;
       vec3 world=rotation*(pos+vec3(0.,0.,meta.y*spread));
+      if(shadow>.5){
+        vec3 floorPos=vec3(pos.x+max(0.,pos.y)*.32,-.145,pos.z-max(0.,pos.y)*.18);
+        world=rotation*floorPos;
+      }
       n=rotation*normal;
       gl_Position=vec4((world.xy-lens.xy)*lens.zw,-world.z*.055,1.);
     }`);
   shader(gl.FRAGMENT_SHADER,`
     in vec3 n, local;
     flat in float surface, zone;
-    uniform float dye, focus, tone, blueprint, hover;
+    uniform float shadow,dye, focus, tone, blueprint, hover, warmth,night,studio,xray;
     out vec4 color;
     void main(){
+      if(shadow>.5){color=vec4(.02,.035,.06,.32);return;}
       float radius=length(local.xy);
       if(surface==1.){
         float a=mod(atan(local.y,local.x),.78539816)-.39269908;
@@ -52,7 +57,15 @@ window.hfModel = (canvas, plant) => {
       if(surface==5.)rgb=mix(vec3(1.,.7,.15),vec3(.95,.18,.065),dye)*(.8+.25*key);
       if(zone>0.){
         float edge=1.-smoothstep(.04,.50,abs(N.z));
-        rgb*=zone==focus?1.22:.84;
+        float ambient=smoothstep(-.18,.82,local.y);
+        float fillet=pow(max(0.,dot(N,normalize(vec3(-.7,.32,.63)))),8.);
+        rgb*=mix(.58,1.,ambient);
+        rgb+=vec3(.25,.28,.32)*fillet;
+        rgb=mix(rgb,rgb*vec3(1.25,.89,.62)+vec3(.27,.12,.03)*fillet,warmth);
+        rgb=mix(rgb,rgb*vec3(.28,.44,.64)+vec3(.05,.14,.26)*edge,night);
+        rgb=mix(rgb,vec3(.72,.765,.82)*(.65+.44*key+.36*strip),studio);
+        if(surface==7.)rgb=vec3(1.,.8,.42)*(.6+night*.9);
+        rgb*=zone==focus?1.22:.93;
         rgb+=vec3(.18,.27,.4)*edge;
         if(blueprint>.5){
           float contour=smoothstep(.09,.45,length(fwidth(N)));
@@ -61,6 +74,11 @@ window.hfModel = (canvas, plant) => {
         if(zone==hover)rgb+=vec3(.45,.32,.14);
         if(zone==focus)rgb+=vec3(.32,.155,.03);
         if(surface==6.)rgb=vec3(.95,.62,.21)*(.9+key*.2);
+      }
+      if(xray>.5&&zone!=focus&&zone>0.){
+        float rim=pow(1.-abs(N.z),3.);
+        if(rim<.1&&length(fwidth(N))<.18)discard;
+        rgb=mix(vec3(.06,.18,.29),vec3(.58,.85,1.),rim);
       }
       color=vec4(rgb,1.);
     }`);
@@ -160,6 +178,10 @@ window.hfModel = (canvas, plant) => {
         for(let y=h-.32;y>.5;y-=1.04){
           rod([x,y,z],1,r+.12,.055);
           rod([x,y+.15,z],1,r+.12,.018,6);
+          for(let i=0;i<4;i++){
+            const lamp=[x+(r+.1)*cos(i*tau/4),y+.16,z+(r+.1)*sin(i*tau/4)];
+            rod(lamp,1,.032,.046,7);
+          }
           for(let i=0;i<8;i++)rod([x+(r+.1)*cos(i*tau/8),y,z+(r+.1)*sin(i*tau/8)],1,.011,.15);
         }
         rod([x+r+.085,0,z],1,.035,h+.12);
@@ -201,6 +223,12 @@ window.hfModel = (canvas, plant) => {
       for(let i=-5;i<=5;i++)rod([i,-.06,-2.6],2,.009,5.2,4);
       for(let i=-3;i<=3;i++)rod([-5,-.06,i],0,.009,10,4);
       rod([-2,.21,0],0,.05,3.4,6);
+      for(const z of [-3,3]){
+        rod([-5,-.12,z],0,.075,10,4);
+        rod([-5,-.08,z],0,.018,10,6);
+        for(let i=-4;i<5;i++)rod([i,-.06,z],1,.025,.04,7);
+      }
+      for(const x of [-5,5])rod([x,-.12,-3],2,.075,6,4);
     }
     gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
     return data.length/9;
@@ -225,7 +253,12 @@ window.hfModel = (canvas, plant) => {
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.uniformMatrix3fv(u('rotation'),false,m);
     gl.uniform4f(u('lens'),cx,cy,sx,sy);
-    for(const k of ['spread','tone','dye','focus','blueprint','hover'])gl.uniform1f(u(k),state[k]||0);
+    for(const k of ['spread','tone','dye','focus','blueprint','hover','warmth','night','studio','xray'])gl.uniform1f(u(k),state[k]||0);
+    if(plant&&!state.blueprint&&!state.xray){
+      gl.uniform1f(u('shadow'),1);
+      gl.drawArrays(gl.TRIANGLES,0,count);
+      gl.uniform1f(u('shadow'),0);
+    }
     gl.drawArrays(gl.TRIANGLES,0,count);
     return points.map(p=>{const [x,y]=project(p);return [(1+(x-cx)*sx)*50,(1-(y-cy)*sy)*50]});
   };
