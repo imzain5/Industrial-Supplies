@@ -96,7 +96,7 @@
   function addToList(p,typeName,note){
     restore();
     const item={name:p.name,key:p.key,type:typeName||'',qty:1,unit:p.key==='pipes'?'m':'pcs',note:note||''};
-    const same=project.lines.find(l=>l.key===item.key&&l.type===item.type&&l.note===item.note);
+    const same=project.lines.find(l=>l.key===item.key&&l.type===item.type&&l.note===item.note&&l.unit===item.unit);
     if(same)same.qty=Number((same.qty+1).toFixed(6));else project.lines.push(item);
     save();
     if(!reducedMotion())document.querySelectorAll('.rfq-count').forEach(n=>n.animate([{transform:'scale(1)'},{transform:'scale(1.45)'},{transform:'scale(1)'}],{duration:380}));
@@ -286,6 +286,7 @@
     };
     configureDelivery(contact,details,()=>({company:contact.elements.company.value,phone:contact.elements.phone.value}));
   }
+  let studio,checkDelivery;
   function configureDelivery(f, details, meta) {
     const button=f.querySelector('button.button');
     const area=f.querySelector('.send-actions') || button;
@@ -309,8 +310,9 @@
       label.append(input);
       const trap=document.createElement('input');
       trap.name='website';trap.hidden=true;trap.autocomplete='off';trap.tabIndex=-1;
-      status.before(label,trap);
+      (f===form?area:status).before(label,trap);
       status.textContent='You can attach up to three files.';
+      if(f.id==='rfq-form')studio?.attachments();
       f.onsubmit=async e=>{
         e.preventDefault();
         const message=details();
@@ -319,7 +321,9 @@
         if(files.length>3 || files.reduce((sum,file)=>sum+file.size,0)>3000000) {
           status.textContent='Select up to three files, 3 MB combined.';return;
         }
+        if(button.disabled)return;
         button.disabled=true;
+        if(f.id==='rfq-form')studio?.busy(true);
         status.textContent='Sending…';
         try {
           const attachments=await Promise.all(files.map(async file=>{
@@ -336,15 +340,16 @@
           if(!response.ok){status.textContent=result.message || 'Check your enquiry or use email.';return;}
           status.textContent=result.ref?tr('Enquiry submitted. Your reference is')+' \u2066'+result.ref+'\u2069':'Enquiry submitted. Thank you.';
           button.textContent='Submitted';
-          (f.closest('dialog') || f).addEventListener('input',()=>{button.disabled=false;button.textContent='Send enquiry';status.textContent='';},{once:true});
+          if(f.id==='rfq-form')studio?.success(result.ref);
+          if(f.id!=='rfq-form'||!studio)(f.closest('dialog') || f).addEventListener('input',()=>{button.disabled=false;button.textContent='Send enquiry';status.textContent='';},{once:true});
           return;
         }catch{status.textContent='Submission could not be confirmed. Your draft is still available.';}
-        finally{if(!['Submitted','تم الإرسال'].includes(button.textContent))button.disabled=false;}
+        finally{if(f.id==='rfq-form')studio?.busy(false);if(!['Submitted','تم الإرسال'].includes(button.textContent))button.disabled=false;}
       };
     };
     const check=()=>!f.dataset.enabled && fetch('/api/enquiry').then(r=>r.ok?r.json():null).then(data=>{if(data?.ready)enable();}).catch(()=>{});
     if(f.id==='contact-form')check();
-    else document.querySelectorAll('.open-list,.review-list,.rfq').forEach(b=>b.addEventListener('click',check,{once:true}));
+    else checkDelivery=check;
   }
   const form=$('#rfq-form');
   const paste=node('details',null,'paste-box');
@@ -369,7 +374,10 @@
       items.push({name:p?.name||name,key:p?.key||'',type:p?.types.find(t=>t.toLowerCase()===term)||'',qty:+qty,unit:u,note:extra.join(' · ')});
     }
     if(!items.length){status.textContent='Include a material row under the header.';return;}
-    restore();project.lines.push(...items);save();renderList();input.value='';
+    restore();
+    if(project.lines.length+items.length>100){status.textContent=isArabic?'الحد الأقصى 100 بند':'Maximum 100 lines per enquiry';return}
+    if(studio&&!studio.confirmImport(items,input.value))return;
+    project.lines.push(...items);save();renderList();input.value='';
     status.textContent=items.length+(items.length===1?' row added.':' rows added.')+' Review quantities and specifications above.';
     $('#rfq-status').scrollIntoView({block:'nearest'});
   };
@@ -386,14 +394,15 @@
       const face=node('div',null,'rfq-face');
       if(line.key){const im=productImage(line.key);im.decoding='async';face.append(im);}else face.append(node('span','RFQ','rfq-mono'));
       card.append(node('i',null,'rfq-hole'),face,node('b',String(i+1).padStart(2,'0'),'rfq-no'),node('strong',tr(line.name)),node('small',line.qty+' '+tr(line.unit)));
-      const cord=[8,64,132,30,104,16,84][i%7];t.style.setProperty('--cord',cord+'px');
+      const cord=[14,52,22][i%3];t.style.setProperty('--cord',cord+'px');
       sw.append(node('i',null,'rfq-cord'),card);t.append(sw);return {el:t,sw,card,a:0,v:0,k:30*70/(70+cord)};
     }
     function layout(){
-      const n=tags.length;if(!n)return;
+      const visible=tags.filter(t=>!t.el.hidden);
+      const n=visible.length;if(!n)return;
       const W=box.clientWidth,cw=tags[0].card.offsetWidth||120,pad=12;
       const step=n>1?Math.min(cw+18,(W-pad*2-cw)/(n-1)):0,span=step*(n-1)+cw,x0=(W-span)/2;
-      tags.forEach((t,i)=>{t.el.style.left=(x0+i*step)+'px';t.el.style.zIndex=10+parseInt(t.el.style.getPropertyValue('--cord'));t.x=x0+i*step+cw/2;});
+      visible.forEach((t,i)=>{t.el.style.left=(x0+i*step)+'px';t.el.style.zIndex=10+parseInt(t.el.style.getPropertyValue('--cord'));t.x=x0+i*step+cw/2;});
     }
     function paint(t){t.sw.style.transform='rotate('+t.a.toFixed(3)+'deg) rotateY('+Math.max(-22,Math.min(22,t.v*.35)).toFixed(2)+'deg)';}
     function tick(now){
@@ -437,10 +446,10 @@
       enter(){
         this.fresh=false;layout();count();
         if(reducedMotion())return;
-        tags.forEach((t,i)=>{t.el.style.setProperty('--d',(120+i*70)+'ms');t.el.classList.add('drop');setTimeout(()=>push(t,(i%2?-1:1)*(55+Math.random()*25)),480+i*70);});
+        tags.filter(t=>!t.el.hidden).forEach((t,i)=>{t.el.style.setProperty('--d',(120+i*70)+'ms');t.el.classList.add('drop');setTimeout(()=>push(t,(i%2?-1:1)*(55+Math.random()*25)),480+i*70);});
       },
       drop(i){const t=tags[i];if(t)t.el.classList.add('fall');},
-      layout
+      layout,summary
     };
   })();
   addEventListener('resize',()=>{if(rfq.open)rail.layout();});
@@ -476,21 +485,23 @@
       const note=node('input');note.value=line.note;note.placeholder='Size, grade or specification';note.setAttribute('aria-label','Specification for '+line.name);
       note.oninput=()=>{line.note=note.value;save();};info.append(note);
       const qty=node('input');qty.type='number';qty.min='0.001';qty.step='any';qty.value=line.qty;qty.required=true;qty.setAttribute('aria-label','Quantity for '+line.name);
-      qty.onchange=()=>{if(qty.checkValidity())line.qty=Number(qty.value);else qty.value=line.qty;save();};
-      const remove=node('button','Remove','remove');remove.type='button';remove.setAttribute('aria-label','Remove '+line.name);remove.onclick=()=>{const go=()=>{project.lines.splice(i,1);save();renderList();};if(reducedMotion())return go();rail.drop(i);wrap.classList.add('leaving');setTimeout(go,420);};
+      qty.required=true;
+      qty.oninput=()=>{if(qty.checkValidity()){line.qty=Number(qty.value);save();studio?.totals(i)}};
+      qty.onchange=()=>{if(!qty.checkValidity())qty.value=line.qty};
+      const remove=node('button','Remove','remove');remove.type='button';remove.setAttribute('aria-label','Remove '+line.name);remove.onclick=()=>{const go=()=>{const at=project.lines.indexOf(line);if(at<0)return;studio?.undoable(at);project.lines.splice(at,1);save();renderList();};if(reducedMotion())return go();rail.drop(i);wrap.classList.add('leaving');setTimeout(go,420);};
       const controls=node('div',null,'line-controls');controls.append(qty,node('small',line.unit),remove);
       wrap.append(line.key?productImage(line.key):node('span','RFQ','import-label'),info,controls);list.append(wrap);
     });
     $('#rfq-status').textContent=project.lines.length ? project.lines.length+' line item'+(project.lines.length===1?'':'s') : 'Add products from the catalogue or paste your material list below.';
     for(const field of ['materials','date','location']) form.elements[field].value=project[field] || '';
-    rail.render(project.lines);
+    rail.render(project.lines);studio?.render();
   }
-  function showList() {if(search.open)search.close();restore();rail.fresh=true;renderList();rfq.showModal();rfq.classList.remove('closing');$('.rfq-main',rfq).scrollTop=0;rfq.scrollTop=0;rail.enter();}
+  function showList() {checkDelivery?.();if(search.open)search.close();restore();rail.fresh=true;renderList();rfq.showModal();rfq.classList.remove('closing');$('.rfq-main',rfq).scrollTop=0;rfq.scrollTop=0;studio?.start();rail.enter();}
   document.querySelectorAll('.open-list,.review-list,.rfq').forEach(b=>b.onclick=showList);
   $('.find-another').onclick=showSearch;
   form.addEventListener('input',e=>{if(['materials','date','location'].includes(e.target.name)){project[e.target.name]=e.target.value;save();}});
   function makeBody() {
-    return [tr('Material quotation request'),...project.lines.map((l,i)=> (i+1)+'. '+tr(l.name)+(l.type?' / '+tr(l.type):'')+' — '+l.qty+' '+tr(l.unit)+(l.note?'\n   '+l.note:'')),project.materials || '', tr('Required delivery')+': '+(project.date || tr('To confirm')),tr('Delivery location')+': '+(project.location || tr('To confirm'))].filter(Boolean).join('\n\n');
+    return [tr('Material quotation request'),...(studio?.context()||[]),...project.lines.map((l,i)=> (i+1)+'. '+tr(l.name)+(l.type?' / '+tr(l.type):'')+' — '+l.qty+' '+tr(l.unit)+(l.note?'\n   '+l.note:'')),project.materials || '', tr('Required delivery')+': '+(project.date || tr('To confirm')),tr('Delivery location')+': '+(project.location || tr('To confirm'))].filter(Boolean).join('\n\n');
   }
   function hasMaterials() {
     if(project.lines.length || (project.materials || '').trim()) return true;
@@ -504,7 +515,13 @@
   $('#download-rfq').onclick=download;
   const wa=node('button',null,'wa-send');wa.type='button';
   wa.innerHTML=(window.waIcon||'')+'<span>'+(isArabic?'إرسال عبر واتساب':'Send via WhatsApp')+'</span>';
-  wa.onclick=()=>{if(!hasMaterials())return;const who=[form.elements.name.value,form.elements.email.value].filter(Boolean).join(' · ');window.open((window.waLink||(t=>'https://wa.me/971556892085?text='+encodeURIComponent(t)))((makeBody()+(who?'\n\n'+who:'')).slice(0,3500)),'_blank','noopener');};
+  wa.onclick=()=>{if(!hasMaterials())return;const who=[form.elements.name.value,form.elements.email.value].filter(Boolean).join(' · ');let message=makeBody()+(who?'\n\n'+who:'');
+    if(message.length>3500){
+      if(!confirm(isArabic?'القائمة طويلة. هل تريد تنزيلها وإرفاقها يدوياً في واتساب؟':'This list is long. Download it and attach it manually in WhatsApp?'))return;
+      download();message=tr('Please quote the attached material list.');
+    }
+    window.open((window.waLink||(t=>'https://wa.me/971556892085?text='+encodeURIComponent(t)))(message),'_blank','noopener');
+  };
   $('#download-rfq').after(wa);
   form.onsubmit=e=>{
     e.preventDefault();if(!hasMaterials())return;
@@ -512,7 +529,13 @@
     if(body.length>6000){download();$('#rfq-status').textContent='Your material list was downloaded. Attach it to the email draft.';}
     location.href='mailto:sales@industrialsupplies.ae?subject='+encodeURIComponent(tr('Material quotation request'))+'&body='+(body.length>6000?encodeURIComponent(tr('Please quote the attached material list.')):body);
   };
-  configureDelivery(form, () => hasMaterials() ? makeBody() : '', () => ({lines:project.lines.map(l=>({key:l.key||'',name:l.name,type:l.type||'',qty:l.qty,unit:l.unit,note:l.note||''})),date:project.date||'',location:project.location||''}));
+  configureDelivery(form, () => hasMaterials() ? makeBody() : '', () => ({company:form.elements.company?.value,phone:form.elements.phone?.value,lines:project.lines.map(l=>({key:l.key||'',name:l.name,type:l.type||'',qty:l.qty,unit:l.unit,note:l.note||''})),date:project.date||'',location:project.location||''}));
+  const css=node('link');css.rel='stylesheet';css.href='rfq-studio.css';document.head.append(css);
+  import('./rfq-studio.js').then(({mount})=>{
+    studio=mount({rfq,form,paste,rail,read:()=>project,replace:p=>{project=p;save();renderList()},save,renderList,makeBody,productImage});
+    if(rfq.open){renderList();studio.start()}
+    else if(location.hash==='#rfq')showList();
+  }).catch(err=>console.error('Enquiry tools',err));
   const config=$('.config');
   if(config){
     const key=$('.multi').dataset.key,p=productIndex.find(item=>item.key===key),params=new URLSearchParams(location.search);
