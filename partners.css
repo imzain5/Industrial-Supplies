@@ -88,6 +88,15 @@
 .pt-d-list em{font:500 11px/1.3 var(--mono,monospace);font-style:normal;color:#0e1a33b3;text-align:right;white-space:nowrap}
 .pt-d-note{margin:0;padding:18px 20px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px #0e1a3312;font-size:15px;line-height:1.6;animation:pt-in .5s .25s var(--e) both}
 .pt-d-ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+/* Spotlight glow on the panel's cards (partners.js sets --gx/--gy per card, --gxp and --go on the panel). */
+.pt-dialog{--gh0:212;--gspread:26;--gxp:.5;--go:0}
+.pt-dialog[data-glow=contractor]{--gh0:34;--gspread:18}
+.pt-glow{position:relative;isolation:isolate;--gh:calc(var(--gh0) + var(--gxp) * var(--gspread))}
+.pt-glow::before,.pt-glow::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:var(--go);transition:opacity .45s ease}
+.pt-glow::before{z-index:-1;background:radial-gradient(260px circle at var(--gx,-999px) var(--gy,-999px),hsl(var(--gh) 90% 62% / .09),transparent 70%)}
+.pt-glow::after{z-index:1;padding:1.5px;background:radial-gradient(170px circle at var(--gx,-999px) var(--gy,-999px),hsl(var(--gh) 85% 52% / .95),hsl(var(--gh) 85% 60% / .35) 45%,transparent 75%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+@media (hover:none){.pt-glow::before,.pt-glow::after{transition-duration:.8s}}
 .pt-d-reg,.pt-d-wa{display:inline-flex;align-items:center;gap:10px;height:50px;padding:0 22px;border-radius:999px;font-weight:600;text-decoration:none;transition:transform .3s var(--e)}
 .pt-d-reg{background:var(--ink);color:#fff}.pt-d-reg i{font-style:normal;color:var(--gold)}
 .pt-d-wa{background:#25d366;color:#04210f;box-shadow:0 14px 28px -16px #25d366}.pt-d-wa svg{width:20px;height:20px}

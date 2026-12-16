@@ -141,8 +141,35 @@
     wa.innerHTML = window.waIcon || ''; wa.append(el('span', null, T('Discuss a project')));
     ctas.append(reg, wa); body.append(ctas);
     dlg.append(x, head, body);
+    logo.classList.add('pt-glow');
+    $$('.pt-d-list li, .pt-d-note', body).forEach(n => n.classList.add('pt-glow'));
+    dlg.dataset.glow = role === 'client' ? 'client' : 'contractor';
+    dlg.style.setProperty('--go', '0');
     dlg.classList.remove('closing'); dlg.showModal(); x.focus();
   }
+
+  /* Spotlight glow (after the "Spotlight card" component, 21st.dev): one soft light follows the
+     pointer across the panel and lights the edges of every card it passes over, so neighbouring
+     project rows glow together. Each card gets the pointer in its own coordinates, as the panel
+     scrolls and animates. Blue for a client, gold for a contractor; the hue drifts a little with x.
+     Colour only, no motion, so it stays on under reduced motion. Touch lights where you tap. */
+  let gf = 0, gp = null;
+  const glow = () => {
+    gf = 0;
+    if (!gp || !dlg.open) return;
+    const r = dlg.getBoundingClientRect();
+    dlg.style.setProperty('--gxp', Math.max(0, Math.min(1, (gp.x - r.left) / r.width)).toFixed(3));
+    $$('.pt-glow', dlg).forEach(n => {
+      const b = n.getBoundingClientRect();
+      n.style.setProperty('--gx', (gp.x - b.left).toFixed(1) + 'px');
+      n.style.setProperty('--gy', (gp.y - b.top).toFixed(1) + 'px');
+    });
+  };
+  const aim = e => { gp = {x: e.clientX, y: e.clientY}; dlg.style.setProperty('--go', '1'); if (!gf) gf = requestAnimationFrame(glow); };
+  dlg.addEventListener('pointermove', aim);
+  dlg.addEventListener('pointerdown', aim);
+  dlg.addEventListener('scroll', () => { if (gp && !gf) gf = requestAnimationFrame(glow); }, {passive: true});
+  dlg.addEventListener('pointerleave', () => dlg.style.setProperty('--go', '0'));
 
   /* Drifting strip pauses while the pointer is on the board */
   const strip = $('.pt-strip', root);
